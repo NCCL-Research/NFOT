@@ -1,14 +1,14 @@
 # NFOT prospective experiment: randomized feedback-delay dispersion
 
 **Status:** protocol proposal; not a completed or approved human-subjects study.  
-**Version:** 1.0  
+**Version:** 1.2  
 **Primary question:** At the same planned mean feedback delay, does greater trial-to-trial variability in post-response feedback timing change subsequent cue–action recall?
 
 ## Why this experiment
 
 The historical derived table contains 444 rows, and every row satisfies:
 
-`L_s = 0.125 \times n_flashes`
+`L_s = 0.125 × n_flashes`
 
 with zero residual at the stored precision. In that table, WBG and flash count are perfectly coupled. It therefore cannot estimate their separate contributions. The prospective intervention changes feedback timing *after* the response has been committed, independently of the number of flashes. The primary outcome is measured after feedback, not the correctness of the response that preceded it.
 
@@ -73,23 +73,61 @@ Do not use the correctness of the already-committed response as the primary outc
 
 **Predeclared exclusions:** only technical failures defined before unblinding (for example, absent commitment marker, absent recall response due to documented software failure, or invalid timing record). Report all exclusions by condition. Do not exclude participants or trials based on outcome values.
 
+## Task and stimulus controls to freeze before piloting
+
+The current protocol defines the timing contrast and primary outcome, but the learning task itself still needs a versioned operational specification before confirmatory collection. Do not treat the following checklist as already implemented:
+
+- Define the cue–action stimulus pool, number of response alternatives, response modality, cue exposure duration, response deadline, and feedback display content.
+- Use the same feedback information and visual layout in both timing conditions; only the assigned post-commit delay distribution should differ.
+- Counterbalance cue–action item sets across conditions and participants. Avoid presenting the same learned pair repeatedly to one participant unless repetition is an explicit, balanced factor.
+- Balance item difficulty and serial position across conditions. Record `stimulus_id`, `item_set_id`, and `serial_position` in the raw trial log.
+- Keep the interval between feedback offset and recall free of additional learning feedback. If a neutral interval is used, keep it identical across conditions.
+- Fix the recall response window and scoring rules before data collection. Do not give condition-dependent correctness feedback during the primary recall test.
+- Pilot for floor/ceiling performance, item difficulty imbalance, fatigue, and carryover across episodes.
+
+These controls matter because a timing-condition difference could otherwise reflect item difficulty, practice, fatigue, or interference rather than the timing schedule.
+
 ## Required trial-level data
 
-The analysis script expects these columns:
+The primary analysis script expects these columns:
 
 - `participant_id`
 - `block_id`
 - `episode_id` (unique within participant)
 - `assigned_condition` (`low_spread` or `high_spread`)
-- `feedback_delay_s` (achieved delay; preserve assigned delay separately if useful)
+- `feedback_delay_s` (achieved delay; preserve assigned delay separately)
 - `feedback_duration_s`
 - `recall_correct` (0/1)
 
-For a full audit trail, also retain assigned delay, all raw event timestamps, physical timing measurements if collected, recall response, protocol version, randomization seed/sequence identifier, and reason codes for missingness or exclusions. Never overwrite raw records with derived values.
+For a full audit trail, also retain assigned delay, all raw event timestamps, physical timing measurements if collected, recall response, stimulus and item-set identifiers, serial position, protocol version, randomization seed/sequence identifier, and reason codes for missingness or exclusions. Never overwrite raw records with derived values.
 
 ## Sample size and stopping
 
-Do not choose a sample size from the historical 444 trials as if those trials were independent experimental units. First define a smallest effect of practical/scientific interest for recall, estimate plausible within-participant variability from a separate pilot or defensible external evidence, and run a design-specific power simulation. Freeze the target sample, block size, and stopping rule before confirmatory collection. A small feasibility pilot should test timing, task comprehension, missingness, and ceiling/floor effects; it should not be presented as confirmatory evidence.
+Do not choose a sample size from the historical 444 trials as if those trials were independent experimental units.
+
+A scenario-based sensitivity simulator is provided at `src/analysis/power_sensitivity.py`. It simulates a paired within-participant design with:
+- participant-specific baseline recall probabilities (logistic-normal random intercept);
+- optional participant-specific treatment-effect heterogeneity (random treatment slope on the log-odds scale);
+- a specified absolute high-minus-low recall difference, calibrated to the assumed participant distribution;
+- a specified number of trials per condition;
+- a two-sided paired t test on participant-level recall-rate differences.
+
+Example:
+
+```bash
+python src/analysis/power_sensitivity.py --simulations 5000 --output nfot_power_scenarios.csv
+```
+
+The default grid is deliberately a sensitivity grid, not a recommended design. It varies participant count, baseline recall, target absolute risk difference, and random-effect assumptions. Every input is an assumption until supported by a separate feasibility pilot or defensible external evidence. The simulator's paired t-test approximation should be compared with the exact planned randomization procedure in a more complete design simulation before confirmatory registration. Inspect Monte Carlo standard errors; increase simulations where precision is inadequate.
+
+Before selecting a sample size:
+1. Define the smallest effect of practical/scientific interest without looking at confirmatory outcomes.
+2. Estimate baseline recall, participant-level variability, and treatment-effect heterogeneity from a separate pilot or relevant external data.
+3. Choose the number of trials per condition based on task burden, learning/carryover, and precision—not merely to maximize nominal power.
+4. Evaluate power and interval width across plausible parameter ranges, including ceiling/floor and missingness scenarios.
+5. Freeze target sample, block size, missing-data handling, and stopping rule before confirmatory collection.
+
+A small feasibility pilot should test timing, task comprehension, missingness, and ceiling/floor effects; it should not be presented as confirmatory evidence.
 
 ## Ethics and participant protection
 

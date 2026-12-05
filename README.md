@@ -52,8 +52,10 @@ src/
     DATA_DICTIONARY.md
     HYPOTHESES.md
     PROSPECTIVE_TIMING_EXPERIMENT.md
+    POWER_SENSITIVITY_EXAMPLE.md
 tests/
   test_prospective_analysis.py
+  test_power_sensitivity.py
 .github/workflows/
   tests.yml
 ```
