@@ -37,6 +37,9 @@ class PowerSensitivityTests(unittest.TestCase):
         self.assertLessEqual(result["estimated_power"], 1)
         self.assertGreaterEqual(result["monte_carlo_se"], 0)
         self.assertAlmostEqual(
+            result["achieved_marginal_baseline_recall_in_calibration"], 0.6, places=6
+        )
+        self.assertAlmostEqual(
             result["achieved_marginal_risk_difference_in_calibration"], 0.08, places=6
         )
 
