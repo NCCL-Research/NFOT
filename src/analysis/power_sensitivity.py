@@ -69,11 +69,11 @@ def simulate_power(
             lo0 = mid0
         else:
             hi0 = mid0
-    intercept = (lo0 + hi0) / 2
-    p_low_cal = expit(intercept + z0)
+    alpha_intercept = (lo0 + hi0) / 2
+    p_low_cal = expit(alpha_intercept + z0)
 
     def marginal_difference(beta: float) -> float:
-        p_high = expit(intercept + z0 + beta + zt)
+        p_high = expit(alpha_intercept + z0 + beta + zt)
         return float(np.mean(p_high - p_low_cal))
 
     lo, hi = -10.0, 10.0
@@ -87,10 +87,10 @@ def simulate_power(
 
     # Generate independent simulated studies. A participant random intercept
     # induces correlated outcomes across their two conditions.
-    intercept = rng.normal(0, participant_intercept_sd, (n_simulations, n_participants))
+    participant_intercept = rng.normal(0, participant_intercept_sd, (n_simulations, n_participants))
     slope = rng.normal(0, participant_treatment_sd, (n_simulations, n_participants))
-    p_low = expit((logit(baseline_recall) + (intercept - logit(baseline_recall))) + intercept)
-    p_high = expit((logit(baseline_recall) + (intercept - logit(baseline_recall))) + intercept + beta + slope)
+    p_low = expit(alpha_intercept + participant_intercept)
+    p_high = expit(alpha_intercept + participant_intercept + beta + slope)
     low_success = rng.binomial(trials_per_condition, p_low)
     high_success = rng.binomial(trials_per_condition, p_high)
     differences = high_success / trials_per_condition - low_success / trials_per_condition
