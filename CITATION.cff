@@ -1,0 +1,10 @@
+cff-version: 1.0.0
+message: "If you use, adapt, or build upon the code, data, or research findings in this repository, please cite the NFOT preprint. This helps ensure appropriate attribution and supports the traceability of subsequent research."
+authors:
+  - family-names: Kassim
+    given-names: Folarera Ayobami
+    orcid: "https://orcid.org/0009-0007-2148-5675"
+title: "Neural Feedback Optimization Theory (NFOT): The Write-Back Gap as a Trial-Level Temporal Variable in Closed-Loop Learning Systems."
+version: 0.1.0
+date-released: 2026-12-5 ("December 5th 2026")
+url: "https://github.com/NCCL-Research/NFOT"
