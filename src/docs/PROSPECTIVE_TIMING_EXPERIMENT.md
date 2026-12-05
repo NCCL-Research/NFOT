@@ -73,6 +73,20 @@ Do not use the correctness of the already-committed response as the primary outc
 
 **Predeclared exclusions:** only technical failures defined before unblinding (for example, absent commitment marker, absent recall response due to documented software failure, or invalid timing record). Report all exclusions by condition. Do not exclude participants or trials based on outcome values.
 
+## Task and stimulus controls to freeze before piloting
+
+The current protocol defines the timing contrast and primary outcome, but the learning task itself still needs a versioned operational specification before confirmatory collection. Do not treat the following checklist as already implemented:
+
+- Define the cue–action stimulus pool, number of response alternatives, response modality, cue exposure duration, response deadline, and feedback display content.
+- Use the same feedback information and visual layout in both timing conditions; only the assigned post-commit delay distribution should differ.
+- Counterbalance cue–action item sets across conditions and participants. Avoid presenting the same learned pair repeatedly to one participant unless repetition is an explicit, balanced factor.
+- Balance item difficulty and serial position across conditions. Record `stimulus_id`, `item_set_id`, and `serial_position` in the raw trial log.
+- Keep the interval between feedback offset and recall free of additional learning feedback. If a neutral interval is used, keep it identical across conditions.
+- Fix the recall response window and scoring rules before data collection. Do not give condition-dependent correctness feedback during the primary recall test.
+- Pilot for floor/ceiling performance, item difficulty imbalance, fatigue, and carryover across episodes.
+
+These controls matter because a timing-condition difference could otherwise reflect item difficulty, practice, fatigue, or interference rather than the timing schedule.
+
 ## Required trial-level data
 
 The primary analysis script expects these columns:
@@ -85,7 +99,7 @@ The primary analysis script expects these columns:
 - `feedback_duration_s`
 - `recall_correct` (0/1)
 
-For a full audit trail, also retain assigned delay, all raw event timestamps, physical timing measurements if collected, recall response, protocol version, randomization seed/sequence identifier, and reason codes for missingness or exclusions. Never overwrite raw records with derived values.
+For a full audit trail, also retain assigned delay, all raw event timestamps, physical timing measurements if collected, recall response, stimulus and item-set identifiers, serial position, protocol version, randomization seed/sequence identifier, and reason codes for missingness or exclusions. Never overwrite raw records with derived values.
 
 ## Sample size and stopping
 
