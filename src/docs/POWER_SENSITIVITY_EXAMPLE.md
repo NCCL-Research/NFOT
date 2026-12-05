@@ -16,20 +16,20 @@ The two target effects are hypothetical absolute recall-probability differences 
 
 | Participants | Power: +0.05 absolute difference | Power: +0.10 absolute difference |
 |---:|---:|---:|
-| 12 | 0.174 | 0.536 |
-| 16 | 0.219 | 0.666 |
-| 20 | 0.262 | 0.764 |
-| 24 | 0.306 | 0.853 |
-| 30 | 0.369 | 0.917 |
-| 40 | 0.465 | 0.978 |
+| 12 | 0.170 | 0.537 |
+| 16 | 0.212 | 0.667 |
+| 20 | 0.268 | 0.783 |
+| 24 | 0.326 | 0.852 |
+| 30 | 0.387 | 0.918 |
+| 40 | 0.477 | 0.974 |
 | 50 | 0.567 | 0.994 |
-| 60 | 0.637 | 0.998 |
+| 60 | 0.637 | 0.999 |
 
-Monte Carlo standard errors are approximately 0.004–0.007 across these rows. They quantify simulation noise, not uncertainty in the assumed effect or model.
+Monte Carlo standard errors are approximately 0.000–0.007 across these rows. They quantify simulation noise, not uncertainty in the assumed effect or model.
 
 ## Interpretation
 
-Under this particular model, increasing participants from 20 to 24 improves power for a hypothetical 10-percentage-point effect from roughly 0.76 to 0.85. The same participant counts are poorly powered for a 5-percentage-point effect. This demonstrates why the smallest effect of interest and participant-level heterogeneity matter more than simply counting total trials.
+Under this particular model, increasing participants from 20 to 24 improves power for a hypothetical 10-percentage-point effect from roughly 0.78 to 0.85. The same participant counts are poorly powered for a 5-percentage-point effect. This demonstrates why the smallest effect of interest and participant-level heterogeneity matter more than simply counting total trials.
 
 Do **not** select 24 participants from this table. Before confirmatory planning, the team must justify the smallest effect of interest, baseline recall, participant heterogeneity, number of trials, carryover assumptions, and missingness using a separate feasibility pilot or defensible external evidence. The paired t-test approximation must also be checked against the exact planned block-randomization procedure.
 
