@@ -1,28 +1,41 @@
 # Neural Feedback Optimization Theory (NFOT)
 
-**Research focus:** the Write-Back Gap (WBG) as an operational timing variable in closed-loop systems.
+**Research focus:** feedback-timing distributions in closed-loop learning, tested with prospective interventions.
 
-NFOT investigates whether trial-level feedback timing and its distribution contain information about performance beyond aggregate latency summaries. The current repository supports exploratory analysis of a derived bigP3BCI trial table and software-timing workflow development. It does not establish a causal effect, a biological mechanism, or a validated neural timing measure.
+NFOT's next research step is not another cycle of historical summaries. The historical bigP3BCI table is retained as a baseline; the central new direction is a randomized post-response feedback-timing experiment with a downstream learning/recall outcome.
 
-## Operational definition
+## Current scientific direction
 
-For the historical derived table:
+The proposed experiment asks:
 
-`L_s = t_{fb} - t_0`
+> At the same planned mean feedback delay, does greater trial-to-trial variability in post-response feedback timing change subsequent cue–action recall?
 
-Here, `t_0` and `t_fb` are dataset event markers. Their interpretation depends on the extraction procedure and source-export semantics. They are not automatically physical display-onset times or direct measurements of neural processing.
+The proposed within-participant conditions have matched planned means:
 
-Do not conflate this historical interval with a prospective post-response feedback delay. A prospective study must separately timestamp commitment/response, feedback command, and—if claimed—physical presentation.
+- **Low dispersion:** 1.9 s or 2.1 s, equally often (mean 2.0 s).
+- **High dispersion:** 0.5 s or 3.5 s, equally often (mean 2.0 s).
 
-## Evidence status
+Feedback content and duration are held constant. The delay is assigned after response commitment, and the primary outcome is one-shot cue–action recall 20 seconds after measured feedback offset. This tests the effect of the timing schedule on a downstream outcome; it cannot explain the correctness of a response already committed.
 
-- **Derived-table analyses:** exploratory descriptions and reanalyses of the included CSV only.
-- **Source reconstruction:** not independently established from raw EDF recordings and a verified conversion/inclusion pipeline.
-- **Event provenance:** target-label and timestamp semantics remain audit requirements.
-- **Timing demo:** a software workflow prototype; it does not measure EEG, learning, or physical display onset.
-- **Causality and mechanism:** not established.
+Read the full [prospective protocol](src/docs/PROSPECTIVE_TIMING_EXPERIMENT.md) before implementing or collecting any data. It is a proposal, not ethics approval or evidence of an effect.
 
-The repository should report null, ambiguous, and failed validation results alongside positive findings. Do not describe NFOT as a demonstrated breakthrough.
+## What the historical table can and cannot answer
+
+The included file `src/data/bigp3bci/pooled_trials_full (1).csv` contains 444 derived observations. In the committed table, every row satisfies:
+
+`L_s = 0.125 × n_flashes`
+
+with zero residual at stored precision. Thus WBG and flash count are perfectly coupled in this table. Their separate effects are not identifiable from these observations, regardless of model complexity. The table is not raw EEG, and this algebraic relationship does not validate the source event semantics.
+
+Preserve the CSV unchanged. Do not keep rerunning descriptive historical analyses unless a specific new question requires them.
+
+## Evidence boundaries
+
+- The 444-row file is a derived trial table, not raw EEG.
+- The historical event markers are not automatically physical display-onset measurements.
+- The deterministic WBG–flash-count relationship prevents separate effect estimation in this table.
+- The prospective experiment is not yet conducted.
+- No causal effect, biological mechanism, or clinical benefit is established.
 
 ## Repository map
 
@@ -32,32 +45,49 @@ LICENSE
 README.md
 requirements.txt
 src/
-  analysis/       Analysis and audit scripts
-  data/           Derived historical table and prototype trial records
+  analysis/       Historical analysis and prospective analysis code
+  data/           Derived historical table and software prototype records
   demos/          Software-timing demonstration
-  docs/           Data dictionary and competing hypotheses
+  docs/
+    DATA_DICTIONARY.md
+    HYPOTHESES.md
+    PROSPECTIVE_TIMING_EXPERIMENT.md
+tests/
+  test_prospective_analysis.py
+.github/workflows/
+  tests.yml
 ```
 
-See [analysis guide](src/analysis/README.md), [data dictionary](src/docs/DATA_DICTIONARY.md), and [competing hypotheses](src/docs/HYPOTHESES.md).
+## Run the prospective analysis
 
-## Environment
+Install dependencies:
 
 ```bash
 python -m pip install -r requirements.txt
 ```
 
-There is currently no repository test suite. Do not run a test command until tests have been added and documented.
+Prepare a trial-level CSV using the schema documented in the protocol, then run:
 
-## Data and reproducibility
+```bash
+python src/analysis/prospective_analysis.py path/to/prospective_trials.csv
+```
 
-The included bigP3BCI CSV is a **derived table**, not raw EEG. Preserve it unchanged. Before making inferential claims, record the source dataset version, converter and settings, event definitions, sample/timebase, target reconstruction, inclusion/exclusion flow, and exact analysis command. Never infer event semantics from column names alone.
+The script estimates the intention-to-treat high-dispersion minus low-dispersion recall difference, with equal participant weighting, a participant bootstrap interval, and a randomization test that permutes assignments within participant-by-block randomization units. Achieved delay is reported as a manipulation check, not treated as randomized.
 
-Do not commit identifiable participant information or unapproved source data.
+Run unit tests:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+GitHub Actions runs the same test suite on pushes and pull requests.
+
+## Data and research integrity
+
+Record the protocol version, randomization sequence, input checksum, software versions, analysis command, missingness, exclusions, and timing-validation results. Preserve raw timestamps and raw records; keep derived variables separate. Do not commit identifiable participant data or unapproved source data.
+
+Human-participant data collection requires the appropriate institutional review, supervision, consent/assent, and privacy safeguards before recruitment.
 
 ## Citation
 
 See [CITATION.cff](CITATION.cff) and the [Zenodo record](https://zenodo.org/records/23140358).
-
-## Scope
-
-NFOT is an exploratory, testable research programme. Its predictive value, causal implications, and biological interpretation require further validation and independent replication.
