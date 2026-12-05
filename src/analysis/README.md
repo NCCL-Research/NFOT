@@ -1,45 +1,42 @@
 # Analysis guide
 
-This directory contains exploratory analysis and validation utilities for NFOT. The included bigP3BCI CSV is a derived trial table; it is not a raw EEG recording or a source export.
+The repository now separates exploratory analysis of the historical derived table from the prospective randomized timing study. The latter is the forward research direction; historical scripts are retained for reference and should not be rerun as routine filler.
 
-## Current inputs
+## Prospective experiment analysis
 
-The committed historical table is:
+- `prospective_analysis.py` — intention-to-treat analysis for the randomized low- versus high-dispersion feedback-delay experiment. It validates balanced participant-by-block randomization, estimates an equal-participant-weighted recall difference, calculates a participant bootstrap interval, and performs a block-preserving randomization test. Achieved delay is a manipulation check, not the randomized treatment.
 
-`src/data/bigp3bci/pooled_trials_full (1).csv`
+See [the prospective protocol](../docs/PROSPECTIVE_TIMING_EXPERIMENT.md) for the question, timing conditions, clock definition, required data schema, estimand, and ethics requirements.
 
-Its columns include `file`, `trial`, `t0_s`, `tfb_s`, `L_s`, `Y`, `n_flashes`, and participant/session identifiers.
+Run:
 
-## Scripts
+```bash
+python src/analysis/prospective_analysis.py path/to/prospective_trials.csv
+python -m unittest discover -s tests -v
+```
 
-- `two_clock_schedule.py` — descriptive summaries of the derived table; checks that `L_s = tfb_s - t0_s`.
-- `identifiability_audit.py` — checks whether WBG and flash count can be separately estimated from this derived table.
+## Historical-table scripts
+
+The committed table is `src/data/bigp3bci/pooled_trials_full (1).csv`. It contains 444 derived observations, not raw EEG. All 444 rows satisfy `L_s = 0.125 × n_flashes` exactly at stored precision. Therefore WBG and flash count cannot be separated in this table. Preserve it as a baseline; do not interpret more complex regressions as solving this identifiability limit.
+
+Retained historical scripts:
+
+- `two_clock_schedule.py` — descriptive summaries and `L_s = tfb_s - t0_s` consistency check.
+- `identifiability_audit.py` — historical-table identifiability checks.
 - `statistical_audit.py` — exploratory within-/between-participant and held-out-participant analyses.
-- `cross_paradigm.py` — compares grouped patterns across task paradigms; inspect its assumptions before use.
-- `audit_v5.py` — generic integrity checks for a supplied table; column names do not validate event meaning.
-- `nfot_dataset_audit.py` — structural screening of candidate data files, not scientific validation.
-- `ptsp_power.py` — simulation-based planning utility; outputs depend on its assumed data-generating model.
-- `extract.py` and `pool.py` — legacy source-export extraction workflow. **Do not use for scientific reconstruction yet:** the extraction code currently converts row indices into time values without a verified sample-rate/timebase argument, and the pooling wrapper does not match the current extractor interface/output schema. These must be repaired against an authoritative source export before use.
-- `analyze.py` — generic pipeline for a different input schema (`participant_id`, `recording_id`, `L`, `Y`, `trial`); it does not directly accept the committed historical table without a documented schema conversion.
+- `cross_paradigm.py` — grouped comparisons; inspect assumptions before use.
+- `audit_v5.py` — generic table-integrity checks; column names do not validate event meaning.
+- `nfot_dataset_audit.py` — structural screening, not scientific validation.
+- `ptsp_power.py` — simulation-based planning; results depend on its assumed data-generating model.
+- `extract.py` and `pool.py` — legacy source-export workflow. Do not use for source reconstruction until row-index-to-time conversion is based on verified sample-rate/timebase metadata and the pooling interface is repaired.
+- `analyze.py` — generic pipeline for a different input schema; it does not directly accept the committed historical table without an explicit schema conversion.
 
-## Reproducibility status
+## Evidence limits
 
-The scripts analyze supplied tables. They do not recreate the historical dataset from EDF, establish the physical meaning of event markers, or independently reproduce every previously reported inferential result.
+- The historical CSV is derived data, not a raw source export.
+- Event markers are not automatically physical display-onset measurements.
+- A deterministic relationship between WBG and flash count prevents separate effect estimation in this dataset.
+- An association with correctness cannot show that post-response feedback delay caused correctness of the response already completed.
+- A prospective causal question needs randomized timing after commitment and a downstream outcome.
 
-Before interpreting any output, verify:
-
-1. Dataset version and source-file provenance.
-2. Timebase, sample rate, units, and event-edge definitions.
-3. Trial-to-feedback correspondence and target reconstruction.
-4. Inclusion/exclusion criteria and missingness.
-5. Model specification, participant grouping, and uncertainty estimates.
-
-Keep raw/source files unchanged and write derived outputs to a separate, clearly named directory. Report the exact command, software versions, input checksum, and script revision.
-
-## Important interpretation limits
-
-- A software event marker is not automatically physical display onset.
-- A derived `L_s` value is not automatically a post-response waiting time.
-- If `L_s` is deterministically linked to flash count, their separate effects are not identifiable in that dataset.
-- An association with correctness does not show that delaying feedback caused the correctness of the already completed response.
-- Prospective feedback-timing effects require a randomized intervention and a downstream outcome measured after feedback.
+For any future analysis, preserve raw inputs, document the timebase and event semantics, record input checksums and software versions, and report exclusions and missingness. Do not commit identifiable or unapproved participant data.
