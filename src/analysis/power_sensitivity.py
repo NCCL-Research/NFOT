@@ -59,10 +59,21 @@ def simulate_power(
     calibration_n = max(100_000, n_simulations * n_participants)
     z0 = rng.normal(0, participant_intercept_sd, calibration_n)
     zt = rng.normal(0, participant_treatment_sd, calibration_n)
-    p_low_cal = expit(logit(baseline_recall) + z0)
+    # Calibrate the fixed intercept so baseline_recall denotes the marginal
+    # population mean, not the probability for a hypothetical average-logit
+    # participant.
+    lo0, hi0 = -20.0, 20.0
+    for _ in range(80):
+        mid0 = (lo0 + hi0) / 2
+        if float(np.mean(expit(mid0 + z0))) < baseline_recall:
+            lo0 = mid0
+        else:
+            hi0 = mid0
+    intercept = (lo0 + hi0) / 2
+    p_low_cal = expit(intercept + z0)
 
     def marginal_difference(beta: float) -> float:
-        p_high = expit(logit(baseline_recall) + z0 + beta + zt)
+        p_high = expit(intercept + z0 + beta + zt)
         return float(np.mean(p_high - p_low_cal))
 
     lo, hi = -10.0, 10.0
@@ -78,8 +89,8 @@ def simulate_power(
     # induces correlated outcomes across their two conditions.
     intercept = rng.normal(0, participant_intercept_sd, (n_simulations, n_participants))
     slope = rng.normal(0, participant_treatment_sd, (n_simulations, n_participants))
-    p_low = expit(logit(baseline_recall) + intercept)
-    p_high = expit(logit(baseline_recall) + intercept + beta + slope)
+    p_low = expit((logit(baseline_recall) + (intercept - logit(baseline_recall))) + intercept)
+    p_high = expit((logit(baseline_recall) + (intercept - logit(baseline_recall))) + intercept + beta + slope)
     low_success = rng.binomial(trials_per_condition, p_low)
     high_success = rng.binomial(trials_per_condition, p_high)
     differences = high_success / trials_per_condition - low_success / trials_per_condition
@@ -100,6 +111,7 @@ def simulate_power(
         "target_marginal_risk_difference_assumption": float(target_risk_difference),
         "participant_intercept_sd_logit": float(participant_intercept_sd),
         "participant_treatment_sd_logit": float(participant_treatment_sd),
+        "achieved_marginal_baseline_recall_in_calibration": float(np.mean(p_low_cal)),
         "calibrated_log_odds_shift": float(beta),
         "achieved_marginal_risk_difference_in_calibration": marginal_difference(beta),
         "n_simulations": int(n_simulations),
