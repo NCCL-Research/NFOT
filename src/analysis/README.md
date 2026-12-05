@@ -1,55 +1,45 @@
-# Trial-Level Analysis of bigP3BCI
+# Analysis guide
 
-Extracts and analyzes trial-level Write-Back Gap data from the
-[bigP3BCI dataset](https://physionet.org/content/bigp3bci/1.0.0/)
-(Mainsah et al. 2025, PhysioNet).
+This directory contains exploratory analysis and validation utilities for NFOT. The included bigP3BCI CSV is a derived trial table; it is not a raw EEG recording or a source export.
 
-## What this does
+## Current inputs
 
-For each P300 speller selection event in a bigP3BCI CSV file:
+The committed historical table is:
 
-- `t0` — the first flash in the trial
-- `tfb` — the feedback/selection event
-- `L = tfb - t0` — the Write-Back Gap
-- `Y` — whether the system's selection was correct
+`src/data/bigp3bci/pooled_trials_full (1).csv`
 
-The output is one row per selection.
+Its columns include `file`, `trial`, `t0_s`, `tfb_s`, `L_s`, `Y`, `n_flashes`, and participant/session identifiers.
 
-## Files
+## Scripts
 
-- `extract.py` — extract (L, Y) from a single CSV
-- `pool.py` — extract from every CSV in a folder, concatenate, save
-- `analyze.py` — run descriptive statistics, logistic regression,
-  and the distributional test
+- `two_clock_schedule.py` — descriptive summaries of the derived table; checks that `L_s = tfb_s - t0_s`.
+- `identifiability_audit.py` — checks whether WBG and flash count can be separately estimated from this derived table.
+- `statistical_audit.py` — exploratory within-/between-participant and held-out-participant analyses.
+- `cross_paradigm.py` — compares grouped patterns across task paradigms; inspect its assumptions before use.
+- `audit_v5.py` — generic integrity checks for a supplied table; column names do not validate event meaning.
+- `nfot_dataset_audit.py` — structural screening of candidate data files, not scientific validation.
+- `ptsp_power.py` — simulation-based planning utility; outputs depend on its assumed data-generating model.
+- `extract.py` and `pool.py` — legacy source-export extraction workflow. **Do not use for scientific reconstruction yet:** the extraction code currently converts row indices into time values without a verified sample-rate/timebase argument, and the pooling wrapper does not match the current extractor interface/output schema. These must be repaired against an authoritative source export before use.
+- `analyze.py` — generic pipeline for a different input schema (`participant_id`, `recording_id`, `L`, `Y`, `trial`); it does not directly accept the committed historical table without a documented schema conversion.
 
-## Usage
+## Reproducibility status
 
-1. Convert each `.edf` file from bigP3BCI to `.csv` using your preferred tool.
-2. Put all CSVs in the same folder.
-3. Run:
+The scripts analyze supplied tables. They do not recreate the historical dataset from EDF, establish the physical meaning of event markers, or independently reproduce every previously reported inferential result.
 
-```
-python pool.py /path/to/csv/folder
-```
-Then run:
-```
-python analyze.py pooled_trials.csv
-```
-## Target-channel status
+Before interpreting any output, verify:
 
-The official bigP3BCI documentation identifies `CurrentTarget` as the target
-character channel and `StimulusType` as a binary target/non-target stimulus
-indicator. The repository contains a historical Study M claim that
-`CurrentTarget` was all zero and that `StimulusType` could be used as a
-character index, but the raw EDFs and complete converted event streams needed
-to resolve that discrepancy are not present. v6 therefore does **not** accept
-`StimulusType` as a character label. Use `analysis/extract.py` only after
-auditing the source export, confirming the time unit, and passing
-`--confirm-studyM-export` explicitly.
+1. Dataset version and source-file provenance.
+2. Timebase, sample rate, units, and event-edge definitions.
+3. Trial-to-feedback correspondence and target reconstruction.
+4. Inclusion/exclusion criteria and missingness.
+5. Model specification, participant grouping, and uncertainty estimates.
 
-## Status
-Complete.
+Keep raw/source files unchanged and write derived outputs to a separate, clearly named directory. Report the exact command, software versions, input checksum, and script revision.
 
-## Requirements
-Python 3.10+
-``numpy``, ``pandas``, ``scipy``, ``scikit-learn``.
+## Important interpretation limits
+
+- A software event marker is not automatically physical display onset.
+- A derived `L_s` value is not automatically a post-response waiting time.
+- If `L_s` is deterministically linked to flash count, their separate effects are not identifiable in that dataset.
+- An association with correctness does not show that delaying feedback caused the correctness of the already completed response.
+- Prospective feedback-timing effects require a randomized intervention and a downstream outcome measured after feedback.
