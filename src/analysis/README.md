@@ -48,9 +48,7 @@ auditing the source export, confirming the time unit, and passing
 `--confirm-studyM-export` explicitly.
 
 ## Status
-Ongoing. The dataset survey in NFOT v3 identified that most public BCI
-datasets do not preserve trial-level selection timing. bigP3BCI does,
-once the target-channel labeling is corrected.
+Complete.
 
 ## Requirements
 Python 3.10+
