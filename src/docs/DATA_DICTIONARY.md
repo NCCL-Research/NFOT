@@ -1,90 +1,58 @@
-# NFOT Data Dictionary
+# NFOT data dictionary
 
-## Purpose
+This document defines the main variables and records their interpretation limits. Confirm every field against the exact input file and script version used for an analysis.
 
-This document describes important concepts and variables used in the Neural Feedback Optimization Theory (NFOT) project.
+## Historical derived bigP3BCI table
 
-**Important:** Verify every column name against the exact CSV file and script version used for an analysis. A conceptual description is not proof that a particular file contains a field with that exact name.
+File: `src/data/bigp3bci/pooled_trials_full (1).csv`
 
-## Core NFOT Concept
-
-### Write-Back Gap (`L`)
-
-The Write-Back Gap is defined as:
-
-`L = t_fb - t0`
-
-It represents an interval between a specified start event and a feedback-completion event.
-
-The meaning of `L` depends on the event definitions and timestamp source. It should not automatically be interpreted as a direct measurement of neural processing time.
-
-## Historical BCI Dataset
-
-The historical analysis used the bigP3BCI Study M dataset and event markers extracted using VampireBCI.
-
-| Concept | Definition |
+| Field | Meaning |
 |---|---|
-| `t0` | `StimulusBegin` event timestamp |
-| `t_fb` | Rising edge of `DisplayResults` |
-| Historical `L` | `t_fb - t0` |
-| Target reconstruction | The project reports checks against 4,192 of 4,192 applicable events |
+| `file` | Source recording filename retained in the derived table |
+| `trial` | Trial index within the recording |
+| `t0_s` | Stored start-event time, in seconds, as represented in this derived table |
+| `tfb_s` | Stored feedback-event time, in seconds, as represented in this derived table |
+| `L_s` | Stored interval; expected to equal `tfb_s - t0_s` |
+| `Y` | Binary correctness outcome in the derived table |
+| `n_flashes` | Flash count stored by the historical extraction |
+| `selected_cell`, `true_target` | Selected and reconstructed target cell identifiers |
+| `subject`, `session`, `test` | Recording metadata parsed into separate fields |
 
-The historical event markers are software or system event timestamps. They should not be assumed to measure physical display onset without independent verification.
+These are properties of the derived CSV, not proof that the underlying event markers or target labels are correct. The event provenance and original conversion pipeline must be verified against authoritative source exports before claiming independent reconstruction.
 
-## Timing-Pilot Variables
+## Write-Back Gap
 
-The timing demonstration is implemented in `NFOT-Timing_Demo.py`.
+`L = t_fb - t_0`
 
-The following descriptions reflect the intended meaning of the corresponding fields. Confirm exact names and calculations in the relevant CSV and script version.
+This is an operational interval between two specified event markers. The exact start event and feedback endpoint must be stated for every dataset. It is not inherently neural processing time, physical display latency, or a direct biological measurement.
 
-| Variable | Meaning |
-|---|---|
-| `trial` | Trial identifier or trial index |
-| `assigned_delay_s` | Post-response feedback delay assigned by the experiment |
-| `rt_s` | Recorded response-time measure, in seconds |
-| `achieved_post_response_delay_s` | Measured interval between the recorded response and the feedback-related endpoint |
-| `delay_error_s` | Difference between achieved and assigned post-response delay, according to the script's sign convention |
-| `L_s` | Write-Back Gap calculated using the prototype's software timestamps |
-| `correct` | Indicator of whether the response was correct |
+The historical table's interval must not be described as a post-response delay unless the response/commitment event is explicitly the start marker.
 
-Before analysis, document the precise formula for each derived field, including the sign convention for `delay_error_s`.
+## Prototype records
 
-## Timing Distinctions
+The interactive prototype records are stored in `src/data/prototype/nfot_interactive_trials.csv`. They contain software monotonic-clock and UTC timestamps, assigned delay, achieved post-response delay, response time, and derived timing checks.
 
-The prototype and historical BCI analysis do not necessarily use identical event definitions.
+- `assigned_delay_s` is the programmed delay.
+- `achieved_post_response_delay_s` is the measured software-clock interval from response callback handling to feedback-command handling.
+- `rt_s` is the software-clock response interval from stimulus-command handling to response callback handling.
+- `L_s` is the combined interval from stimulus-command handling to feedback-command handling.
+- `physical_display_timing_verified` and `biological_measurement_collected` are explicit status fields; the prototype records neither physical display timing nor biological signals.
 
-### Historical Analysis
+The separate notebook-style demonstration is `src/demos/NFOT-Timing_Demo.py`. Do not assume its records and the committed prototype CSV were generated by the same code revision.
 
-`L = DisplayResults rising-edge timestamp - StimulusBegin timestamp`
+## Validation rules
 
-### Timing Prototype
+1. Preserve source and derived files separately.
+2. Verify the actual timebase and sample rate; do not convert row indices into seconds without a documented mapping.
+3. Recompute derived intervals from validated source timestamps.
+4. Document event definitions, sign conventions, and units.
+5. Check duplicate/missing trials and target-label provenance.
+6. Distinguish assigned delay from achieved delay.
+7. Record code revision, configuration, and input checksum.
 
-`L_s` is calculated from software timestamps associated with the stimulus-update process and the feedback-command process.
+## Interpretation cautions
 
-These definitions should not be treated as interchangeable without a documented equivalence test.
-
-## Units and Data Types
-
-- Fields ending in `_s` are intended to represent seconds.
-- Correctness fields should have a documented encoding, such as Boolean values or 0/1.
-- Trial identifiers should be treated as identifiers, not continuous measurements.
-- Missing, invalid, or interrupted trials should have an explicit representation and handling rule.
-
-## Data Validation Recommendations
-
-1. Check that the CSV header matches the analysis script.
-2. Check that numeric timing fields contain valid numeric values.
-3. Recalculate derived timing fields from their source timestamps.
-4. Verify the sign convention for timing error.
-5. Check for missing, duplicated, or invalid trial records.
-6. Compare assigned and achieved delays using a prespecified tolerance.
-7. Record the script version and analysis procedure.
-8. Keep raw records unchanged and document any transformations.
-
-## Interpretation Cautions
-
-- Assigned delay is not necessarily equal to achieved delay.
-- Software timestamps are not automatically physical display-onset measurements.
-- A correlation between `L` and correctness does not establish causation.
-- A post-response delay cannot cause the correctness of the response that occurred before the delay.
-- Definitions and conclusions should be limited to what the recorded data can support.
+- Software command/callback timestamps are not physical display-onset measurements.
+- Assigned delay may differ from achieved delay.
+- A post-response delay cannot change the correctness of the response that already occurred.
+- Observational associations do not establish causation or a neural mechanism.

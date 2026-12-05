@@ -1,128 +1,93 @@
 # Neural Feedback Optimization Theory (NFOT)
 
-<p align="center">
-  <strong>The Write-Back Gap as a Trial-Level Temporal Variable in Closed-Loop Learning Systems</strong>
-</p>
+**Research focus:** feedback-timing distributions in closed-loop learning, tested with prospective interventions.
 
-<p align="center">
-  <img
-    src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=24&duration=2800&pause=900&color=2D8CFF&center=true&vCenter=true&width=850&lines=Investigating+trial-level+feedback+dynamics.;Beyond+aggregate+latency+measures.;Studying+temporal+structure+in+closed-loop+learning.;From+observational+analysis+to+prospective+validation."
-    alt="NFOT animated research tagline"
-  />
-</p>
+NFOT's next research step is not another cycle of historical summaries. The historical bigP3BCI table is retained as a baseline; the central new direction is a randomized post-response feedback-timing experiment with a downstream learning/recall outcome.
 
-**Current working manuscript:** NFOT v6  
-**Research areas:** Computational Neuroscience · Brain–Computer Interfaces · Closed-Loop Learning Systems · Temporal Dynamics  
-**Researcher:** Folarera Kassim — Neural Computation and Cognition Lab (NCCL)
+## Current scientific direction
 
----
+The proposed experiment asks:
 
-## Overview
+> At the same planned mean feedback delay, does greater trial-to-trial variability in post-response feedback timing change subsequent cue–action recall?
 
-Neural Feedback Optimization Theory (NFOT) investigates whether the timing and distribution of feedback in closed-loop learning systems contain trial-level information about system performance that may be obscured by aggregate latency measures.
+The proposed within-participant conditions have matched planned means:
 
-The central construct is the **Write-Back Gap (WBG)**, defined for the historical analysis as:
+- **Low dispersion:** 1.9 s or 2.1 s, equally often (mean 2.0 s).
+- **High dispersion:** 0.5 s or 3.5 s, equally often (mean 2.0 s).
+
+Feedback content and duration are held constant. The delay is assigned after response commitment, and the primary outcome is one-shot cue–action recall 20 seconds after measured feedback offset. This tests the effect of the timing schedule on a downstream outcome; it cannot explain the correctness of a response already committed.
+
+Read the full [prospective protocol](src/docs/PROSPECTIVE_TIMING_EXPERIMENT.md) before implementing or collecting any data. It is a proposal, not ethics approval or evidence of an effect.
+
+## What the historical table can and cannot answer
+
+The included file `src/data/bigp3bci/pooled_trials_full (1).csv` contains 444 derived observations. In the committed table, every row satisfies:
+
+`L_s = 0.125 × n_flashes`
+
+with zero residual at stored precision. Thus WBG and flash count are perfectly coupled in this table. Their separate effects are not identifiable from these observations, regardless of model complexity. The table is not raw EEG, and this algebraic relationship does not validate the source event semantics.
+
+Preserve the CSV unchanged. Do not keep rerunning descriptive historical analyses unless a specific new question requires them.
+
+## Evidence boundaries
+
+- The 444-row file is a derived trial table, not raw EEG.
+- The historical event markers are not automatically physical display-onset measurements.
+- The deterministic WBG–flash-count relationship prevents separate effect estimation in this table.
+- The prospective experiment is not yet conducted.
+- No causal effect, biological mechanism, or clinical benefit is established.
+
+## Repository map
 
 ```text
-L = t_fb - t_0
+CITATION.cff
+LICENSE
+README.md
+requirements.txt
+src/
+  analysis/       Historical analysis and prospective analysis code
+  data/           Derived historical table and software prototype records
+  demos/          Software-timing demonstration
+  docs/
+    DATA_DICTIONARY.md
+    HYPOTHESES.md
+    PROSPECTIVE_TIMING_EXPERIMENT.md
+tests/
+  test_prospective_analysis.py
+.github/workflows/
+  tests.yml
 ```
 
-where:
+## Run the prospective analysis
 
-- `t_0` is the timestamp of the defined stimulus-onset event.
-- `t_fb` is the timestamp of the rising edge of the corresponding feedback-display event.
-
-The Write-Back Gap is an operational event-to-feedback interval. It must not automatically be interpreted as neural processing time, physical display latency, or a direct biological measurement.
-
-## Research Question
-
-**Does the trial-level Write-Back Gap, including its distributional characteristics, contain information about BCI performance beyond what is captured by its mean?**
-
-A related prospective research question investigates whether controlled changes in feedback timing produce measurable changes in learning or task performance.
-
-Answering the prospective question requires controlled intervention, validated instrumentation, and appropriate outcome measurement.
-
-## Evidence Status
-
-The repository contains historical analyses, a v6 manuscript draft, provenance and validation documentation, a timing prototype, and a prospective experimental planning track.
-
-The following distinctions are essential when interpreting the research:
-
-- **Historical results:** Statistics reported in the historical v5 analysis are reported historical results, not independently reproduced inferential findings.
-- **Provenance validation:** The v6 source-level provenance audit remains a separate validation task.
-- **Source reconstruction:** Independent reconstruction requires access to the raw EDF recordings or complete trusted event streams, converter metadata, and the source-level inclusion manifest.
-- **Instrumentation:** The timing prototype supports instrumentation and workflow testing. It does not independently validate the historical BCI findings.
-- **Causal evidence:** Prospective causal effects have not been established.
-- **Mechanistic interpretation:** A biological mechanism has not been established.
-
-NFOT should not be described as a demonstrated breakthrough. All reporting must distinguish observed associations, predictive relationships, causal evidence, and proposed mechanisms.
-
-## Repository Structure
-
-| Directory / File | Purpose |
-|---|---|
-| `manuscript/` | Current v6 working manuscript |
-| `docs/` | Research status, methods, hypotheses, audits, protocols, and evidence ledger |
-| `analysis/` | Analysis and audit scripts |
-| `data/` | Historical derived data and prototype trial data |
-| `src/` | Reusable project code, including VampireBCI integration code |
-| `demos/` | Interactive timing demonstration |
-| `formal/` | Lean formalization and verification notes |
-| `tests/` | Automated checks |
-| `research/` | Research source notes |
-| `publications/` | Released manuscript and preprint artifacts |
-
-### Documentation
-
-- [Documentation Index](docs/INDEX.md) — Navigation through the project's research documentation.
-- [Data README](data/README.md) — Data organization and handling notes.
-- [Citation Metadata](CITATION.cff) — Repository citation information.
-
-## Reproducibility
-
-### Installation
-
-Install the project dependencies:
+Install dependencies:
 
 ```bash
 python -m pip install -r requirements.txt
 ```
 
-### Testing
-
-Run the automated test suite:
+Prepare a trial-level CSV using the schema documented in the protocol, then run:
 
 ```bash
-python -m unittest discover -s tests -p 'test_*.py' -v
+python src/analysis/prospective_analysis.py path/to/prospective_trials.csv
 ```
 
-### Analytical Validation
+The script estimates the intention-to-treat high-dispersion minus low-dispersion recall difference, with equal participant weighting, a participant bootstrap interval, and a randomization test that permutes assignments within participant-by-block randomization units. Achieved delay is reported as a manipulation check, not treated as randomized.
 
-Before interpreting or reproducing any result, verify:
+Run unit tests:
 
-1. Exact event definitions and event provenance.
-2. Dataset version and source integrity.
-3. Inclusion and exclusion criteria.
-4. Timestamp units and conversion procedures.
-5. Target reconstruction and trial correspondence.
-6. Analysis specifications and statistical procedures.
+```bash
+python -m unittest discover -s tests -v
+```
 
-Raw source data should remain unchanged. All cleaning, transformation, and exclusion decisions should be documented and reproducible.
+GitHub Actions runs the same test suite on pushes and pull requests.
 
-Do not commit identifiable or sensitive participant information.
+## Data and research integrity
 
+Record the protocol version, randomization sequence, input checksum, software versions, analysis command, missingness, exclusions, and timing-validation results. Preserve raw timestamps and raw records; keep derived variables separate. Do not commit identifiable participant data or unapproved source data.
+
+Human-participant data collection requires the appropriate institutional review, supervision, consent/assent, and privacy safeguards before recruitment.
 
 ## Citation
 
-For repository citation information, consult:
-
-- [`CITATION.cff`](CITATION.cff)
-- [Zenodo Record](https://zenodo.org/records/23140358)
-
----
-
-## Research Disclaimer
-
-This repository documents independent exploratory research.
-
-NFOT is a testable research programme, not established clinical evidence. Its proposed relationships, predictive value, causal implications, and biological interpretations remain subject to further validation and independent replication.
+See [CITATION.cff](CITATION.cff) and the [Zenodo record](https://zenodo.org/records/23140358).
