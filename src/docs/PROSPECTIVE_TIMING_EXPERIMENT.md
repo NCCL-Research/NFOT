@@ -1,7 +1,7 @@
 # NFOT prospective experiment: randomized feedback-delay dispersion
 
 **Status:** protocol proposal; not a completed or approved human-subjects study.  
-**Version:** 1.1  
+**Version:** 1.2  
 **Primary question:** At the same planned mean feedback delay, does greater trial-to-trial variability in post-response feedback timing change subsequent cue–action recall?
 
 ## Why this experiment
