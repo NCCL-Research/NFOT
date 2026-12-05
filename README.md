@@ -54,6 +54,7 @@ src/
     PROSPECTIVE_TIMING_EXPERIMENT.md
 tests/
   test_prospective_analysis.py
+  test_power_sensitivity.py
 .github/workflows/
   tests.yml
 ```
