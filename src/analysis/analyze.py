@@ -1,5 +1,3 @@
-
-#!/usr/bin/env python3
 """
 NFOT exploratory analysis with leakage and data-integrity safeguards.
 
