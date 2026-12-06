@@ -93,10 +93,11 @@ def randomization_test(
     observed = float(observed_effects.mean())
 
     rng = np.random.default_rng(seed)
-    block_indices = [
-        group.index.to_numpy()
-        for _, group in df.groupby(["participant_id", "block_id"], sort=False)
-    ]
+    # GroupBy.indices returns positional row indices, unlike group.index,
+    # which may contain arbitrary DataFrame index labels.
+    block_indices = list(
+        df.groupby(["participant_id", "block_id"], sort=False).indices.values()
+    )
     null = np.empty(n_permutations, dtype=float)
     for i in range(n_permutations):
         permuted = observed_labels.copy()
