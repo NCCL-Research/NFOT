@@ -55,6 +55,17 @@ class ProspectiveAnalysisTests(unittest.TestCase):
         )
         self.assertEqual(first["participant_bootstrap_ci95"], second["participant_bootstrap_ci95"])
 
+    def test_randomization_test_handles_non_default_dataframe_index(self):
+        df = synthetic_trials()
+        baseline = analyze(df, n_permutations=250, seed=17, n_bootstrap=300)
+        df.index = range(100, 100 + len(df))
+        reindexed = analyze(df, n_permutations=250, seed=17, n_bootstrap=300)
+        self.assertEqual(baseline["estimate"], reindexed["estimate"])
+        self.assertEqual(
+            baseline["randomization_test"]["randomization_p_two_sided"],
+            reindexed["randomization_test"]["randomization_p_two_sided"],
+        )
+
     def test_loader_rejects_unbalanced_randomization_block(self):
         df = synthetic_trials()
         df = df.drop(df[(df["participant_id"] == "P01") &
