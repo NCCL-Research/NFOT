@@ -95,11 +95,12 @@ The primary analysis script expects these columns:
 - `block_id`
 - `episode_id` (unique within participant)
 - `assigned_condition` (`low_spread` or `high_spread`)
-- `feedback_delay_s` (achieved delay; preserve assigned delay separately)
+- `assigned_delay_s` (the randomized delay value assigned after response commitment; low: 1.9 or 2.1, high: 0.5 or 3.5)
+- `feedback_delay_s` (achieved delay, measured on the declared timebase; never substitute this for assigned delay in the intention-to-treat analysis)
 - `feedback_duration_s`
 - `recall_correct` (0/1)
 
-For a full audit trail, also retain assigned delay, all raw event timestamps, physical timing measurements if collected, recall response, stimulus and item-set identifiers, serial position, protocol version, randomization seed/sequence identifier, and reason codes for missingness or exclusions. Never overwrite raw records with derived values.
+The analysis loader checks that assigned values belong to the schedule for their randomized condition and that the two assigned delay values are balanced within each participant-by-block-by-condition cell. It reports assigned and achieved delay summaries separately, including absolute assignment error. These checks establish schedule bookkeeping, not physical timing validity. For a full audit trail, also retain all raw event timestamps, physical timing measurements if collected, recall response, stimulus and item-set identifiers, serial position, protocol version, randomization seed/sequence identifier, and reason codes for missingness or exclusions. Never overwrite raw records with derived values.
 
 ## Sample size and stopping
 
