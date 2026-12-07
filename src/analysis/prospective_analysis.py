@@ -6,7 +6,7 @@ This script does not analyze the historical bigP3BCI table.
 
 Input columns:
     participant_id, block_id, episode_id, assigned_condition,
-    feedback_delay_s, feedback_duration_s, recall_correct
+    assigned_delay_s, feedback_delay_s, feedback_duration_s, recall_correct
 
 Randomization is assumed balanced within participant x block. The primary
 estimate gives each participant equal weight. The randomization test permutes
