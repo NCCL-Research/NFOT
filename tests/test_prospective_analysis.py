@@ -25,6 +25,10 @@ def synthetic_trials():
                         "block_id": block,
                         "episode_id": f"E{episode:03d}",
                         "assigned_condition": condition,
+                        "assigned_delay_s": (
+                            [1.9, 2.1][j] if condition == "low_spread"
+                            else [0.5, 3.5][j]
+                        ),
                         "feedback_delay_s": (
                             [1.9, 2.1][j] if condition == "low_spread"
                             else [0.5, 3.5][j]
@@ -75,6 +79,36 @@ class ProspectiveAnalysisTests(unittest.TestCase):
             path = Path(tmp) / "trials.csv"
             df.to_csv(path, index=False)
             with self.assertRaises(ValueError):
+                load_trials(path)
+
+
+    def test_loader_rejects_assigned_delay_outside_condition_schedule(self):
+        df = synthetic_trials()
+        mask = (
+            (df["participant_id"] == "P01")
+            & (df["block_id"] == "B1")
+            & (df["assigned_condition"] == "high_spread")
+        )
+        df.loc[mask.idxmax(), "assigned_delay_s"] = 1.9
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "trials.csv"
+            df.to_csv(path, index=False)
+            with self.assertRaisesRegex(ValueError, "must use only"):
+                load_trials(path)
+
+    def test_loader_rejects_unbalanced_assigned_delay_values(self):
+        df = synthetic_trials()
+        mask = (
+            (df["participant_id"] == "P01")
+            & (df["block_id"] == "B1")
+            & (df["assigned_condition"] == "low_spread")
+        )
+        first_index = df.index[mask][0]
+        df.loc[first_index, "assigned_delay_s"] = 2.1
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "trials.csv"
+            df.to_csv(path, index=False)
+            with self.assertRaisesRegex(ValueError, "must use both assigned delays"):
                 load_trials(path)
 
     def test_loader_accepts_balanced_data(self):
