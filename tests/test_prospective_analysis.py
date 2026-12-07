@@ -70,6 +70,18 @@ class ProspectiveAnalysisTests(unittest.TestCase):
             reindexed["randomization_test"]["randomization_p_two_sided"],
         )
 
+
+    def test_analysis_reports_assigned_and_achieved_delay_separately(self):
+        result = analyze(synthetic_trials(), n_permutations=250, seed=31, n_bootstrap=300)
+        summaries = {
+            row["assigned_condition"]: row
+            for row in result["condition_summary"]
+        }
+        for condition in ("low_spread", "high_spread"):
+            self.assertAlmostEqual(summaries[condition]["mean_assigned_delay_s"], 2.0)
+            self.assertAlmostEqual(summaries[condition]["mean_achieved_delay_s"], 2.0)
+            self.assertAlmostEqual(summaries[condition]["mean_absolute_assignment_error_s"], 0.0)
+
     def test_loader_rejects_unbalanced_randomization_block(self):
         df = synthetic_trials()
         df = df.drop(df[(df["participant_id"] == "P01") &
