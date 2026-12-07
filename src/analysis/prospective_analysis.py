@@ -6,7 +6,7 @@ This script does not analyze the historical bigP3BCI table.
 
 Input columns:
     participant_id, block_id, episode_id, assigned_condition,
-    feedback_delay_s, feedback_duration_s, recall_correct
+    assigned_delay_s, feedback_delay_s, feedback_duration_s, recall_correct
 
 Randomization is assumed balanced within participant x block. The primary
 estimate gives each participant equal weight. The randomization test permutes
@@ -27,6 +27,7 @@ REQUIRED = {
     "block_id",
     "episode_id",
     "assigned_condition",
+    "assigned_delay_s",
     "feedback_delay_s",
     "feedback_duration_s",
     "recall_correct",
@@ -48,12 +49,26 @@ def load_trials(path: str | Path) -> pd.DataFrame:
         raise ValueError(f"assigned_condition must use only {sorted(CONDITIONS)}")
     if df.duplicated(["participant_id", "episode_id"]).any():
         raise ValueError("episode_id must be unique within participant")
-    for col in ("feedback_delay_s", "feedback_duration_s", "recall_correct"):
+    for col in ("assigned_delay_s", "feedback_delay_s", "feedback_duration_s", "recall_correct"):
         df[col] = pd.to_numeric(df[col], errors="coerce")
         if df[col].isna().any() or not np.isfinite(df[col]).all():
             raise ValueError(f"{col} contains missing or non-finite values")
+    if (df["assigned_delay_s"] < 0).any():
+        raise ValueError("assigned_delay_s cannot be negative")
     if (df["feedback_delay_s"] < 0).any():
         raise ValueError("feedback_delay_s cannot be negative")
+
+    allowed_delays = {
+        "low_spread": (1.9, 2.1),
+        "high_spread": (0.5, 3.5),
+    }
+    for condition, allowed in allowed_delays.items():
+        mask = df["assigned_condition"] == condition
+        assigned = df.loc[mask, "assigned_delay_s"].to_numpy(dtype=float)
+        if not np.isin(assigned, np.asarray(allowed, dtype=float)).all():
+            raise ValueError(
+                f"assigned_delay_s for {condition} must use only {allowed}"
+            )
     if (df["feedback_duration_s"] <= 0).any():
         raise ValueError("feedback_duration_s must be positive")
     if not set(df["recall_correct"].unique()).issubset({0, 1}):
@@ -66,6 +81,19 @@ def load_trials(path: str | Path) -> pd.DataFrame:
             raise ValueError(f"Randomization block {key} must contain both conditions")
         if counts["low_spread"] != counts["high_spread"]:
             raise ValueError(f"Randomization block {key} is not balanced")
+        for condition, allowed in allowed_delays.items():
+            assigned = block.loc[
+                block["assigned_condition"] == condition, "assigned_delay_s"
+            ]
+            delay_counts = assigned.value_counts()
+            if any(int(delay_counts.get(value, 0)) == 0 for value in allowed):
+                raise ValueError(
+                    f"Randomization block {key} must use both assigned delays in {condition}"
+                )
+            if int(delay_counts.get(allowed[0], 0)) != int(delay_counts.get(allowed[1], 0)):
+                raise ValueError(
+                    f"Assigned delay values must be balanced within {condition} in block {key}"
+                )
     return df.sort_values(["participant_id", "block_id", "episode_id"]).reset_index(drop=True)
 
 
@@ -142,8 +170,17 @@ def analyze(
 
     by_condition = df.groupby("assigned_condition").agg(
         n_episodes=("episode_id", "size"),
+        mean_assigned_delay_s=("assigned_delay_s", "mean"),
+        sd_assigned_delay_s=("assigned_delay_s", "std"),
         mean_achieved_delay_s=("feedback_delay_s", "mean"),
         sd_achieved_delay_s=("feedback_delay_s", "std"),
+        mean_absolute_assignment_error_s=(
+            "feedback_delay_s",
+            lambda values: float(np.mean(np.abs(
+                values.to_numpy(dtype=float)
+                - df.loc[values.index, "assigned_delay_s"].to_numpy(dtype=float)
+            ))),
+        ),
         mean_feedback_duration_s=("feedback_duration_s", "mean"),
         recall_rate=("recall_correct", "mean"),
     )
