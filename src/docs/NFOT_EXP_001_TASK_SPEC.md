@@ -93,16 +93,17 @@ The earlier 45-second episode cadence is provisional. Verify that the maximum de
 
 ## 7. Randomization and analysis requirements
 
-- Analyse by randomized assignment (intention-to-treat).
-- Preserve the exact randomization sequence and all assignment metadata.
-- The primary randomization test must reproduce the actual allocation mechanism, including block restrictions and delay-value assignment. Permuting condition labels while leaving schedule-linked delay values fixed may not represent the implemented randomization distribution.
-- Report condition-specific denominators, missingness, achieved delay distributions, feedback duration, timing failures, and participant-level outcome distributions.
+- Randomize participants to one schedule, using a reproducible allocation procedure with any stratification variables declared in advance.
+- Keep the assigned schedule fixed for that participant. Randomize/balance the two delay values within the participant's assigned schedule, only after each response commitment.
+- Preserve participant allocation, delay sequence, seeds, and all assignment metadata.
+- The primary randomization test must permute participant-level schedule assignments according to the actual participant allocation procedure. Episodes must never be permuted as if they were independent participants.
+- Report participant and episode denominators, missingness, achieved delay distributions, feedback duration, timing failures, and participant-level outcome distributions.
 - Treat achieved delay as a manipulation/implementation check, not as a replacement for randomized assignment.
-- Account for participant and item structure, period/order, and any prespecified carryover terms.
+- Balance item identity and serial position across groups; account for item difficulty and period/order in prespecified sensitivity analyses.
 - Predefine the primary missing-outcome strategy and technical exclusions.
 - Report effect estimates and uncertainty, not only p-values.
 
-The current `src/analysis/prospective_analysis.py` is a starting analysis implementation. Its blockwise label permutation and validation assumptions must be checked against the final chosen randomization design before confirmatory use.
+The current `src/analysis/prospective_analysis.py` implements a within-participant/block analysis and is **not the primary analysis for this parallel-group candidate**. It must be replaced or clearly retained as a separate exploratory utility before confirmatory use.
 
 ## 8. Sample size
 
