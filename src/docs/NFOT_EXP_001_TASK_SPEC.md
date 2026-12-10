@@ -48,23 +48,24 @@ The current primary-clock proposal is **20.0 seconds after measured feedback off
 
 **Primary outcome:** binary correctness (0/1) on the one-shot cue–action association recall prompt.
 
-The existing draft proposes an equal-participant-weighted mean of participant-level high-minus-low recall-proportion differences:
+### Primary design decision
 
-\[
-\Delta = \frac{1}{N}\sum_{i=1}^{N}
-(\bar Y_{i,H}-\bar Y_{i,L}).
-\]
+The primary candidate is a **participant-randomized parallel-group design**. Each participant is allocated once to either low or high dispersion and remains in that schedule for the full session. Within the assigned schedule, the two delay values are balanced across episodes; each episode's delay is instantiated only after response commitment.
 
-A negative value favours low dispersion.
+This is preferred over episode-level crossover for the first confirmatory experiment because learning accumulates across episodes. Earlier feedback can influence later recall, making a simple within-participant high-minus-low contrast difficult to interpret. A block crossover does not automatically solve persistent learning carryover.
 
-**Important design qualification:** the current implementation proposal assigns conditions episode-by-episode within participants. In that setting, the estimand and randomization test must account for the actual assignment unit and possible interference between episodes. A participant's outcome on one episode may depend on earlier feedback schedules, learning, fatigue, or item exposure. The formula above is therefore a candidate summary, not a fully justified causal estimand until the sequence-level treatment and interference assumptions are specified.
+**Primary estimand:** the participant-average intention-to-treat difference in mean recall probability between assignment to the high- and low-dispersion regimens:
 
-Before preregistration, choose and justify one of these designs:
-- **Episode-randomized within-participant design:** condition is randomized after each response commitment. Specify how prior assignments may affect later outcomes, balance sequence/order, and define the estimand over randomized treatment histories.
-- **Block-randomized crossover design:** blocks receive a schedule, with counterbalanced order and an explicit washout/reset rationale. Define period and carryover handling.
-- **Participant-randomized parallel design:** each participant receives one schedule. This avoids within-person treatment switching but requires a larger participant-level sample and careful baseline balance.
+\\[
+\\Delta_{\\mathrm{regimen}} =
+E_i[\\bar Y_i(H)] - E_i[\\bar Y_i(L)].
+\\]
 
-Do not combine the assumptions or analyses of these designs.
+The estimator is the difference between mean participant-level recall proportions in the two randomized groups. A negative value favours low dispersion. Participants are the independent randomization units; episodes are repeated observations and must not be treated as independent participants.
+
+This estimand is the effect of assignment to the complete schedule regimen over the session, including any learning-history consequences of consistently receiving that regimen. It is not an isolated, history-independent effect of a single episode's delay.
+
+The trade-off is potentially lower efficiency and a larger participant requirement than a valid crossover. Computational validation must compare parallel, episode-randomized, and block-crossover designs using design-appropriate estimands and analyses before the final design is frozen.
 
 ## 5. Task elements that must be frozen
 
@@ -76,7 +77,7 @@ The following are open design decisions, not implementation details to improvise
 - recall prompt format, response deadline, and deterministic scoring rule;
 - number of episodes, block size, inter-episode interval, and session duration;
 - item-to-condition counterbalancing and serial-position balance;
-- randomization unit, allocation algorithm, block constraints, and seed/sequence storage;
+- participant-level allocation algorithm, any prespecified stratification, within-participant delay-value balancing, and seed/sequence storage;
 - missing-outcome handling and technical exclusion rules;
 - timing event definitions, device, clock source, synchronization, and measurement uncertainty;
 - stopping rule and smallest effect of scientific interest.
