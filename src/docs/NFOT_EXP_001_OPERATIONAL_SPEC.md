@@ -15,15 +15,14 @@ The intervention is the **assigned distribution of post-response feedback delays
 
 ## 2. Confirmatory hypothesis
 
-Let \(Y_{ij}=1\) when participant \(i\) correctly recalls the cue–action association on episode \(j\), and 0 otherwise. Let \(Z_{ij}\) denote the randomized schedule assignment for that episode.
+Let \(Y_{ij}=1\) when participant \(i\) correctly recalls the cue–action association on episode \(j\), and 0 otherwise. Let \(Z_i\) denote the randomized schedule assignment for that episode.
 
 - **H1 (directional):** The participant-average probability of correct recall is higher under the low-dispersion schedule than under the high-dispersion schedule.
 - **H0 (sharp randomization null):** Participant-level assignment to low versus high dispersion has no effect on any episode's recall outcome under the specified allocation.
 - **Estimand:** The difference in mean participant-level recall proportions between randomized groups:
   
   \[
-  \Delta = \frac{1}{N}\sum_{i=1}^{N}
-  \left(\bar Y_{i,H}-\bar Y_{i,L}\right).
+  \Delta_{\mathrm{regimen}} = E_i[\bar Y_i(H)] - E_i[\bar Y_i(L)].
   \]
   
   A negative value favours the low-dispersion schedule. This is the intention-to-treat effect of assignment to the complete schedule regimen over the session, under the fixed post-feedback recall clock.
