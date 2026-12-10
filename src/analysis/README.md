@@ -24,7 +24,7 @@ python -m unittest discover -s tests -v
 Run a small reproducibility check:
 
 ```bash
-python -m unittest tests.test_exp001_design_comparison -v
+python -m unittest discover -s tests -p 'test_exp001_design_comparison.py' -v
 ```
 
 Run an explicitly hypothetical sensitivity scenario:
