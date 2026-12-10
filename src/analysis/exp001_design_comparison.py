@@ -131,14 +131,15 @@ def simulate_study(s: Scenario, seed: int | None = None) -> dict:
     # Welch interval/test for the high-minus-low difference.
     v1, v0 = high.var(ddof=1) / len(high), low.var(ddof=1) / len(low)
     se = float(np.sqrt(v1 + v0))
-    df = (v1 + v0) ** 2 / (
-        (v1 ** 2) / (len(high) - 1) + (v0 ** 2) / (len(low) - 1)
-    )
-    critical = float(stats.t.ppf(1 - s.alpha / 2, df))
-    ci = (estimate - critical * se, estimate + critical * se)
     if se == 0:
+        ci = (estimate, estimate)
         p_value = 1.0 if estimate == 0 else 0.0
     else:
+        df = (v1 + v0) ** 2 / (
+            (v1 ** 2) / (len(high) - 1) + (v0 ** 2) / (len(low) - 1)
+        )
+        critical = float(stats.t.ppf(1 - s.alpha / 2, df))
+        ci = (estimate - critical * se, estimate + critical * se)
         p_value = float(2 * stats.t.sf(abs(estimate / se), df))
 
     return {
