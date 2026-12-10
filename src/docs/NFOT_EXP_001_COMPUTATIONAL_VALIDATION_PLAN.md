@@ -6,9 +6,9 @@
 
 ## 1. Why computational validation is needed
 
-The current `src/analysis/power_sensitivity.py` is a useful scenario-based starting point, but it simulates two binomial counts per participant and applies a paired t-test. It does not yet reproduce the full proposed episode-level task, item structure, randomization, missingness, timing failures, or possible carryover.
+The current `src/analysis/power_sensitivity.py` is a useful scenario-based starting point, but its paired within-participant analysis does not match the preferred parallel-group candidate. It does not yet reproduce participant-level allocation, episode/item structure, missingness, timing failures, or persistent learning effects.
 
-The next simulator must generate data using the same structure and assignment algorithm that the eventual experiment will use. It must not be presented as empirical evidence about real learners.
+The next simulator must compare participant-randomized parallel groups against episode-randomized and block-crossover alternatives under common data-generating scenarios. It must generate data using each design's actual allocation mechanism and analysis. It must not be presented as empirical evidence about real learners.
 
 ## 2. Validation questions
 
@@ -22,7 +22,7 @@ The next simulator must generate data using the same structure and assignment al
 
 ## 3. Simulation unit and data structure
 
-The base simulation unit is one synthetic study. Each study contains participants, blocks/periods as chosen by the final design, and repeated learning episodes.
+The base simulation unit is one synthetic study. Each study contains independently randomized participants and repeated learning episodes. For the parallel design, a participant receives one schedule for the whole session. The alternative episode-randomized and block-crossover designs are comparison arms in the design simulation, not assumed primary designs.
 
 Each episode should retain at least:
 - synthetic participant, block, episode, and item identifiers;
@@ -99,16 +99,15 @@ Vary:
 
 The simulation grid and random seeds must be versioned and reproducible.
 
-## 6. Randomization engine
+## 6. Randomization engines
 
-Implement the exact candidate allocation algorithm as a standalone, testable function. It must:
-- randomize at the chosen unit only after response commitment where episode-level assignment is used;
-- enforce the specified condition and delay-value balance;
-- preserve item/serial-position counterbalancing constraints;
-- store a reproducible seed and realized allocation;
-- fail loudly when constraints cannot be satisfied.
+Implement separate, testable allocation functions for each design:
 
-The randomization test must use the same assignment mechanism. A generic shuffle of condition labels is not sufficient if it violates the actual block, delay-value, or sequence constraints.
+- **Parallel groups (preferred candidate):** randomize participants 1:1 to low/high schedule, optionally stratified by prespecified baseline variables. Keep schedule fixed for the session. Balance delay values within participant, assigning each episode's delay only after response commitment.
+- **Episode-randomized crossover:** randomize schedule per episode within participant and block, preserving exact block and delay-value constraints.
+- **Block crossover:** randomize block order and schedule allocation under the declared counterbalancing scheme; do not assume a pause removes learned carryover.
+
+Every engine must store reproducible seeds and realized allocations, enforce constraints, and fail loudly when constraints cannot be satisfied. Each design's analysis/randomization test must reproduce that design's own allocation mechanism. Never permute episodes as if they were independently randomized participants.
 
 ## 7. Analysis operating characteristics
 
