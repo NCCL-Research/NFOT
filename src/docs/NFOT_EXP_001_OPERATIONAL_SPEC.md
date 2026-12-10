@@ -26,7 +26,7 @@ Let \(Y_{ij}=1\) when participant \(i\) correctly recalls the cue–action assoc
   \left(\bar Y_{i,H}-\bar Y_{i,L}\right).
   \]
   
-  A negative value favours the low-dispersion schedule. The estimand is an intention-to-treat effect of assignment to the complete schedule, under the fixed post-feedback recall clock.
+  A negative value favours the low-dispersion schedule. This is the intention-to-treat effect of assignment to the complete schedule regimen over the session, under the fixed post-feedback recall clock.
 
 The directional hypothesis is a prediction, not an observed result. No effect size is asserted from the historical dataset.
 
