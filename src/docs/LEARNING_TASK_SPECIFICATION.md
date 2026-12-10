@@ -14,9 +14,9 @@ The task is intended to measure memory for a newly presented association, not in
 
 1. **Cue:** Present one abstract cue symbol with a fixed response prompt.
 2. **Choice:** Present a small, fixed set of abstract action-symbol options. The participant selects one using the assigned response control.
-3. **Commitment:** Record the response-commitment event. This is the reference event for the assigned feedback delay; it is not assumed to be the physical time at which the participant's cognition or motor action began.
-4. **Randomized wait:** Apply the trial's assigned feedback delay, according to the schedule defined in the parent experiment protocol.
-5. **Feedback:** Present the correct cue–action association for a fixed 500 ms. Feedback must be visually unambiguous and identical across timing conditions.
+3. **Commitment:** Record the selected option, response-commitment timestamp, and whether the initial choice was correct. This occurs before timing-condition randomization.
+4. **Randomized wait:** Randomly assign and apply the trial's feedback-delay condition after response commitment, according to the schedule defined in the parent experiment protocol.
+5. **Feedback:** Present the correct cue–action association for a fixed 500 ms, regardless of whether the initial choice was correct. Feedback must be visually unambiguous and identical across timing conditions.
 6. **Recall:** At a fixed interval of 20 s after measured feedback offset, present the cue again with the correct action and three plausible foils. Record one response and its timestamp. Do not provide correctness feedback during this recall test.
 
 The primary outcome is binary one-shot associative recall accuracy. The timing of the recall test is anchored to feedback offset; therefore, commitment-to-test time differs with feedback delay. This operational choice must remain explicit in the protocol and interpretation.
@@ -49,7 +49,7 @@ Record trial-level data sufficient to reconstruct assignment, timing, and outcom
 - participant pseudonymous ID, session ID, block ID, and episode ID;
 - cue ID, target-action ID, foil IDs, and stimulus-manifest version;
 - assigned condition and assigned delay;
-- response option and response-commitment timestamp;
+- initial choice, initial-choice correctness, and response-commitment timestamp;
 - feedback command timestamp and software event-marker timestamp;
 - measured physical feedback onset and offset, if physical timing is claimed;
 - recall prompt timestamp, selected option, response timestamp, and binary correctness;
@@ -65,7 +65,7 @@ For each eligible episode:
 
 The primary estimand remains the equal-participant-weighted high-dispersion minus low-dispersion difference in recall probability, analyzed by intention to treat using the blocked randomization procedure specified in the parent protocol and analysis plan.
 
-Report the number of randomized episodes, missing recall outcomes, protocol deviations, and participant-level condition summaries. Do not silently code missing responses as incorrect; define missingness and handling before data collection and report sensitivity analyses where appropriate.
+Initial-choice correctness is measured before delay assignment. It may be used in a prespecified precision-adjusted or sensitivity analysis, but it must not replace the unadjusted intention-to-treat estimate. Report the number of randomized episodes, missing recall outcomes, protocol deviations, and participant-level condition summaries. Do not silently code missing responses as incorrect; define missingness and handling before data collection and report sensitivity analyses where appropriate.
 
 ## 7. Pilot checks (not hypothesis testing)
 
