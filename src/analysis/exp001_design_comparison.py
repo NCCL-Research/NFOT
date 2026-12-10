@@ -159,7 +159,7 @@ def evaluate(s: Scenario) -> dict:
     """Estimate power/Type I error, bias, coverage and Monte Carlo uncertainty."""
     _validate(s)
     rng = np.random.default_rng(s.seed)
-    estimates, true_effects, p_values, covered, widths, missing_rates = [], [], [], [], []
+    estimates, true_effects, p_values, covered, widths, missing_rates = [], [], [], [], [], []
     failures = 0
     for _ in range(s.repetitions):
         result = simulate_study(s, seed=int(rng.integers(0, 2**32 - 1)))
