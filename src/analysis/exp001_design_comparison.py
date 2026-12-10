@@ -62,6 +62,8 @@ def _validate(s: Scenario) -> None:
         raise ValueError("episode_missing_rate must be in [0, 1)")
     if not 0 <= s.differential_missingness < 1:
         raise ValueError("differential_missingness must be in [0, 1)")
+    if s.episode_missing_rate + s.differential_missingness >= 1:
+        raise ValueError("high-group missingness probability must be below 1")
     if not 0 <= s.adherence <= 1:
         raise ValueError("adherence must be in [0, 1]")
     if not 0 < s.alpha < 1 or s.repetitions < 1:
@@ -81,8 +83,10 @@ def simulate_study(s: Scenario, seed: int | None = None) -> dict:
     group[rng.permutation(n)[: n // 2]] = 1  # 1 = high dispersion
 
     intercepts = rng.normal(0.0, s.participant_sd_logit, size=n)
-    # Each participant encounters a randomized ordering of a common item pool.
-    item_difficulty = rng.normal(0.0, s.item_sd_logit, size=m)
+    # Each participant encounters an independently randomized order of the same
+    # synthetic item pool, preventing item difficulty from being locked to position.
+    item_pool = rng.normal(0.0, s.item_sd_logit, size=m)
+    item_difficulty = np.vstack([rng.permutation(item_pool) for _ in range(n)])
     baseline_logit = _logit(s.baseline_recall)
     # Convert a target absolute risk difference to a log-odds shift at baseline.
     target = s.baseline_recall + s.treatment_risk_difference
@@ -95,10 +99,16 @@ def simulate_study(s: Scenario, seed: int | None = None) -> dict:
         baseline_logit
         + intercepts[:, None]
         + trend[None, :]
-        + item_difficulty[None, :]
+        + item_difficulty
         + beta * group[:, None]
     )
     probabilities = _expit(logits)
+    # Finite-sample causal contrast for these simulated participant/item effects.
+    # This is the correct target for coverage/bias checks in this generated study.
+    true_contrast = float(np.mean(
+        _expit(logits - beta * group[:, None] + beta)
+        - _expit(logits - beta * group[:, None])
+    ))
     outcomes = (rng.random((n, m)) < probabilities).astype(float)
 
     # Missingness is generated at the episode level. The differential component
@@ -118,8 +128,7 @@ def simulate_study(s: Scenario, seed: int | None = None) -> dict:
         return {"estimable": False}
 
     estimate = float(high.mean() - low.mean())
-    test = stats.ttest_ind(high, low, equal_var=False)
-    # Welch interval for the high-minus-low difference.
+    # Welch interval/test for the high-minus-low difference.
     v1, v0 = high.var(ddof=1) / len(high), low.var(ddof=1) / len(low)
     se = float(np.sqrt(v1 + v0))
     df = (v1 + v0) ** 2 / (
@@ -127,11 +136,16 @@ def simulate_study(s: Scenario, seed: int | None = None) -> dict:
     )
     critical = float(stats.t.ppf(1 - s.alpha / 2, df))
     ci = (estimate - critical * se, estimate + critical * se)
+    if se == 0:
+        p_value = 1.0 if estimate == 0 else 0.0
+    else:
+        p_value = float(2 * stats.t.sf(abs(estimate / se), df))
 
     return {
         "estimable": True,
         "estimate": estimate,
-        "p_value": float(test.pvalue),
+        "p_value": p_value,
+        "true_effect": true_contrast,
         "ci_low": float(ci[0]),
         "ci_high": float(ci[1]),
         "n_low": int(len(low)),
@@ -144,7 +158,7 @@ def evaluate(s: Scenario) -> dict:
     """Estimate power/Type I error, bias, coverage and Monte Carlo uncertainty."""
     _validate(s)
     rng = np.random.default_rng(s.seed)
-    estimates, p_values, covered, widths, missing_rates = [], [], [], [], []
+    estimates, true_effects, p_values, covered, widths, missing_rates = [], [], [], [], []
     failures = 0
     for _ in range(s.repetitions):
         result = simulate_study(s, seed=int(rng.integers(0, 2**32 - 1)))
@@ -152,8 +166,9 @@ def evaluate(s: Scenario) -> dict:
             failures += 1
             continue
         estimates.append(result["estimate"])
+        true_effects.append(result["true_effect"])
         p_values.append(result["p_value"])
-        covered.append(result["ci_low"] <= s.treatment_risk_difference <= result["ci_high"])
+        covered.append(result["ci_low"] <= result["true_effect"] <= result["ci_high"])
         widths.append(result["ci_high"] - result["ci_low"])
         missing_rates.append(result["missing_episode_rate"])
 
@@ -171,7 +186,8 @@ def evaluate(s: Scenario) -> dict:
         "rejection_rate_mcse": mcse,
         "power_or_type1_error": rejection_rate,
         "mean_estimate": float(np.mean(estimates)),
-        "bias_vs_assigned_risk_difference": float(np.mean(estimates) - s.treatment_risk_difference),
+        "mean_finite_sample_true_effect": float(np.mean(true_effects)),
+        "bias_vs_finite_sample_true_effect": float(np.mean(np.asarray(estimates) - np.asarray(true_effects))),
         "ci_coverage": float(np.mean(covered)),
         "mean_ci_width": float(np.mean(widths)),
         "mean_missing_episode_rate": float(np.mean(missing_rates)),
@@ -182,6 +198,7 @@ def evaluate(s: Scenario) -> dict:
             "This is a simplified logistic data-generating model, not a validated model of human memory.",
             "The item and practice structures are illustrative and require sensitivity analysis.",
             "Differential missingness can bias complete-case participant means.",
+            "The risk-difference input calibrates a logit shift at the baseline probability; heterogeneity means the marginal effect differs. Bias and coverage are therefore checked against each simulated study’s finite-sample true effect.",
             "The adherence parameter attenuates the assigned treatment contrast by assumption.",
             "No confirmatory sample size is recommended from an uncalibrated scenario.",
         ],
