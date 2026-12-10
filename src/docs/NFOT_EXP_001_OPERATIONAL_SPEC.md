@@ -18,8 +18,8 @@ The intervention is the **assigned distribution of post-response feedback delays
 Let \(Y_{ij}=1\) when participant \(i\) correctly recalls the cue–action association on episode \(j\), and 0 otherwise. Let \(Z_{ij}\) denote the randomized schedule assignment for that episode.
 
 - **H1 (directional):** The participant-average probability of correct recall is higher under the low-dispersion schedule than under the high-dispersion schedule.
-- **H0 (sharp randomization null):** Assignment to low versus high dispersion has no effect on any episode's recall outcome under the specified randomization.
-- **Estimand:** The equal-participant-weighted mean of each participant's high-minus-low difference in recall probability:
+- **H0 (sharp randomization null):** Participant-level assignment to low versus high dispersion has no effect on any episode's recall outcome under the specified allocation.
+- **Estimand:** The difference in mean participant-level recall proportions between randomized groups:
   
   \[
   \Delta = \frac{1}{N}\sum_{i=1}^{N}
@@ -32,7 +32,7 @@ The directional hypothesis is a prediction, not an observed result. No effect si
 
 ## 3. Randomized schedules
 
-Each eligible episode is assigned after the participant has committed their response. The assignment must not be available to the participant or task logic before commitment.
+Each participant is randomized once, before the session, to the low- or high-dispersion schedule and remains in that group throughout the session. Within the assigned schedule, each eligible episode's delay value is selected according to a pre-generated balanced sequence only after the participant has committed their response. The future delay must not be disclosed before commitment.
 
 | Schedule | Assigned delay values | Planned mean | Planned population SD |
 |---|---:|---:|---:|
@@ -43,7 +43,7 @@ The delay is measured from the predeclared response-commitment event to the feed
 
 Feedback content and intended display duration are held constant across schedules. The existing proposal specifies a 500 ms feedback duration. The task must verify that the content is legible and equivalently presented before this duration is frozen for confirmatory use.
 
-Randomization is balanced within participant and block, with equal counts for low/high assignment and balanced use of the two delay values within each schedule. The randomization sequence is generated and stored before the relevant block begins. The allocation algorithm, seed handling, and block size must be fixed in the implementation appendix before confirmatory collection.
+Participant allocation is 1:1 between groups using a reproducible procedure. Any stratification variables and allocation block sizes must be declared in advance. Within each participant, the two delay values in the assigned schedule are balanced across episodes. Store the participant allocation and within-participant delay sequence, including seeds and protocol version. Do not randomize participants by episode or switch their schedule between blocks.
 
 ## 4. Primary outcome and clock
 
@@ -74,7 +74,7 @@ Cue–action items must be counterbalanced across schedule conditions so that pa
 
 The implementation must prevent overlapping recall prompts and must define whether the next episode begins only after the current recall response and the minimum inter-episode interval. The existing 45-second cadence is provisional until this sequence is tested end-to-end. If the 20-second post-feedback recall prompt, response window, and reset period cannot reliably fit within 45 seconds, revise the cadence before preregistration rather than compressing the recall window after data collection begins.
 
-Potential learning and carryover across episodes are part of the repeated-task environment. Block order, schedule balance, serial position, and item allocation must be designed so that they do not become confounded with condition. The analysis plan should include a predeclared sensitivity analysis for period/order effects without replacing the primary intention-to-treat estimand.
+Learning and practice across episodes remain part of the repeated-task environment, but participants do not switch schedules. Balance item identity, difficulty, and serial position across randomized groups. Predeclare sensitivity analyses for session-position and item effects without replacing the primary intention-to-treat estimand.
 
 ## 6. Timing and data provenance
 
@@ -95,11 +95,11 @@ Derived delay variables must state their start and end events explicitly. Preser
 
 ## 7. Primary analysis
 
-1. Analyse episodes according to randomized assignment (intention-to-treat), regardless of achieved delay.
-2. Compute each participant's recall proportion in each schedule and their high-minus-low difference.
-3. Compute the primary estimate as the unweighted mean of participant-level differences, so participants receive equal weight.
-4. Use a randomization test that permutes schedule labels only within the original participant-by-block randomization units and respects the implemented allocation constraints.
-5. Report the estimate, a participant-level uncertainty interval, condition-specific denominators, missingness, and the full distribution of participant-level effects.
+1. Analyse participants according to randomized group assignment (intention-to-treat), regardless of achieved delay.
+2. Compute one prespecified recall proportion per participant across eligible episodes.
+3. Estimate the difference between mean participant-level recall proportions in the high- and low-dispersion groups.
+4. Use participant-level randomization inference that reproduces the actual participant allocation procedure. Do not permute episodes or treat them as independent participants.
+5. Report the absolute risk difference, participant-level uncertainty interval, group denominators, missingness, and the distribution of participant-level recall proportions.
 6. Report achieved delay distributions, mean separation, SD separation, feedback duration, and timing failures as manipulation/implementation checks. Achieved delay is not a substitute for randomized assignment in the primary causal analysis.
 
 A participant bootstrap interval may be reported as a descriptive uncertainty interval. The randomization test must match the actual allocation algorithm. If the implemented randomization differs from the assumed balanced scheme, the analysis code and protocol must be updated before unblinding.
