@@ -78,20 +78,20 @@ The primary outcome is downstream associative recall. Initial response correctne
 
 The event log should retain raw timestamps for:
 
-1. (t_c): response commitment;
-2. (t_o): physical stimulus offset;
-3. (t_{cmd}): feedback command;
-4. (t_{fon}): measured physical feedback onset;
-5. (t_{foff}): measured physical feedback offset;
-6. (t_{test}): recall-prompt onset;
+1. `t_c`: response commitment;
+2. `t_o`: physical stimulus offset;
+3. `t_cmd`: feedback command;
+4. `t_fon`: measured physical feedback onset;
+5. `t_foff`: measured physical feedback offset;
+6. `t_test`: recall-prompt onset;
 7. recall response and response timestamp.
 
 Derive, but do not substitute for raw records:
 
-- response-to-feedback: (t_{fon} - t_c);
-- stimulus-offset-to-feedback: (t_{fon} - t_o);
-- feedback-offset-to-recall: (t_{test} - t_{foff});
-- commitment-to-recall: (t_{test} - t_c).
+- response-to-feedback: `t_fon - t_c`;
+- stimulus-offset-to-feedback: `t_fon - t_o`;
+- feedback-offset-to-recall: `t_test - t_foff`;
+- commitment-to-recall: `t_test - t_c`.
 
 The stimulus-offset policy must be identical across conditions and fixed before piloting. A defensible candidate is to remove the task stimulus immediately after response commitment in every condition, then begin the assigned delay. This would make stimulus-offset-to-feedback and response-to-feedback intervals approximately coincide, subject to measured display timing. Do not assume software command timestamps are physical onset/offset. If claims depend on physical presentation timing, validate the display with an appropriate synchronized measurement method.
 
