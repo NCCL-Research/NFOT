@@ -1,0 +1,68 @@
+import unittest
+
+from src.analysis.allocation_generators import (
+    generate_block_crossover_allocation,
+    generate_episode_block_allocation,
+    generate_parallel_group_allocation,
+)
+
+
+class AllocationGeneratorTests(unittest.TestCase):
+    def test_parallel_balance_and_reproducibility(self):
+        ids = [f"P{i:02d}" for i in range(12)]
+        a = generate_parallel_group_allocation(ids, seed=41)
+        b = generate_parallel_group_allocation(ids, seed=41)
+        self.assertTrue(a.equals(b))
+        counts = a["assigned_condition"].value_counts()
+        self.assertEqual(counts["low_spread"], 6)
+        self.assertEqual(counts["high_spread"], 6)
+
+    def test_episode_block_condition_and_delay_balance(self):
+        df = generate_episode_block_allocation(
+            ["P01", "P02"], n_blocks=3, episodes_per_block=8, seed=9
+        )
+        for _, block in df.groupby(["participant_id", "block_id"]):
+            counts = block["assigned_condition"].value_counts()
+            self.assertEqual(counts["low_spread"], 4)
+            self.assertEqual(counts["high_spread"], 4)
+            for condition, delays in (
+                ("low_spread", (1.9, 2.1)),
+                ("high_spread", (0.5, 3.5)),
+            ):
+                observed = block.loc[
+                    block["assigned_condition"] == condition, "assigned_delay_s"
+                ].value_counts()
+                self.assertEqual(observed[delays[0]], 2)
+                self.assertEqual(observed[delays[1]], 2)
+
+    def test_episode_reproducibility(self):
+        args = (["P01", "P02"], 2, 8)
+        self.assertTrue(
+            generate_episode_block_allocation(*args, seed=12).equals(
+                generate_episode_block_allocation(*args, seed=12)
+            )
+        )
+
+    def test_crossover_sequence_balance_and_alternation(self):
+        ids = [f"P{i:02d}" for i in range(10)]
+        df = generate_block_crossover_allocation(ids, n_blocks=4, seed=5)
+        first = df[df["period"] == 1]["assigned_condition"].value_counts()
+        self.assertEqual(first["low_spread"], 5)
+        self.assertEqual(first["high_spread"], 5)
+        for _, participant in df.groupby("participant_id"):
+            values = participant.sort_values("period")["assigned_condition"].tolist()
+            self.assertEqual(values[0], values[2])
+            self.assertEqual(values[1], values[3])
+            self.assertNotEqual(values[0], values[1])
+
+    def test_invalid_dimensions_rejected(self):
+        with self.assertRaises(ValueError):
+            generate_parallel_group_allocation(["P1", "P2", "P3"])
+        with self.assertRaises(ValueError):
+            generate_episode_block_allocation(["P1"], 1, 6)
+        with self.assertRaises(ValueError):
+            generate_block_crossover_allocation(["P1", "P2"], 3)
+
+
+if __name__ == "__main__":
+    unittest.main()
