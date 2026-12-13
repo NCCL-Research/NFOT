@@ -2,7 +2,7 @@
 
 **Status:** provisional design decision for computational evaluation; not a final preregistration  
 **Date:** 2026-12-10  
-**Decision owner:** Folarera Kassim
+**Decision owner:** Folarera Kassim                                                                                            
 **Applies to:** prospective cue–action recall experiment
 
 ## Decision
