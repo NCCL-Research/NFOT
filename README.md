@@ -2,37 +2,39 @@
 
 **Research focus:** feedback-timing distributions in closed-loop learning, tested with prospective interventions.
 
-NFOT's next research step is a prospective, randomized feedback-timing experiment with a downstream memory outcome. The historical bigP3BCI analysis is retained as a bounded baseline, not treated as causal evidence.
+NFOT's next research step is a prospective experiment with a downstream associative-memory outcome. The historical bigP3BCI analysis is retained as a bounded baseline, not treated as causal evidence.
 
 ## Current scientific question
 
-> Does assignment to a mean-matched feedback-delay schedule with greater trial-to-trial dispersion change subsequent cue–action associative recall when the recall prompt is presented 22.5 seconds after response commitment?
+> Does assignment to one of two mean-matched feedback-delay schedule regimens change subsequent cue–action associative recall when recall is tested 20 seconds after measured feedback offset?
 
-The current working schedules are:
+The selected candidate design is a **1:1 participant-randomized parallel-group comparison**:
 
 - **Low dispersion:** 1.9 s or 2.1 s, equally often (planned mean 2.0 s; population SD 0.1 s).
 - **High dispersion:** 0.5 s or 3.5 s, equally often (planned mean 2.0 s; population SD 1.5 s).
 
-Feedback duration is provisionally 500 ms in both conditions. Delay assignment occurs after response commitment. The primary outcome is one-shot cue–action recall at a fixed commitment-to-recall interval of 22.5 seconds.
+Each participant remains in one schedule for the full session. Within that schedule, the two delay values are balanced across episodes and assigned only after response commitment. Feedback duration is provisionally 500 ms in both groups. The recall prompt is scheduled 20 seconds after measured feedback offset.
 
-**Important:** this is a working checkpoint, not a frozen protocol. A fixed commitment-to-recall interval means the feedback-offset-to-recall interval varies with the assigned delay. The primary estimand is therefore the effect of the complete timing schedule under this clock, not an isolated effect of feedback-delay variance independent of post-feedback retention time.
+**Interpretation:** this estimates the effect of assignment to the two complete schedule regimens under a fixed post-feedback retention interval. The schedules differ in support and range as well as dispersion, so this is not an isolated causal effect of variance.
 
-## Protocol reconciliation required
+## Selected decisions and remaining work
 
-The repository currently contains conflicting versions of the prospective design:
+- Allocation: participant-randomized 1:1 parallel groups (selected primary design).
+- Recall clock: 20 seconds after measured feedback offset (selected primary clock).
+- Primary outcome: binary one-shot cue–action associative recall.
+- Primary estimand: equal-participant-weighted high-minus-low intention-to-treat difference in participant recall proportions.
+- Participants, not episodes, are the independent randomized units.
 
-- `PROSPECTIVE_TIMING_EXPERIMENT.md` and `LEARNING_TASK_SPECIFICATION.md` still specify recall 20 seconds after feedback offset and within-participant episode randomization.
-- `NFOT_EXP_001_DESIGN_DECISION.md` specifies participant-randomized parallel groups but still uses the 20-second feedback-offset clock.
-- `src/analysis/prospective_analysis.py` implements within-participant blocked randomization and cannot analyse a parallel-group allocation.
-- `src/analysis/exp001_design_comparison.py` simulates a parallel-group candidate but does not yet compare all candidate designs.
+The protocol and task specification still require reconciliation. In particular, `src/analysis/prospective_analysis.py` currently implements within-participant blocked randomization and **must not be used** for the selected parallel-group design. The analysis implementation and tests must be rewritten and validated before any confirmatory analysis. The existing parallel-group simulation is synthetic and does not establish empirical power or a sample-size recommendation.
 
-The leading design candidate is participant-randomized parallel groups because learning may carry over across episodes. This remains provisional pending design-appropriate computational comparison. **Do not implement the current analysis script or collect human-participant data until the protocol, allocation design, timing clock, and analysis plan are reconciled.**
-
-Read [the 12 December literature and protocol reconciliation checkpoint](src/docs/CHECKPOINT_2026-12-12_PROTOCOL_RECONCILIATION.md) for the current evidence boundary, timing calculations, repository conflicts, and remaining decisions.
+Read:
+- [Primary allocation decision](src/docs/NFOT_EXP_001_DESIGN_DECISION.md)
+- [Primary recall-clock decision](src/docs/NFOT_EXP_001_CLOCK_DECISION.md)
+- [12 December protocol reconciliation checkpoint](src/docs/CHECKPOINT_2026-12-12_PROTOCOL_RECONCILIATION.md)
 
 ## Literature boundary
 
-Prior work already demonstrates that feedback timing and feedback-delay variability can affect learning, and that feedback timing can interact with later memory. NFOT's proposed contribution is narrower: testing mean-matched discrete timing schedules against subsequent associative recall under a fixed commitment-to-recall horizon. Do not claim that NFOT is the first study of feedback-timing variability or feedback timing and subsequent memory.
+Prior work already demonstrates that feedback timing and feedback-delay variability can affect learning, and that feedback timing can interact with later memory. NFOT's proposed contribution is narrower: testing two mean-matched discrete timing schedules against subsequent associative recall under a fixed post-feedback horizon. Do not claim that NFOT is the first study of feedback-timing variability or feedback timing and subsequent memory.
 
 Key references:
 
@@ -41,57 +43,25 @@ Key references:
 - Höltje & Mecklinger (2018), [Electrophysiological reward signals predict episodic memory for immediate and delayed positive feedback events](https://doi.org/10.1016/j.brainres.2018.07.011).
 - Höltje & Mecklinger (2020), [Feedback timing modulates interactions between feedback processing and memory encoding](https://doi.org/10.3758/s13415-019-00765-5).
 
-## What the historical table can and cannot answer
+## Historical data boundary
 
-The included file `src/data/bigp3bci/pooled_trials_full (1).csv` contains 444 derived observations. In the committed table, every row satisfies:
+The included 444-row derived trial table has the exact stored relationship:
 
 `L_s = 0.125 × n_flashes`
 
-with zero residual at stored precision. Thus WBG and flash count are perfectly coupled in this table. Their separate effects are not identifiable from these observations, regardless of model complexity. The table is not raw EEG, and this algebraic relationship does not validate the source event semantics.
-
-Preserve the CSV unchanged. Do not keep rerunning descriptive historical analyses unless a specific new question requires them.
+with zero residual at stored precision. WBG and flash count are perfectly coupled in that table, so their separate effects are not identifiable from those observations. The table is not raw EEG, and the algebraic relationship does not validate source event semantics. Preserve the CSV unchanged; do not reopen the historical audit without a specific new question.
 
 ## Evidence boundaries
 
 - The 444-row file is a derived trial table, not raw EEG.
 - Historical event markers are not automatically physical display-onset measurements.
-- The deterministic WBG–flash-count relationship prevents separate effect estimation in this table.
-- The proposed prospective experiment has not been conducted.
+- The prospective experiment has not been conducted.
 - No causal effect, biological mechanism, or clinical benefit is established.
-
-## Repository map
-
-```text
-CITATION.cff
-LICENSE
-README.md
-requirements.txt
-src/
-  analysis/       Historical analysis and prospective analysis code
-  data/           Derived historical table and software prototype records
-  demos/          Software-timing demonstration
-  docs/
-    CHECKPOINT_2026-12-12_PROTOCOL_RECONCILIATION.md
-    DATA_DICTIONARY.md
-    HYPOTHESES.md
-    PROSPECTIVE_TIMING_EXPERIMENT.md
-    POWER_SENSITIVITY_EXAMPLE.md
-tests/
-  test_prospective_analysis.py
-  test_power_sensitivity.py
-.github/workflows/
-  tests.yml
-```
-
-## Analysis code status
-
-The current `src/analysis/prospective_analysis.py` assumes that every participant contributes both conditions and permutes condition labels within participant-by-block units. It is not valid for the leading parallel-group design. Do not use it for confirmatory analysis until the allocation design and analysis implementation are aligned.
-
-The parallel-group simulation in `src/analysis/exp001_design_comparison.py` is synthetic operating-characteristic work only. It is not a model of observed human memory and does not provide empirical evidence.
+- Simulations are synthetic operating-characteristic exercises, not observations about human memory.
 
 ## Data and research integrity
 
-Record the protocol version, randomization sequence, input checksum, software versions, analysis command, missingness, exclusions, and timing-validation results. Preserve raw timestamps and raw records; keep derived variables separate. Do not commit identifiable participant data or unapproved source data.
+Record protocol version, randomization sequence, input checksum, software versions, analysis command, missingness, exclusions, and timing-validation results. Preserve raw timestamps and raw records; keep derived variables separate. Do not commit identifiable participant data or unapproved source data.
 
 Human-participant data collection requires qualified adult supervision and all applicable ethics review, guardian permission, consent/assent, safeguarding, and privacy arrangements before recruitment.
 
