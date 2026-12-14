@@ -149,7 +149,7 @@ def analyze(
             lambda x: float(np.mean(np.abs(
                 x.to_numpy(dtype=float)
                 - df.loc[x.index, "assigned_delay_s"].to_numpy(dtype=float)
-            )),
+            ))),
         ),
         mean_feedback_duration_s=("feedback_duration_s", "mean"),
         recall_rate=("recall_correct", "mean"),
