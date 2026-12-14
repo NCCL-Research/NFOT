@@ -5,22 +5,33 @@ from src.analysis.exp001_design_comparison import Scenario, evaluate, simulate_s
 
 class Exp001ParallelSimulationTests(unittest.TestCase):
     def test_reproducible_single_study(self):
-        s = Scenario(n_participants=12, episodes_per_participant=8, repetitions=20, seed=7)
+        s = Scenario(
+            n_participants=12, episodes_per_participant=8, repetitions=20,
+            randomization_permutations=49, bootstrap_repetitions=50, seed=7,
+        )
         self.assertEqual(simulate_study(s, seed=99), simulate_study(s, seed=99))
 
     def test_evaluation_reproducible(self):
-        s = Scenario(n_participants=12, episodes_per_participant=8, repetitions=30, seed=11)
+        s = Scenario(
+            n_participants=12, episodes_per_participant=8, repetitions=30,
+            randomization_permutations=49, bootstrap_repetitions=50, seed=11,
+        )
         a = evaluate(s)
         b = evaluate(s)
-        self.assertEqual(a["rejection_rate"], b["rejection_rate"])
+        self.assertEqual(a["rejection_rate_among_estimable"], b["rejection_rate_among_estimable"])
         self.assertEqual(a["mean_estimate"], b["mean_estimate"])
+        self.assertEqual(a["analysis_availability_rate"], 1.0)
+        self.assertTrue(a["inference"]["matches_current_primary_analysis"])
         self.assertEqual(a["status"], "SYNTHETIC_SIMULATION_NOT_OBSERVED_DATA")
 
     def test_participant_is_analysis_unit(self):
-        s = Scenario(n_participants=12, episodes_per_participant=8, repetitions=10)
+        s = Scenario(
+            n_participants=12, episodes_per_participant=8, repetitions=10,
+            randomization_permutations=49, bootstrap_repetitions=50,
+        )
         result = simulate_study(s, seed=3)
         self.assertTrue(result["estimable"])
-        self.assertLessEqual(result["n_low"] + result["n_high"], s.n_participants)
+        self.assertEqual(result["n_low"] + result["n_high"], s.n_participants)
 
     def test_invalid_odd_participant_count_rejected(self):
         with self.assertRaises(ValueError):
@@ -29,6 +40,30 @@ class Exp001ParallelSimulationTests(unittest.TestCase):
     def test_invalid_adherence_rejected(self):
         with self.assertRaises(ValueError):
             evaluate(Scenario(adherence=1.5))
+
+    def test_any_missing_outcome_matches_primary_analysis_refusal(self):
+        s = Scenario(
+            n_participants=12, episodes_per_participant=8,
+            episode_missing_rate=0.01, repetitions=20,
+            randomization_permutations=49, bootstrap_repetitions=50,
+        )
+        result = simulate_study(s, seed=3)
+        self.assertFalse(result["estimable"])
+        self.assertEqual(
+            result["reason"],
+            "missing_recall_outcomes_refused_by_current_primary_analysis",
+        )
+
+    def test_missingness_scenario_reports_analysis_availability(self):
+        s = Scenario(
+            n_participants=12, episodes_per_participant=8,
+            episode_missing_rate=0.01, repetitions=30,
+            randomization_permutations=49, bootstrap_repetitions=50,
+        )
+        result = evaluate(s)
+        self.assertLess(result["analysis_availability_rate"], 1.0)
+        self.assertEqual(result["power_or_type1_error_among_estimable"], None)
+        self.assertGreater(result["non_estimable_simulations"], 0)
 
 
 if __name__ == "__main__":
