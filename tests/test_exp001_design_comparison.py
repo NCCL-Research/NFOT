@@ -33,6 +33,16 @@ class Exp001ParallelSimulationTests(unittest.TestCase):
         self.assertTrue(result["estimable"])
         self.assertEqual(result["n_low"] + result["n_high"], s.n_participants)
 
+    def test_inference_outputs_are_valid(self):
+        s = Scenario(
+            n_participants=12, episodes_per_participant=8,
+            randomization_permutations=99, bootstrap_repetitions=100,
+        )
+        result = simulate_study(s, seed=123)
+        self.assertGreaterEqual(result["p_value"], 1 / 100)
+        self.assertLessEqual(result["p_value"], 1.0)
+        self.assertLessEqual(result["ci_low"], result["ci_high"])
+
     def test_invalid_odd_participant_count_rejected(self):
         with self.assertRaises(ValueError):
             evaluate(Scenario(n_participants=9))
@@ -44,7 +54,7 @@ class Exp001ParallelSimulationTests(unittest.TestCase):
     def test_any_missing_outcome_matches_primary_analysis_refusal(self):
         s = Scenario(
             n_participants=12, episodes_per_participant=8,
-            episode_missing_rate=0.01, repetitions=20,
+            episode_missing_rate=0.25, repetitions=20,
             randomization_permutations=49, bootstrap_repetitions=50,
         )
         result = simulate_study(s, seed=3)
@@ -57,13 +67,13 @@ class Exp001ParallelSimulationTests(unittest.TestCase):
     def test_missingness_scenario_reports_analysis_availability(self):
         s = Scenario(
             n_participants=12, episodes_per_participant=8,
-            episode_missing_rate=0.01, repetitions=30,
+            episode_missing_rate=0.25, repetitions=30,
             randomization_permutations=49, bootstrap_repetitions=50,
         )
         result = evaluate(s)
-        self.assertLess(result["analysis_availability_rate"], 1.0)
+        self.assertEqual(result["analysis_availability_rate"], 0.0)
         self.assertEqual(result["power_or_type1_error_among_estimable"], None)
-        self.assertGreater(result["non_estimable_simulations"], 0)
+        self.assertEqual(result["non_estimable_simulations"], s.repetitions)
 
 
 if __name__ == "__main__":
