@@ -1,7 +1,6 @@
 # NFOT-EXP-001: Task and Protocol Specification
 
 **Status:** design specification in progress; not preregistered; not ethics-approved; not authorized for participant data collection  
-**Branch:** `research/exp001-design-validation`  
 **Protocol version:** 0.2-draft  
 **Purpose:** convert the existing prospective feedback-dispersion proposal into an implementable, testable protocol while making unresolved design decisions explicit.
 
@@ -50,16 +49,16 @@ The current primary-clock proposal is **20.0 seconds after measured feedback off
 
 ### Primary design decision
 
-The primary candidate is a **participant-randomized parallel-group design**. Each participant is allocated once to either low or high dispersion and remains in that schedule for the full session. Within the assigned schedule, the two delay values are balanced across episodes; each episode's delay is instantiated only after response commitment.
+The selected primary allocation is a **participant-randomized 1:1 parallel-group design**. Each participant is allocated once to either low or high dispersion and remains in that schedule for the full session. Within the assigned schedule, the two delay values are balanced across episodes; each episode's delay is instantiated only after response commitment.
 
 This is preferred over episode-level crossover for the first confirmatory experiment because learning accumulates across episodes. Earlier feedback can influence later recall, making a simple within-participant high-minus-low contrast difficult to interpret. A block crossover does not automatically solve persistent learning carryover.
 
 **Primary estimand:** the participant-average intention-to-treat difference in mean recall probability between assignment to the high- and low-dispersion regimens:
 
-\\[
-\\Delta_{\\mathrm{regimen}} =
-E_i[\\bar Y_i(H)] - E_i[\\bar Y_i(L)].
-\\]
+\[
+\Delta_{\mathrm{regimen}} =
+E_i[\bar Y_i(H)] - E_i[\bar Y_i(L)].
+\]
 
 The estimator is the difference between mean participant-level recall proportions in the two randomized groups. A negative value favours low dispersion. Participants are the independent randomization units; episodes are repeated observations and must not be treated as independent participants.
 
@@ -104,7 +103,7 @@ The earlier 45-second episode cadence is provisional. Verify that the maximum de
 - Predefine the primary missing-outcome strategy and technical exclusions.
 - Report effect estimates and uncertainty, not only p-values.
 
-The current `src/analysis/prospective_analysis.py` implements a within-participant/block analysis and is **not the primary analysis for this parallel-group candidate**. It must be replaced or clearly retained as a separate exploratory utility before confirmatory use.
+The current `src/analysis/prospective_analysis.py` implements the selected participant-randomized parallel-group analysis. It validates one assigned condition per participant and 1:1 participant allocation, then calculates participant-level recall proportions and performs participant-level randomization inference. It refuses incomplete recall outcomes; a missing-data strategy and sensitivity analyses remain to be specified. The code is an initial implementation, not a substitute for broader operating-characteristic validation.
 
 ## 8. Sample size
 
