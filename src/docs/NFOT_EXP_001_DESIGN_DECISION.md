@@ -1,34 +1,31 @@
 # NFOT-EXP-001: Randomization Design Decision
 
-**Status:** provisional design decision for computational evaluation; not a final preregistration  
-**Date:** 2026-12-10  
-**Decision owner:** Folarera Kassim                                                                                            
-**Applies to:** prospective cue–action recall experiment
+**Status:** selected primary allocation design for protocol reconciliation and computational validation; not a final protocol, preregistration, ethics approval, or authorization to collect human data  
+**Date:** 2026-12-14  
+**Applies to:** prospective cue–action associative-recall experiment
 
 ## Decision
 
-Use a **participant-randomized parallel-group design as the primary candidate** for computational validation. Do not proceed on the assumption that episode-level crossover randomization is primary.
+Use a **participant-randomized, 1:1 parallel-group design** as the primary allocation design.
 
-Participants are allocated 1:1 to either the low-dispersion or high-dispersion schedule. Each participant remains in that schedule for the full session. Within the assigned schedule, the two delay values are balanced across that participant's episodes, and the delay for an episode is assigned only after response commitment.
+Each participant is assigned to exactly one schedule for the full session:
 
-| Group | Delay values | Planned mean | Planned population SD |
-|---|---:|---:|---:|
-| Low dispersion | 1.9 s and 2.1 s, equally often | 2.0 s | 0.1 s |
-| High dispersion | 0.5 s and 3.5 s, equally often | 2.0 s | 1.5 s |
+- **Low dispersion:** 1.9 s and 2.1 s, equally often; planned mean 2.0 s; population SD 0.1 s.
+- **High dispersion:** 0.5 s and 3.5 s, equally often; planned mean 2.0 s; population SD 1.5 s.
+
+Within the assigned group, the two delay values are balanced across that participant's episodes. The episode-level delay value is assigned only after response commitment. Feedback duration remains provisionally 500 ms in both groups.
+
+This is the selected primary design, not a claim that it is statistically optimal. Its operating characteristics still require design-specific simulation and review before protocol freeze.
 
 ## Rationale
 
-The experiment asks whether a feedback-delay distribution changes subsequent memory. Learning is cumulative: an episode's outcome can depend on feedback from earlier episodes. In an episode-randomized crossover, the current condition is interleaved with prior conditions, and a simple within-participant high-minus-low contrast can mix immediate schedule effects with treatment-history effects. A block crossover does not solve this automatically; learned associations may persist across blocks, and a short pause is not evidence of a washout.
+Learning is cumulative. In episode-randomized crossover designs, an episode's outcome may depend on earlier exposure to the other schedule. A simple within-participant contrast can therefore mix current schedule effects with treatment-history effects. Block crossover does not automatically remove this problem because learned associations may persist across blocks; a short pause is not evidence of washout.
 
-Parallel assignment avoids switching the schedule within a participant. It therefore avoids the most direct source of cross-condition carryover and gives the primary contrast a clear interpretation: the effect of assignment to one complete schedule regimen over the session.
-
-This choice is conservative, not guaranteed optimal. It may require more independently randomized participants and may be less statistically efficient than a correctly analysed crossover. That trade-off must be quantified rather than hand-waved.
+Parallel assignment avoids switching schedules within a participant. The primary contrast is consequently the effect of assignment to one complete schedule regimen over the session. This is a regimen-level intention-to-treat estimand, not an isolated history-independent effect of one episode's delay.
 
 ## Primary estimand
 
-Let \(\bar Y_i(H)\) and \(\bar Y_i(L)\) denote participant i's mean episode-level recall accuracy under assignment to the high- and low-dispersion regimens, respectively, over the prespecified session task.
-
-The target is the participant-average intention-to-treat effect:
+Let \(\bar Y_i(H)\) and \(\bar Y_i(L)\) denote participant i's mean one-shot recall accuracy over the prespecified session under assignment to the high- and low-dispersion regimens.
 
 \[
 \Delta_{\mathrm{regimen}} =
@@ -37,57 +34,52 @@ E_i[\bar Y_i(H)] - E_i[\bar Y_i(L)].
 
 The estimator is the difference between the mean participant-level recall proportions in the randomized groups. A negative value favours the low-dispersion regimen.
 
-Participants are the independent randomized units. Episodes are repeated measurements nested within participants; they must not be treated as independent participants. This estimand is the effect of the whole schedule regimen, including any learning-history consequences of consistently receiving that regimen. It is not an isolated, history-independent effect of one episode's delay.
+Participants are the independent randomized and analysis units. Episodes are repeated observations nested within participants; they must not be treated as independent participants.
 
-## Allocation and masking
+The estimand is the effect of assignment to these complete schedules under the fixed post-feedback recall horizon. The schedules have different support and range as well as different dispersion. The study therefore does not isolate a mathematical variance effect independent of the individual delay values or schedule range.
+
+## Recall clock
+
+The primary recall prompt is scheduled **20 seconds after measured feedback offset**:
+
+\[
+t_{\mathrm{recall}} = t_{\mathrm{feedback\ offset}} + 20\,\mathrm{s}.
+\]
+
+This fixes the post-feedback retention interval. Commitment-to-recall time varies with the assigned delay. The 22.5-second commitment-anchored clock is not part of the primary protocol.
+
+## Allocation and controls
 
 - Allocate participants 1:1 using a reproducible random procedure.
-- If stratification is used, declare the variables and block sizes before allocation; do not create post hoc strata.
-- Preserve the allocation seed, allocation sequence, and protocol version.
-- The assigned schedule remains fixed for the participant.
-- Within each participant, balance the two delay values in the assigned schedule across episodes.
-- Reveal/instantiate the episode's delay only after the response-commitment event.
-- Keep cue/action identity, item difficulty, and serial position balanced across groups.
-- Keep feedback content, intended duration, and recall clock identical across groups.
+- Preserve the allocation seed, sequence, and protocol version.
+- Keep each participant in their assigned schedule for the full session.
+- Balance the two delay values within each participant.
+- Instantiate the episode delay only after response commitment.
+- Counterbalance item sets and serial position across groups.
+- Keep feedback content, layout, and intended duration identical.
+- Record all deviations and missing outcomes by assigned group.
 
-## Primary analysis
+## Primary analysis requirements
 
-- Analyse by participant-level randomized assignment (intention-to-treat).
-- Calculate each participant's recall proportion across the prespecified eligible episodes.
-- Compare participant-level proportions between randomized groups.
-- Use participant-level randomization inference that reproduces the actual allocation procedure, or a prespecified regression with participant as the analysis unit and only pre-treatment covariates.
+- Analyse by participant-level randomized assignment (intention to treat).
+- Calculate each participant's recall proportion across the prespecified episodes.
+- Compare mean participant-level proportions between groups, giving each participant equal weight.
+- Use participant-level randomization inference that reproduces the actual 1:1 allocation procedure, with an uncertainty interval based on participants as the sampling units.
 - Report the absolute risk difference, uncertainty interval, participant-level outcome distribution, missingness, and group denominators.
-- Do not use episode-level label permutations or the current within-participant paired estimator as the primary analysis for this design.
+- Do not use episode-level label permutations or a within-participant paired estimator as the primary analysis.
 
-Item and period effects should be balanced by design. Prespecified sensitivity analyses may adjust for item composition or session position, but they must not replace the primary analysis based on whichever result looks more favourable.
+Missing-outcome handling must be specified before any confirmatory data collection. Complete-case participant means must not be presented as an unbiased ITT estimate without justified assumptions and sensitivity analyses.
 
-## Required design comparison before final selection
+## Computational validation still required
 
-Computational validation must compare at least:
+Before protocol freeze, simulate the selected parallel-group design using its actual allocation and analysis procedures. Examine null and positive/negative effects, participant heterogeneity, item difficulty, practice/fatigue, non-adherence, timing error, and missingness (including differential missingness). Report Type I error, power across plausible effects, bias, interval coverage and width, and participant requirements.
 
-1. participant-randomized parallel groups;
-2. episode-randomized within-participant assignment;
-3. block-randomized crossover with counterbalanced order.
+Alternative within-participant designs may be retained as design-comparison benchmarks, but they do not replace the selected primary allocation without a documented decision revision. Power values across designs must not be compared as if they target identical estimands.
 
-For each design, implement its actual allocation algorithm and a design-appropriate estimator/test. Simulate:
-- no direct schedule effect;
-- plausible direct effects in both directions;
-- participant baseline heterogeneity;
-- item difficulty and practice/fatigue trends;
-- carryover/history effects;
-- timing non-adherence and measurement error;
-- missing outcomes, including condition-dependent missingness stress tests.
+## Interpretation limits
 
-Report Type I error under each design's stated null, power across a range of effects, bias, interval coverage/width, and participant requirements. Because the designs target different causal contrasts (episode-proximal effect versus whole-regimen effect), do not compare their power numbers as if they estimate an identical estimand. State each estimand explicitly.
-
-The parallel-group candidate should remain primary unless simulation shows unacceptable operating characteristics or a crossover alternative demonstrates valid inference under plausible carryover assumptions and a meaningful efficiency advantage.
-
-## Timing and interpretation
-
-The primary recall clock remains 20 seconds after feedback offset. It deliberately fixes the post-feedback interval, so commitment-to-recall duration varies with the assigned delay. Do not mix this with the alternative 22.5-second commitment-anchored clock.
-
-A positive result supports a claim about assignment to these two schedule regimens in this task. It does not establish a neural mechanism, a universal timing law, clinical benefit, or effects for a diagnostic group.
+A positive result supports a claim about assignment to these two complete schedule regimens in this task. It does not establish a pure variance effect, a neural mechanism, a universal timing law, clinical benefit, or effects for a diagnostic group.
 
 ## Ethics gate
 
-This is a design decision for computational work only. It does not authorize participant recruitment or data collection. Any human-participant study requires appropriate institutional review, qualified adult supervision, consent/assent and guardian permission where applicable, safeguarding, and data-protection arrangements before it begins.
+This decision authorizes computational design work only. It does not authorize recruitment, piloting with human participants, or data collection. Any future human-participant study requires appropriate institutional review, qualified adult supervision, consent/assent and guardian permission where applicable, safeguarding, and data-protection arrangements before it begins.
