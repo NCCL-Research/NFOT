@@ -1,8 +1,8 @@
 # NFOT-EXP-001: Primary recall-clock decision
 
-**Status:** Selected design decision for protocol reconciliation; not a final protocol, preregistration, ethics approval, or authorization to collect human data.  
-**Decision:** Use a fixed 20-second interval from measured feedback offset to recall-prompt onset as the primary recall clock.  
-**Branch:** `research/exp001-clock-decision-20s`
+**Status:** selected design decision for protocol reconciliation; not a final protocol, preregistration, ethics approval, or authorization to collect human data.  
+**Decision:** Use a fixed 20-second interval from measured feedback offset to recall-prompt onset.  
+**Allocation:** participant-randomized 1:1 parallel groups; see `NFOT_EXP_001_DESIGN_DECISION.md`.
 
 ## 1. Decision
 
@@ -14,11 +14,11 @@ This choice fixes the post-feedback retention interval. The elapsed time from re
 
 ## 2. Scientific rationale and estimand
 
-The prospective question concerns whether assignment to different feedback-delay distributions, at the same planned mean delay, changes subsequent associative recall.
+The prospective question concerns whether assignment to different feedback-delay schedules, at the same planned mean delay, changes subsequent associative recall.
 
-Holding the post-feedback interval constant makes the interval from feedback offset to the memory test comparable across assigned delay values. The primary estimand is the equal-participant-weighted intention-to-treat difference in one-shot cue–action recall probability between assignment to the high- and low-dispersion schedules.
+The primary estimand is the equal-participant-weighted intention-to-treat difference in one-shot cue–action recall probability between participants assigned to the high- and low-dispersion schedule regimens.
 
-This estimand is the effect of assignment to the complete timing schedules under a fixed post-feedback retention interval. It is not an isolated causal effect of variance independent of the schedules' support, range, or individual delay values, and it does not identify a neural mechanism.
+This is the effect of assignment to the complete timing schedules under a fixed post-feedback retention interval. It is not an isolated causal effect of variance independent of the schedules' support, range, or individual delay values, and it does not identify a neural mechanism.
 
 ## 3. Assigned schedules
 
@@ -31,9 +31,7 @@ Feedback duration remains provisionally 500 ms in both conditions. Delay assignm
 
 ## 4. Rejected as the primary clock
 
-A fixed 22.5-second interval from response commitment to recall is not the primary clock for this experiment. Under that alternative, the post-feedback retention interval would vary inversely with assigned feedback delay and would answer a different question.
-
-The 22.5-second commitment-anchored clock must not be mixed into the primary protocol or analysis. It may only be examined as a separately specified alternative estimand or future experiment.
+A fixed 22.5-second interval from response commitment to recall is not the primary clock for this experiment. Under that alternative, the post-feedback retention interval would vary inversely with assigned feedback delay and would answer a different question. It must not be mixed into the primary protocol or analysis.
 
 ## 5. Measurement requirements
 
@@ -43,15 +41,14 @@ Do not treat a software callback or display command as a measurement of physical
 
 ## 6. Required reconciliation
 
-Before protocol freeze, reconcile the selected clock across:
+The selected allocation and clock must be reflected consistently in:
 - `README.md`
 - `src/docs/PROSPECTIVE_TIMING_EXPERIMENT.md`
 - `src/docs/LEARNING_TASK_SPECIFICATION.md`
 - `src/analysis/prospective_analysis.py`
 - `src/analysis/exp001_design_comparison.py`
-- any current design-decision or checkpoint documents that describe the primary recall clock.
 
-The primary prospective protocol currently describes within-participant blocked allocation, while the parallel-group simulation script describes participant-randomized allocation. The allocation design is a separate unresolved decision and must be reconciled explicitly; this clock decision does not settle it.
+The parallel-group decision is now explicit. The existing analysis script still assumes within-participant blocked allocation and is not valid for the selected design until rewritten. The protocol and task specification also require reconciliation before they can be treated as canonical.
 
 ## 7. Boundaries
 
