@@ -1,144 +1,104 @@
-# NFOT prospective experiment: randomized feedback-delay dispersion
+# NFOT prospective experiment: randomized feedback-delay schedule regimens
 
-**Status:** protocol proposal; not a completed or approved human-subjects study.  
-**Version:** 1.2  
-**Primary question:** At the same planned mean feedback delay, does greater trial-to-trial variability in post-response feedback timing change subsequent cue–action recall?
+**Status:** protocol proposal for computational and design review; not a completed or approved human-subjects study.  
+**Version:** 1.3-draft  
+**Primary question:** At the same planned mean feedback delay, does assignment to one of two discrete post-response feedback-delay schedules change subsequent cue–action associative recall when recall is tested 20 seconds after measured feedback offset?
 
-## Why this experiment
+## 1. Design
 
-The historical derived table contains 444 rows, and every row satisfies:
+Use a 1:1 participant-randomized parallel-group design. Each participant remains in one assigned schedule for the full session.
 
-`L_s = 0.125 × n_flashes`
+| Assigned regimen | Post-commit delays | Planned mean | Population SD |
+|---|---|---:|---:|
+| Low dispersion | 1.9 s and 2.1 s, equally often | 2.0 s | 0.1 s |
+| High dispersion | 0.5 s and 3.5 s, equally often | 2.0 s | 1.5 s |
 
-with zero residual at the stored precision. In that table, WBG and flash count are perfectly coupled. It therefore cannot estimate their separate contributions. The prospective intervention changes feedback timing *after* the response has been committed, independently of the number of flashes. The primary outcome is measured after feedback, not the correctness of the response that preceded it.
+Within each participant's assigned regimen, balance the two delay values across episodes. Assign the episode delay only after response commitment. Feedback duration is provisionally 500 ms in both groups. Keep feedback content and presentation identical.
 
-## Design
+The two schedules differ in support and range as well as dispersion. This is a comparison of complete schedule regimens, not an isolated causal manipulation of variance independent of the individual delay values.
 
-Randomized, within-participant comparison of two feedback-delay distributions. Keep feedback content, feedback duration, task difficulty, and planned mean delay identical across conditions.
+## 2. Recall clock and primary estimand
 
-| Condition | Assigned post-commit delay values | Planned mean | Planned SD |
-|---|---:|---:|---:|
-| Low dispersion | 1.9 s or 2.1 s, equally often | 2.0 s | 0.1 s |
-| High dispersion | 0.5 s or 3.5 s, equally often | 2.0 s | 1.5 s |
+Present the one-shot recall prompt **20 seconds after measured feedback offset**:
 
-- Randomization unit: one completed response/episode.
-- Randomize condition within participant and block, with equal numbers of low- and high-dispersion episodes per block.
-- Within each condition, balance the two delay values.
-- Assign the delay only after the participant has committed the response. Do not allow the assignment to change the response or its correctness.
-- Feedback display duration: 500 ms in both conditions.
-- Primary recall test: one-shot cue–action recall 20 seconds after measured feedback offset.
-- Target episode cadence: 45 seconds, leaving a fixed schedule between episodes and avoiding overlap with the longest planned delay and recall interval.
+`t_recall = t_feedback_offset + 20 s`
+
+This fixes the post-feedback retention interval; commitment-to-recall time varies with the assigned delay. Do not mix this with a 22.5-second commitment-anchored clock.
+
+Primary outcome: binary accuracy on one-shot cue–action associative recall.
+
+Primary estimand: equal-participant-weighted intention-to-treat difference in mean participant recall proportion, high-dispersion assignment minus low-dispersion assignment. Participants are the independent randomized units; episodes are repeated observations nested within participants.
+
+The estimand is the effect of assignment to the two complete schedule regimens under this fixed post-feedback horizon. It does not identify a neural mechanism or a pure variance effect.
+
+## 3. Trial sequence
+
+1. Present an abstract cue and response prompt.
+2. Present a fixed choice set of abstract action symbols.
+3. Record the selected option, response-commitment timestamp, and initial-choice correctness.
+4. Only after commitment, assign the episode's delay value within the participant's already assigned regimen.
+5. After the assigned delay, present the correct cue–action association for the same provisional 500 ms duration in both groups.
+6. Present the one-shot recall prompt 20 seconds after measured feedback offset. Record one response; do not provide correctness feedback during the recall test.
 
 The timing schedule is a proposed manipulation, not a claim about an established optimal biological interval.
 
-## Primary estimand
+## 4. Timing and measurement
 
-The intention-to-treat effect of assignment to high versus low feedback-delay dispersion on the probability of correct one-shot cue–action recall, with equal weight given to each participant.
+Record distinct raw timestamps for response commitment, randomized feedback command, software marker, measured physical feedback onset/offset (if physical timing is claimed), recall-prompt onset, and recall response.
 
-`effect = mean_participant(recall_high_dispersion - recall_low_dispersion)`
+A software callback or display command is not a measurement of physical display onset or offset. If physical timing is part of the operational claim, validate it with an appropriate display-synchronized method and document conversion to the analysis timebase. Preserve raw timestamps.
 
-This estimand concerns the *dispersion schedule* at a matched planned mean delay. It is not the effect of a single additional second of delay, and it does not identify a neural mechanism.
+## 5. Assignment, counterbalancing, and controls
 
-### Clock definition
+- Randomize participants 1:1 using a reproducible procedure; preserve the seed and allocation sequence.
+- Keep assignment fixed for the participant's full session.
+- Balance the two delay values within each participant.
+- Counterbalance cue–action item sets, item difficulty, foil similarity, and serial position across groups.
+- Do not allow the participant or session operator to choose the assigned regimen.
+- Keep cue/action content, feedback information, visual layout, and intended feedback duration identical across groups.
+- Do not reuse a learned mapping within a participant unless repetition is an explicitly balanced factor.
 
-The primary test occurs 20 seconds after feedback offset. This fixes the post-feedback retention interval. Consequently, commitment-to-test elapsed time varies with the assigned delay. The primary estimand therefore includes the effect of the full schedule under a fixed post-feedback horizon.
+## 6. Data and primary analysis
 
-A fixed commitment-to-test horizon (for example, 22.5 seconds) would answer a different question because it makes the post-feedback retention interval vary. Do not combine the two clocks in one primary analysis. If the fixed-commitment clock is later studied, register it as a separate experiment or explicitly secondary estimand before data collection.
-
-## Timing and measurement requirements
-
-Record separate timestamps for:
-1. response commitment;
-2. randomized feedback command;
-3. software feedback marker;
-4. physical feedback onset and offset, if the study makes claims about physical presentation;
-5. recall prompt onset and response.
-
-A software marker is not a physical display measurement. If physical onset/offset is part of the estimand, validate it with a display-synchronised measurement such as a photodiode. Store raw timestamps and the conversion from device clocks to the analysis timebase. Do not infer physical timing from a GUI callback alone.
-
-## Outcomes and analysis
-
-**Primary outcome:** binary accuracy of the one-shot cue–action recall test at the prespecified post-feedback interval.
-
-**Primary analysis:** intention-to-treat comparison by randomized condition. Use the implementation in `src/analysis/prospective_analysis.py`:
-
-- equal-participant-weighted high-minus-low recall difference;
-- participant bootstrap interval;
-- randomization test that permutes condition labels within the original participant-by-block randomization units;
-- achieved-delay summaries as manipulation checks, not as a replacement for assigned condition.
-
-Do not use the correctness of the already-committed response as the primary outcome: feedback delay occurs after that response and cannot cause its correctness. Do not adjust the primary estimate for achieved delay as though it were randomized.
-
-**Manipulation checks:** compare achieved mean delay and achieved delay SD across conditions; confirm the planned means remain close and that the dispersion separation was delivered. Report missed/late feedback, missing recall responses, and timing-validation failures by assigned condition.
-
-**Predeclared exclusions:** only technical failures defined before unblinding (for example, absent commitment marker, absent recall response due to documented software failure, or invalid timing record). Report all exclusions by condition. Do not exclude participants or trials based on outcome values.
-
-## Task and stimulus controls to freeze before piloting
-
-The current protocol defines the timing contrast and primary outcome, but the learning task itself still needs a versioned operational specification before confirmatory collection. Do not treat the following checklist as already implemented:
-
-- Define the cue–action stimulus pool, number of response alternatives, response modality, cue exposure duration, response deadline, and feedback display content.
-- Use the same feedback information and visual layout in both timing conditions; only the assigned post-commit delay distribution should differ.
-- Counterbalance cue–action item sets across conditions and participants. Avoid presenting the same learned pair repeatedly to one participant unless repetition is an explicit, balanced factor.
-- Balance item difficulty and serial position across conditions. Record `stimulus_id`, `item_set_id`, and `serial_position` in the raw trial log.
-- Keep the interval between feedback offset and recall free of additional learning feedback. If a neutral interval is used, keep it identical across conditions.
-- Fix the recall response window and scoring rules before data collection. Do not give condition-dependent correctness feedback during the primary recall test.
-- Pilot for floor/ceiling performance, item difficulty imbalance, fatigue, and carryover across episodes.
-
-These controls matter because a timing-condition difference could otherwise reflect item difficulty, practice, fatigue, or interference rather than the timing schedule.
-
-## Required trial-level data
-
-The primary analysis script expects these columns:
+Required columns for `src/analysis/prospective_analysis.py`:
 
 - `participant_id`
-- `block_id`
 - `episode_id` (unique within participant)
-- `assigned_condition` (`low_spread` or `high_spread`)
-- `assigned_delay_s` (the randomized delay value assigned after response commitment; low: 1.9 or 2.1, high: 0.5 or 3.5)
-- `feedback_delay_s` (achieved delay, measured on the declared timebase; never substitute this for assigned delay in the intention-to-treat analysis)
+- `assigned_condition` (`low_spread` or `high_spread`, constant within participant)
+- `assigned_delay_s`
+- `feedback_delay_s` (achieved delay on the declared timebase)
 - `feedback_duration_s`
-- `recall_correct` (0/1)
+- `recall_correct` (0/1; missing values must be retained and reported)
 
-The analysis loader checks that assigned values belong to the schedule for their randomized condition and that the two assigned delay values are balanced within each participant-by-block-by-condition cell. It reports assigned and achieved delay summaries separately, including absolute assignment error. These checks establish schedule bookkeeping, not physical timing validity. For a full audit trail, also retain all raw event timestamps, physical timing measurements if collected, recall response, stimulus and item-set identifiers, serial position, protocol version, randomization seed/sequence identifier, and reason codes for missingness or exclusions. Never overwrite raw records with derived values.
+Retain additional raw event timestamps, physical timing measurements if collected, recall response, stimulus and item-set identifiers, serial position, protocol version, allocation seed/sequence identifier, and reason codes for missingness or deviations.
 
-## Sample size and stopping
+Primary analysis: calculate one recall proportion per participant, then compare the mean participant proportions between randomized groups. Use participant-level randomization inference that preserves the 1:1 group sizes and a participant-level bootstrap interval. Report group denominators, participant outcome distributions, assigned and achieved delay summaries, absolute assignment error, feedback duration, and missingness by group.
 
-Do not choose a sample size from the historical 444 trials as if those trials were independent experimental units.
+The current analysis implementation refuses incomplete recall outcomes. This is an explicit limitation, not a missing-data solution. A missing-outcome strategy and sensitivity analyses must be prespecified before confirmatory use. Do not silently code missing responses as incorrect or present complete-case results as unbiased without justified assumptions.
 
-A scenario-based sensitivity simulator is provided at `src/analysis/power_sensitivity.py`. It simulates a paired within-participant design with:
-- participant-specific baseline recall probabilities (logistic-normal random intercept);
-- optional participant-specific treatment-effect heterogeneity (random treatment slope on the log-odds scale);
-- a specified absolute high-minus-low recall difference, calibrated to the assumed participant distribution;
-- a specified number of trials per condition;
-- a two-sided paired t test on participant-level recall-rate differences.
+Achieved delay is a manipulation check, not the randomized treatment. Do not replace assigned condition with achieved delay in the primary intention-to-treat analysis.
 
-Example:
+## 7. Task specification still to freeze
 
-```bash
-python src/analysis/power_sensitivity.py --simulations 5000 --output nfot_power_scenarios.csv
-```
+The abstract-symbol learning task remains a design draft. Before any confirmatory study, specify the stimulus bank, number of associations, response alternatives, response modality, exposure duration, response deadline, foil-generation rules, trial count, item-set counterbalancing, session duration, missing-data handling, exclusions, timing-validation procedure, and pilot acceptance criteria. Do not treat these as already implemented.
 
-The default grid is deliberately a sensitivity grid, not a recommended design. It varies participant count, baseline recall, target absolute risk difference, and random-effect assumptions. Every input is an assumption until supported by a separate feasibility pilot or defensible external evidence. The simulator's paired t-test approximation should be compared with the exact planned randomization procedure in a more complete design simulation before confirmatory registration. Inspect Monte Carlo standard errors; increase simulations where precision is inadequate.
+## 8. Computational validation and sample size
 
-Before selecting a sample size:
-1. Define the smallest effect of practical/scientific interest without looking at confirmatory outcomes.
-2. Estimate baseline recall, participant-level variability, and treatment-effect heterogeneity from a separate pilot or relevant external data.
-3. Choose the number of trials per condition based on task burden, learning/carryover, and precision—not merely to maximize nominal power.
-4. Evaluate power and interval width across plausible parameter ranges, including ceiling/floor and missingness scenarios.
-5. Freeze target sample, block size, missing-data handling, and stopping rule before confirmatory collection.
+The historical 444-row table must not be treated as 444 independent participants. No confirmatory sample size is recommended yet.
 
-A small feasibility pilot should test timing, task comprehension, missingness, and ceiling/floor effects; it should not be presented as confirmatory evidence.
+Run scenario-based simulations using the actual parallel-group allocation and participant-level estimator. Examine null and positive/negative effects, participant heterogeneity, item difficulty, practice/fatigue, non-adherence, timing error, and missingness including differential missingness. Report Type I error, power across plausible effects, bias, interval coverage/width, and participant requirements. All uncalibrated parameters must be labelled hypothetical; synthetic simulations are not empirical properties of human memory.
 
-## Ethics and participant protection
+Compare alternative designs only with design-appropriate estimands and tests. Do not compare their power as though they target the same causal quantity.
 
-This protocol is a proposal, not ethics approval. Before recruiting or collecting data, obtain the required institutional/guardian approvals and informed consent/assent for the participants' ages and setting. Minimize collected identifiers, protect recordings and response data, and provide a clear withdrawal process. Do not run a human-participant study without the appropriate review and supervision.
+## 9. Falsifiable interpretations
 
-## Falsifiable interpretations
+- A supported regimen effect requires a prespecified contrast and uncertainty interval, successful timing manipulation, and no major differential technical failure.
+- A non-significant result is not evidence of no effect unless the interval is sufficiently precise to rule out the prespecified effect of interest.
+- Failed separation of achieved schedule means or dispersions means the intended manipulation was not delivered.
+- Differential missingness, timing error, floor/ceiling performance, or condition-specific task disruption may undermine interpretation.
 
-- **Support for a dispersion effect:** the randomized high-minus-low recall contrast is meaningfully different from zero, with the timing manipulation delivered and no major differential technical failure.
-- **No detectable effect:** the interval is sufficiently narrow to rule out the prespecified effect of interest; otherwise the result is inconclusive rather than evidence of no effect.
-- **Failed manipulation:** achieved means or dispersions do not separate as planned; the experiment does not test the intended contrast.
-- **Alternative explanation:** differential missingness, recall timing errors, ceiling/floor performance, or condition-specific task disruption could explain an apparent contrast and must be reported.
+A positive result would support an effect of assignment to these schedules on this recall task only. It would not validate NFOT as a general theory, establish a neural mechanism, demonstrate P300-BCI performance enhancement, or establish clinical benefit.
 
-A positive result would support an effect of this randomized timing schedule on this downstream recall task. It would not by itself validate NFOT as a general theory, establish a neural mechanism, or demonstrate clinical benefit.
+## 10. Human-participant safeguards
+
+This proposal is not ethics approval. No recruitment, human piloting, or data collection is authorized by this document. Any future study requires appropriate institutional review, qualified adult supervision, informed consent and age-appropriate assent, guardian permission where applicable, safeguarding, privacy protections, and a data-retention plan before it begins.
