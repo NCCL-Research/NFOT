@@ -66,7 +66,8 @@ class ProspectiveAnalysisTests(unittest.TestCase):
 
     def test_loader_rejects_participant_assigned_to_both_groups(self):
         df = synthetic_trials()
-        df.loc[df["participant_id"] == "P01", "assigned_condition"] = "high_spread"
+        first_p01_row = df.index[df["participant_id"] == "P01"][0]
+        df.loc[first_p01_row, "assigned_condition"] = "high_spread"
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "trials.csv"
             df.to_csv(path, index=False)
