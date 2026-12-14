@@ -1,16 +1,24 @@
 """Monte Carlo operating-characteristic simulation for NFOT-EXP-001.
 
-SYNTHETIC DATA ONLY. This script evaluates a participant-randomized
+SYNTHETIC DATA ONLY. This simulator evaluates the participant-randomized
 parallel-group candidate. It does not estimate effects in real learners.
 
 The participant is the randomization and analysis unit. Repeated episodes
 improve the precision of each participant's recall proportion; they do not
 increase the randomized sample size.
+
+Inference mirrors the current primary analysis: participant-level difference
+in mean recall proportions, participant-label randomization test, and
+participant bootstrap percentile interval. The current primary analysis
+refuses any missing recall outcomes. Accordingly, simulated studies with any
+missing recall outcome are marked non-estimable; no missing-data strategy is
+silently assumed here.
 """
 from __future__ import annotations
 
 import argparse
 import json
+from collections import Counter
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
@@ -27,11 +35,13 @@ class Scenario:
     participant_sd_logit: float = 0.70
     item_sd_logit: float = 0.25
     practice_logit_per_episode: float = 0.005
-    episode_missing_rate: float = 0.02
+    episode_missing_rate: float = 0.0
     differential_missingness: float = 0.0
     adherence: float = 1.0
     alpha: float = 0.05
     repetitions: int = 2000
+    randomization_permutations: int = 999
+    bootstrap_repetitions: int = 1000
     seed: int = 20261210
 
 
@@ -40,7 +50,6 @@ def _logit(p: float) -> float:
 
 
 def _expit(x: np.ndarray) -> np.ndarray:
-    # Numerically stable logistic transform.
     out = np.empty_like(x, dtype=float)
     positive = x >= 0
     out[positive] = 1.0 / (1.0 + np.exp(-x[positive]))
@@ -68,12 +77,46 @@ def _validate(s: Scenario) -> None:
         raise ValueError("adherence must be in [0, 1]")
     if not 0 < s.alpha < 1 or s.repetitions < 1:
         raise ValueError("alpha must be in (0, 1) and repetitions >= 1")
+    if s.randomization_permutations < 1 or s.bootstrap_repetitions < 1:
+        raise ValueError("inference repetitions must be >= 1")
     if not 0 < s.baseline_recall + s.treatment_risk_difference < 1:
         raise ValueError("baseline + treatment risk difference must be in (0, 1)")
 
 
+def _participant_randomization_p(
+    values: np.ndarray, labels: np.ndarray, permutations: int, rng: np.random.Generator
+) -> tuple[float, float]:
+    """Two-sided participant-label randomization p-value, preserving group sizes."""
+    n_high = int(labels.sum())
+    observed = float(values[labels == 1].mean() - values[labels == 0].mean())
+    null = np.empty(permutations, dtype=float)
+    n = len(values)
+    for i in range(permutations):
+        permuted = np.zeros(n, dtype=bool)
+        permuted[rng.choice(n, size=n_high, replace=False)] = True
+        null[i] = values[permuted].mean() - values[~permuted].mean()
+    p_value = (1 + int(np.sum(np.abs(null) >= abs(observed)))) / (permutations + 1)
+    return float(p_value), observed
+
+
+def _participant_bootstrap_ci(
+    values: np.ndarray, labels: np.ndarray, repetitions: int, alpha: float,
+    rng: np.random.Generator,
+) -> tuple[float, float]:
+    """Percentile bootstrap CI resampling participants separately by assigned group."""
+    low = values[labels == 0]
+    high = values[labels == 1]
+    low_draws = rng.choice(low, size=(repetitions, len(low)), replace=True).mean(axis=1)
+    high_draws = rng.choice(high, size=(repetitions, len(high)), replace=True).mean(axis=1)
+    differences = high_draws - low_draws
+    return (
+        float(np.quantile(differences, alpha / 2)),
+        float(np.quantile(differences, 1 - alpha / 2)),
+    )
+
+
 def simulate_study(s: Scenario, seed: int | None = None) -> dict:
-    """Generate one synthetic parallel-group study and analyse at participant level."""
+    """Generate one synthetic study and apply the current primary analysis rules."""
     _validate(s)
     rng = np.random.default_rng(s.seed if seed is None else seed)
     n, m = s.n_participants, s.episodes_per_participant
@@ -83,127 +126,143 @@ def simulate_study(s: Scenario, seed: int | None = None) -> dict:
     group[rng.permutation(n)[: n // 2]] = 1  # 1 = high dispersion
 
     intercepts = rng.normal(0.0, s.participant_sd_logit, size=n)
-    # Each participant encounters an independently randomized order of the same
-    # synthetic item pool, preventing item difficulty from being locked to position.
     item_pool = rng.normal(0.0, s.item_sd_logit, size=m)
     item_difficulty = np.vstack([rng.permutation(item_pool) for _ in range(n)])
     baseline_logit = _logit(s.baseline_recall)
-    # Convert a target absolute risk difference to a log-odds shift at baseline.
     target = s.baseline_recall + s.treatment_risk_difference
-    beta = _logit(target) - baseline_logit
-    beta *= s.adherence
+    beta = (_logit(target) - baseline_logit) * s.adherence
 
     episode_index = np.arange(m, dtype=float)
     trend = s.practice_logit_per_episode * episode_index
     logits = (
-        baseline_logit
-        + intercepts[:, None]
-        + trend[None, :]
-        + item_difficulty
-        + beta * group[:, None]
+        baseline_logit + intercepts[:, None] + trend[None, :]
+        + item_difficulty + beta * group[:, None]
     )
     probabilities = _expit(logits)
-    # Finite-sample causal contrast for these simulated participant/item effects.
-    # This is the correct target for coverage/bias checks in this generated study.
-    true_contrast = float(np.mean(
-        _expit(logits - beta * group[:, None] + beta)
-        - _expit(logits - beta * group[:, None])
-    ))
+    # Finite-sample causal contrast for this generated participant/item set.
+    untreated_logits = logits - beta * group[:, None]
+    true_contrast = float(np.mean(_expit(untreated_logits + beta) - _expit(untreated_logits)))
     outcomes = (rng.random((n, m)) < probabilities).astype(float)
 
-    # Missingness is generated at the episode level. The differential component
-    # is an explicit stress-test assumption, not a recommended real-world model.
+    # Missingness stress test. The additive group component represents
+    # differential missingness by randomized group (an observed predictor).
     miss_p = np.full((n, 1), s.episode_missing_rate)
     miss_p += group[:, None] * s.differential_missingness
     missing = rng.random((n, m)) < miss_p
     outcomes[missing] = np.nan
+    missing_count = int(missing.sum())
+    missing_rate = float(missing.mean())
 
-    observed_counts = np.sum(np.isfinite(outcomes), axis=1)
-    keep = observed_counts > 0
-    participant_means = np.nanmean(outcomes[keep], axis=1)
-    kept_groups = group[keep]
-    low = participant_means[kept_groups == 0]
-    high = participant_means[kept_groups == 1]
-    if len(low) < 2 or len(high) < 2:
-        return {"estimable": False}
+    # This is the actual current primary-analysis gate: any missing recall
+    # outcome causes the analysis to refuse the dataset. Do not quietly switch
+    # to available-case participant means inside a power simulation.
+    if missing_count:
+        return {
+            "estimable": False,
+            "reason": "missing_recall_outcomes_refused_by_current_primary_analysis",
+            "true_effect": true_contrast,
+            "missing_episode_rate": missing_rate,
+            "participants_with_missing": int(np.any(missing, axis=1).sum()),
+            "n_missing": missing_count,
+        }
 
-    estimate = float(high.mean() - low.mean())
-    # Welch interval/test for the high-minus-low difference.
-    v1, v0 = high.var(ddof=1) / len(high), low.var(ddof=1) / len(low)
-    se = float(np.sqrt(v1 + v0))
-    if se == 0:
-        ci = (estimate, estimate)
-        p_value = 1.0 if estimate == 0 else 0.0
-    else:
-        df = (v1 + v0) ** 2 / (
-            (v1 ** 2) / (len(high) - 1) + (v0 ** 2) / (len(low) - 1)
-        )
-        critical = float(stats.t.ppf(1 - s.alpha / 2, df))
-        ci = (estimate - critical * se, estimate + critical * se)
-        p_value = float(2 * stats.t.sf(abs(estimate / se), df))
-
+    participant_means = outcomes.mean(axis=1)
+    p_value, estimate = _participant_randomization_p(
+        participant_means, group, s.randomization_permutations, rng
+    )
+    ci_low, ci_high = _participant_bootstrap_ci(
+        participant_means, group, s.bootstrap_repetitions, s.alpha, rng
+    )
     return {
         "estimable": True,
+        "reason": None,
         "estimate": estimate,
         "p_value": p_value,
         "true_effect": true_contrast,
-        "ci_low": float(ci[0]),
-        "ci_high": float(ci[1]),
-        "n_low": int(len(low)),
-        "n_high": int(len(high)),
-        "missing_episode_rate": float(np.mean(missing)),
+        "ci_low": ci_low,
+        "ci_high": ci_high,
+        "n_low": int(np.sum(group == 0)),
+        "n_high": int(np.sum(group == 1)),
+        "missing_episode_rate": 0.0,
+        "participants_with_missing": 0,
+        "n_missing": 0,
     }
 
 
 def evaluate(s: Scenario) -> dict:
-    """Estimate power/Type I error, bias, coverage and Monte Carlo uncertainty."""
+    """Estimate inference performance and the probability analysis is possible."""
     _validate(s)
     rng = np.random.default_rng(s.seed)
-    estimates, true_effects, p_values, covered, widths, missing_rates = [], [], [], [], [], []
-    failures = 0
+    estimates, true_effects, p_values, covered, widths = [], [], [], [], []
+    failures: Counter[str] = Counter()
+    missing_rates, missing_participants = [], []
+
     for _ in range(s.repetitions):
         result = simulate_study(s, seed=int(rng.integers(0, 2**32 - 1)))
+        missing_rates.append(result["missing_episode_rate"])
+        missing_participants.append(result["participants_with_missing"])
         if not result["estimable"]:
-            failures += 1
+            failures[result["reason"]] += 1
             continue
         estimates.append(result["estimate"])
         true_effects.append(result["true_effect"])
         p_values.append(result["p_value"])
         covered.append(result["ci_low"] <= result["true_effect"] <= result["ci_high"])
         widths.append(result["ci_high"] - result["ci_low"])
-        missing_rates.append(result["missing_episode_rate"])
 
     valid = len(estimates)
-    if valid == 0:
-        raise RuntimeError("No simulated studies were estimable")
-    rejection_rate = float(np.mean(np.asarray(p_values) < s.alpha))
-    mcse = float(np.sqrt(rejection_rate * (1 - rejection_rate) / valid))
-    return {
+    availability = valid / s.repetitions
+    result = {
         "scenario": asdict(s),
         "design": "participant_randomized_parallel_groups",
         "analysis_unit": "participant",
         "estimand": "high-minus-low difference in mean participant recall proportion (ITT regimen effect)",
-        "rejection_rate": rejection_rate,
-        "rejection_rate_mcse": mcse,
-        "power_or_type1_error": rejection_rate,
-        "mean_estimate": float(np.mean(estimates)),
-        "mean_finite_sample_true_effect": float(np.mean(true_effects)),
-        "bias_vs_finite_sample_true_effect": float(np.mean(np.asarray(estimates) - np.asarray(true_effects))),
-        "ci_coverage": float(np.mean(covered)),
-        "mean_ci_width": float(np.mean(widths)),
-        "mean_missing_episode_rate": float(np.mean(missing_rates)),
-        "valid_simulations": valid,
-        "non_estimable_simulations": failures,
+        "inference": {
+            "test": "two-sided participant-label randomization test preserving assigned group sizes",
+            "interval": "participant bootstrap percentile interval, resampling participants within assigned group",
+            "matches_current_primary_analysis": True,
+        },
+        "analysis_availability_rate": availability,
+        "estimable_simulations": valid,
+        "non_estimable_simulations": s.repetitions - valid,
+        "non_estimable_reasons": dict(failures),
+        "mean_simulated_episode_missing_rate": float(np.mean(missing_rates)),
+        "mean_participants_with_any_missing": float(np.mean(missing_participants)),
         "status": "SYNTHETIC_SIMULATION_NOT_OBSERVED_DATA",
         "limitations": [
             "This is a simplified logistic data-generating model, not a validated model of human memory.",
             "The item and practice structures are illustrative and require sensitivity analysis.",
-            "Differential missingness can bias complete-case participant means.",
-            "The risk-difference input calibrates a logit shift at the baseline probability; heterogeneity means the marginal effect differs. Bias and coverage are therefore checked against each simulated study’s finite-sample true effect.",
+            "The current primary analysis refuses any missing recall outcome; scenarios with missingness therefore report analysis availability, not power under an assumed missing-data remedy.",
+            "Differential missingness by assigned group is a stress-test assumption, not a proposed data-collection mechanism.",
+            "The risk-difference input calibrates a logit shift at baseline; heterogeneity means the marginal effect differs.",
             "The adherence parameter attenuates the assigned treatment contrast by assumption.",
             "No confirmatory sample size is recommended from an uncalibrated scenario.",
         ],
     }
+    if valid:
+        rejection_rate = float(np.mean(np.asarray(p_values) < s.alpha))
+        result.update({
+            "rejection_rate_among_estimable": rejection_rate,
+            "rejection_rate_mcse": float(np.sqrt(rejection_rate * (1 - rejection_rate) / valid)),
+            "power_or_type1_error_among_estimable": rejection_rate,
+            "mean_estimate": float(np.mean(estimates)),
+            "mean_finite_sample_true_effect": float(np.mean(true_effects)),
+            "bias_vs_finite_sample_true_effect": float(np.mean(np.asarray(estimates) - np.asarray(true_effects))),
+            "bootstrap_ci_coverage_among_estimable": float(np.mean(covered)),
+            "mean_bootstrap_ci_width": float(np.mean(widths)),
+        })
+    else:
+        result.update({
+            "rejection_rate_among_estimable": None,
+            "rejection_rate_mcse": None,
+            "power_or_type1_error_among_estimable": None,
+            "mean_estimate": None,
+            "mean_finite_sample_true_effect": None,
+            "bias_vs_finite_sample_true_effect": None,
+            "bootstrap_ci_coverage_among_estimable": None,
+            "mean_bootstrap_ci_width": None,
+        })
+    return result
 
 
 def main() -> int:
@@ -211,7 +270,11 @@ def main() -> int:
     parser.add_argument("--n-participants", type=int, default=40)
     parser.add_argument("--episodes", type=int, default=40)
     parser.add_argument("--risk-difference", type=float, default=0.05)
+    parser.add_argument("--episode-missing-rate", type=float, default=0.0)
+    parser.add_argument("--differential-missingness", type=float, default=0.0)
     parser.add_argument("--repetitions", type=int, default=2000)
+    parser.add_argument("--randomization-permutations", type=int, default=999)
+    parser.add_argument("--bootstrap-repetitions", type=int, default=1000)
     parser.add_argument("--seed", type=int, default=20261210)
     parser.add_argument("--output", type=Path, default=Path("exp001_parallel_sensitivity.json"))
     args = parser.parse_args()
@@ -219,7 +282,11 @@ def main() -> int:
         n_participants=args.n_participants,
         episodes_per_participant=args.episodes,
         treatment_risk_difference=args.risk_difference,
+        episode_missing_rate=args.episode_missing_rate,
+        differential_missingness=args.differential_missingness,
         repetitions=args.repetitions,
+        randomization_permutations=args.randomization_permutations,
+        bootstrap_repetitions=args.bootstrap_repetitions,
         seed=args.seed,
     )
     result = evaluate(scenario)
@@ -229,9 +296,9 @@ def main() -> int:
         "participants": scenario.n_participants,
         "episodes_per_participant": scenario.episodes_per_participant,
         "risk_difference_assumed": scenario.treatment_risk_difference,
-        "power_or_type1_error": result["power_or_type1_error"],
-        "mcse": result["rejection_rate_mcse"],
-        "ci_coverage": result["ci_coverage"],
+        "analysis_availability_rate": result["analysis_availability_rate"],
+        "power_or_type1_error_among_estimable": result["power_or_type1_error_among_estimable"],
+        "bootstrap_ci_coverage_among_estimable": result["bootstrap_ci_coverage_among_estimable"],
         "output": str(args.output),
         "status": result["status"],
     }, indent=2))
