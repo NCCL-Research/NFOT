@@ -25,12 +25,16 @@ Each participant remains in one schedule for the full session. Within that sched
 - Primary estimand: equal-participant-weighted high-minus-low intention-to-treat difference in participant recall proportions.
 - Participants, not episodes, are the independent randomized units.
 
-The protocol and task specification still require reconciliation. In particular, `src/analysis/prospective_analysis.py` currently implements within-participant blocked randomization and **must not be used** for the selected parallel-group design. The analysis implementation and tests must be rewritten and validated before any confirmatory analysis. The existing parallel-group simulation is synthetic and does not establish empirical power or a sample-size recommendation.
+The current `src/analysis/prospective_analysis.py` implements the selected parallel-group intention-to-treat analysis: each participant must remain in one assigned condition, group allocation must be 1:1, participant recall proportions receive equal weight, and randomization inference permutes participant assignments. It refuses incomplete recall outcomes; missing-data handling and sensitivity analyses remain unresolved. The implementation and tests are computationally checked, but the analysis still requires broader operating-characteristic validation before confirmatory use.
+
+The protocol and task materials remain drafts. The cadence, stimulus bank, item counts, response windows, counterbalancing details, missing-data strategy, and timing-validation procedure must be frozen before any confirmatory protocol. The parallel-group simulator is synthetic and does not establish empirical power or a sample-size recommendation. The older paired `power_sensitivity.py` script does not simulate the selected parallel-group design and must not be used to justify its sample size.
 
 Read:
 - [Primary allocation decision](src/docs/NFOT_EXP_001_DESIGN_DECISION.md)
 - [Primary recall-clock decision](src/docs/NFOT_EXP_001_CLOCK_DECISION.md)
-- [12 December protocol reconciliation checkpoint](src/docs/CHECKPOINT_2026-12-12_PROTOCOL_RECONCILIATION.md)
+- [Prospective protocol draft](src/docs/PROSPECTIVE_TIMING_EXPERIMENT.md)
+- [Abstract-symbol task specification](src/docs/LEARNING_TASK_SPECIFICATION.md)
+- [NFOT-EXP-001 task and protocol specification](src/docs/NFOT_EXP_001_TASK_SPEC.md)
 
 ## Literature boundary
 

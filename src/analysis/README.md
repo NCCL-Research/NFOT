@@ -4,22 +4,28 @@ The repository separates exploratory analysis of the historical derived table fr
 
 ## Prospective experiment analysis
 
-- `prospective_analysis.py` — intention-to-treat analysis for the randomized low- versus high-dispersion feedback-delay experiment. It validates balanced participant-by-block randomization, estimates an equal-participant-weighted recall difference, calculates a participant bootstrap interval, and performs a block-preserving randomization test. Achieved delay is a manipulation check, not the randomized treatment.
-- `power_sensitivity.py` — scenario-based power sensitivity analysis under a paired within-participant logistic-normal model. It varies participant count, trials per condition, baseline recall, target absolute risk difference, and participant heterogeneity. Its outputs are assumption-dependent planning scenarios, not empirical estimates or a sample-size recommendation.
+- `prospective_analysis.py` — intention-to-treat analysis for the participant-randomized 1:1 parallel-group feedback-delay experiment. It validates that each participant has exactly one assigned condition, checks equal participant counts across conditions, verifies within-participant balance of the two assigned delay values, estimates the equal-participant-weighted recall difference, calculates a participant bootstrap interval, and performs a participant-level randomization test preserving the observed group sizes. Achieved delay is a manipulation check, not the randomized treatment. The implementation refuses incomplete recall outcomes; it does not provide a missing-data solution.
+- `exp001_design_comparison.py` — initial Monte Carlo operating-characteristic simulator for the selected parallel-group candidate. It treats participants as the independent randomized/analysis units and episodes as repeated measurements. It reports rejection rate, Monte Carlo standard error, bias relative to each simulated study's finite-sample true effect, interval coverage, and interval width. It is a simplified synthetic model, not evidence about human memory and not a confirmatory sample-size recommendation.
+- `power_sensitivity.py` — **legacy paired within-participant scenario simulator**. It uses a paired t test on within-participant condition differences and does not simulate the selected parallel-group allocation or estimand. Retained for historical comparison only; do not use its power outputs to plan or justify NFOT-EXP-001.
 
-See [the prospective protocol](../docs/PROSPECTIVE_TIMING_EXPERIMENT.md) for the research question, conditions, clock definition, data schema, estimand, power assumptions, and ethics requirements.
+See [the prospective protocol](../docs/PROSPECTIVE_TIMING_EXPERIMENT.md) and [primary design decision](../docs/NFOT_EXP_001_DESIGN_DECISION.md) for the current design, clock definition, estimand, and remaining protocol requirements.
 
-Run:
+Run the primary analysis on a suitably structured dataset only after the protocol and data dictionary are frozen:
 
 ```bash
 python src/analysis/prospective_analysis.py path/to/prospective_trials.csv
-python src/analysis/power_sensitivity.py --simulations 5000 --output nfot_power_scenarios.csv
 python -m unittest discover -s tests -v
+```
+
+The legacy paired sensitivity script can still be reproduced, but its outputs are not primary-design evidence:
+
+```bash
+python src/analysis/power_sensitivity.py --simulations 5000 --output legacy_paired_scenarios.csv
 ```
 
 ## NFOT-EXP-001 design simulation
 
-- `exp001_design_comparison.py` — initial Monte Carlo operating-characteristic simulator for the participant-randomized parallel-group candidate. It treats participants as the independent randomized/analysis units and episodes as repeated measurements. It reports rejection rate, Monte Carlo standard error, bias relative to each simulated study's finite-sample true effect, interval coverage, and interval width. It is a simplified synthetic model, not evidence about human memory and not a confirmatory sample-size recommendation.
+The current simulator is only an initial parallel-group model. Its defaults are illustrative assumptions, not calibrated properties of human memory.
 
 Run a small reproducibility check:
 
@@ -33,7 +39,7 @@ Run an explicitly hypothetical sensitivity scenario:
 python src/analysis/exp001_design_comparison.py --n-participants 40 --episodes 40 --risk-difference 0.05 --repetitions 2000 --seed 20261210
 ```
 
-The defaults are illustrative assumptions only. Before interpreting power, vary baseline recall, participant/item heterogeneity, practice, adherence, missingness, and participant count. In particular, differential missingness can bias complete-case estimates. Do not select a sample size from one scenario. The simulator currently covers the parallel-group candidate; episode-randomized and block-crossover comparison engines remain to be implemented.
+Before interpreting power, vary baseline recall, participant/item heterogeneity, practice, adherence, missingness (including differential missingness), timing error, and participant count. Do not select a sample size from one scenario. The simulator currently covers only the parallel-group candidate; episode-randomized and block-crossover comparison engines remain to be implemented. Design comparisons must use design-appropriate estimands and analyses rather than treating power values as directly comparable when the estimands differ.
 
 ## Historical-table scripts
 
