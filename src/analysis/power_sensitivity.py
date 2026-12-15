@@ -174,9 +174,33 @@ def simulate_power(
         + assignments * (beta + treatment_slopes)
     )
 
-    # Trial-level Bernoulli outcomes. Each participant receives half their
-    # episodes at each delay value in their assigned schedule; delay values are
-    # balanced within participant but do not create a second randomized group.
+    # Explicitly generate each participant's balanced episode-level delay
+    # sequence. The simulated treatment effect is a schedule-regimen effect;
+    # this initial model does not assign separate effects to individual delays.
+    trial_order = np.argsort(
+        rng.random((n_simulations, n_participants, trials_per_participant)), axis=2
+    )
+    delay_codes = np.ones(
+        (n_simulations, n_participants, trials_per_participant), dtype=np.int8
+    )
+    delay_codes[
+        np.arange(n_simulations)[:, None, None],
+        np.arange(n_participants)[None, :, None],
+        trial_order[:, :, :trials_per_participant // 2],
+    ] = 0
+    delay_counts = np.sum(delay_codes == 0, axis=2)
+    if not np.all(delay_counts == trials_per_participant // 2):
+        raise RuntimeError("internal error: within-participant delay balance failed")
+    low_delays = np.asarray(SCHEDULES["low_spread"])
+    high_delays = np.asarray(SCHEDULES["high_spread"])
+    trial_delays = np.where(
+        assignments[:, :, None] == 1,
+        np.where(delay_codes == 0, high_delays[0], high_delays[1]),
+        np.where(delay_codes == 0, low_delays[0], low_delays[1]),
+    )
+
+    # Trial-level Bernoulli outcomes, then participant-level recall proportions.
+    # All trials for a participant share their schedule-regimen probability.
     trial_outcomes = rng.binomial(
         1, probabilities[:, :, None],
         size=(n_simulations, n_participants, trials_per_participant),
@@ -208,6 +232,10 @@ def simulate_power(
         "n_participants": int(n_participants),
         "trials_per_participant": int(trials_per_participant),
         "trials_per_delay_value_per_participant": int(trials_per_participant // 2),
+        "within_participant_delay_balance_verified": bool(
+            np.all(delay_counts == trials_per_participant // 2)
+        ),
+        "mean_assigned_delay_s": float(trial_delays.mean()),
         "low_spread_delay_values_s": list(SCHEDULES["low_spread"]),
         "high_spread_delay_values_s": list(SCHEDULES["high_spread"]),
         "baseline_recall_assumption": float(baseline_recall),
