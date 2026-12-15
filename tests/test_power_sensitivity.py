@@ -38,6 +38,8 @@ class PowerSensitivityTests(unittest.TestCase):
             result["analysis"], "participant_level_two_sided_randomization_test"
         )
         self.assertEqual(result["trials_per_delay_value_per_participant"], 5)
+        self.assertTrue(result["within_participant_delay_balance_verified"])
+        self.assertAlmostEqual(result["mean_assigned_delay_s"], 2.0)
         self.assertEqual(result["n_simulations"], 200)
         self.assertEqual(result["n_permutations_per_simulation"], 199)
         self.assertIsNone(result["estimated_type_i_error"])
