@@ -47,6 +47,19 @@ class Exp001ParallelSimulationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             evaluate(Scenario(n_participants=9))
 
+    def test_non_finite_scenario_values_are_rejected(self):
+        for field in ("participant_sd_logit", "item_sd_logit", "practice_logit_per_episode",
+                      "episode_missing_rate", "differential_missingness", "adherence"):
+            with self.subTest(field=field):
+                with self.assertRaisesRegex(ValueError, "finite number"):
+                    evaluate(Scenario(**{field: float("nan")}))
+        with self.assertRaisesRegex(ValueError, "finite number"):
+            evaluate(Scenario(participant_sd_logit=float("inf")))
+
+    def test_non_integer_simulation_counts_are_rejected(self):
+        with self.assertRaisesRegex(ValueError, "must be an integer"):
+            evaluate(Scenario(repetitions=2.5))
+
     def test_invalid_adherence_rejected(self):
         with self.assertRaises(ValueError):
             evaluate(Scenario(adherence=1.5))
