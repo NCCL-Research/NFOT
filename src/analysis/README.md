@@ -63,7 +63,7 @@ Retained historical scripts:
 - `cross_paradigm.py` — grouped comparisons; inspect assumptions before use.
 - `audit_v5.py` — generic table-integrity checks; column names do not validate event meaning.
 - `nfot_dataset_audit.py` — structural screening, not scientific validation.
-- `ptsp_power.py` — older simulation-based planning utility; outputs depend on its assumed data-generating model.
+
 - `extract.py` and `pool.py` — legacy source-export workflow. Do not use for source reconstruction until row-index-to-time conversion is based on verified sample-rate/timebase metadata and the pooling interface is repaired.
 - `analyze.py` — generic pipeline for a different input schema; it does not directly accept the committed historical table without an explicit schema conversion.
 

@@ -60,4 +60,4 @@ The current evidence is observational and reported rather than independently rep
 
 ## Recommended order
 
-H4 (measurement integrity) → H6 (within-person association) and H2/H3 (incremental distribution information) → independent replication → PTSP for an appropriately defined causal question. Do not jump straight from the reported SD association to a causal narrative.
+H4 (measurement integrity) → H6 (within-person association) and H2/H3 (incremental distribution information) → independent replication → a prospective randomized test of a clearly defined downstream outcome. This is an experimental test of NFOT, not a separate theoretical extension. Do not jump straight from the reported SD association to a causal narrative.

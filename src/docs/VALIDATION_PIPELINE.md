@@ -91,11 +91,11 @@ Choose one primary dispersion statistic (for example, session SD or IQR) before 
 
 Classify each original claim as reproduced, weakened, not reproduced, or not testable with these data. A corrected association in this dataset is not external replication and is not proof of mechanism. Identify a second compatible cohort/condition and freeze the analysis before viewing its outcome data.
 
-**Gate 5:** observational evidence is honestly characterized; PTSP's primary causal question and estimand are clear; design review by a qualified research mentor is complete.
+**Gate 5:** observational evidence is honestly characterized; the prospective intervention's causal question and estimand are clear; design review by a qualified research mentor is complete.
 
-## PTSP readiness checklist
+## Prospective intervention readiness
 
-PTSP can be finalized only after all measurement/analysis gates above are passed or remaining blockers are explicitly accepted in a protocol amendment. The preregistration needs to state whether the primary question is:
+The prospective intervention can be finalized only after all measurement/analysis gates above are passed or remaining blockers are explicitly accepted in a protocol amendment. The preregistration needs to state whether the primary question is:
 
 - an **observational current-trial prediction** (WBG and same-trial correctness), or
 - a **causal downstream feedback-timing effect** (randomized delay after current selection, with future behavior/performance as the outcome).
