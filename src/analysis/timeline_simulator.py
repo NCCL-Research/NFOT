@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+from numbers import Real
 from dataclasses import asdict, dataclass
 from typing import Optional, Sequence
 
@@ -35,11 +36,30 @@ class TrialTiming:
     fits_cadence: Optional[bool]
 
 
+def _finite_number(value: object, name: str) -> float:
+    if isinstance(value, bool) or not isinstance(value, Real):
+        raise ValueError(f"{name} must be a finite number.")
+    result = float(value)
+    if not math.isfinite(result):
+        raise ValueError(f"{name} must be a finite number.")
+    return result
+
+
+def _validated_delays(schedule: Schedule) -> tuple[float, ...]:
+    if not schedule.delays_s:
+        raise ValueError("Schedule must contain at least one delay.")
+    delays = tuple(_finite_number(value, "Assigned delay") for value in schedule.delays_s)
+    if any(delay < 0 for delay in delays):
+        raise ValueError("Assigned delays must be non-negative.")
+    return delays
+
+
 def population_sd(values: Sequence[float]) -> float:
     if not values:
         raise ValueError("At least one delay is required.")
-    mean = sum(values) / len(values)
-    return math.sqrt(sum((x - mean) ** 2 for x in values) / len(values))
+    checked = tuple(_finite_number(value, "Delay") for value in values)
+    mean = sum(checked) / len(checked)
+    return math.sqrt(sum((x - mean) ** 2 for x in checked) / len(checked))
 
 
 def simulate_schedule(
@@ -56,10 +76,17 @@ def simulate_schedule(
     Cadence is interpreted as commitment-to-next-commitment. A None response
     window means feasibility is not decided; the available time is still shown.
     """
-    if not schedule.delays_s:
-        raise ValueError("Schedule must contain at least one delay.")
-    if any(d < 0 for d in schedule.delays_s):
-        raise ValueError("Assigned delays must be non-negative.")
+    delays = _validated_delays(schedule)
+    feedback_duration_s = _finite_number(feedback_duration_s, "Feedback duration")
+    recall_after_feedback_offset_s = _finite_number(
+        recall_after_feedback_offset_s, "Recall interval"
+    )
+    commitment_cadence_s = _finite_number(commitment_cadence_s, "Commitment cadence")
+    reset_s = _finite_number(reset_s, "Reset time")
+    if recall_response_window_s is not None:
+        recall_response_window_s = _finite_number(
+            recall_response_window_s, "Recall response window"
+        )
     if feedback_duration_s < 0 or recall_after_feedback_offset_s < 0:
         raise ValueError("Feedback and recall intervals must be non-negative.")
     if commitment_cadence_s <= 0:
@@ -75,7 +102,7 @@ def simulate_schedule(
         else recall_response_window_s + reset_s
     )
     rows = []
-    for delay in schedule.delays_s:
+    for delay in delays:
         feedback_offset = delay + feedback_duration_s
         recall_prompt = feedback_offset + recall_after_feedback_offset_s
         available = commitment_cadence_s - recall_prompt
@@ -95,12 +122,13 @@ def simulate_schedule(
 
 
 def summarize_schedule(schedule: Schedule) -> dict:
+    delays = _validated_delays(schedule)
     return {
         "schedule": schedule.name,
-        "n_delay_values": len(schedule.delays_s),
-        "planned_mean_s": sum(schedule.delays_s) / len(schedule.delays_s),
-        "planned_population_sd_s": population_sd(schedule.delays_s),
-        "delay_values_s": list(schedule.delays_s),
+        "n_delay_values": len(delays),
+        "planned_mean_s": sum(delays) / len(delays),
+        "planned_population_sd_s": population_sd(delays),
+        "delay_values_s": list(delays),
     }
 
 

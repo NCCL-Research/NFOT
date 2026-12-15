@@ -18,12 +18,13 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
+from numbers import Integral, Real
 from collections import Counter
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
 import numpy as np
-from scipy import stats
 
 
 @dataclass(frozen=True)
@@ -59,10 +60,36 @@ def _expit(x: np.ndarray) -> np.ndarray:
 
 
 def _validate(s: Scenario) -> None:
+    integer_fields = (
+        "n_participants", "episodes_per_participant", "repetitions",
+        "randomization_permutations", "bootstrap_repetitions", "seed",
+    )
+    for name in integer_fields:
+        value = getattr(s, name)
+        if isinstance(value, bool) or not isinstance(value, Integral):
+            raise ValueError(f"{name} must be an integer")
+        if value < 0:
+            raise ValueError(f"{name} must be non-negative")
+
+    numeric_fields = (
+        "baseline_recall", "treatment_risk_difference",
+        "participant_sd_logit", "item_sd_logit",
+        "practice_logit_per_episode", "episode_missing_rate",
+        "differential_missingness", "adherence", "alpha",
+    )
+    for name in numeric_fields:
+        value = getattr(s, name)
+        if isinstance(value, bool) or not isinstance(value, Real) or not math.isfinite(float(value)):
+            raise ValueError(f"{name} must be a finite number")
+
     if s.n_participants < 4 or s.n_participants % 2:
         raise ValueError("n_participants must be even and >= 4")
     if s.episodes_per_participant < 2:
         raise ValueError("episodes_per_participant must be >= 2")
+    if s.repetitions < 1:
+        raise ValueError("repetitions must be >= 1")
+    if s.randomization_permutations < 1 or s.bootstrap_repetitions < 1:
+        raise ValueError("inference repetitions must be >= 1")
     if not 0 < s.baseline_recall < 1:
         raise ValueError("baseline_recall must be between 0 and 1")
     if s.participant_sd_logit < 0 or s.item_sd_logit < 0:
@@ -75,10 +102,8 @@ def _validate(s: Scenario) -> None:
         raise ValueError("high-group missingness probability must be below 1")
     if not 0 <= s.adherence <= 1:
         raise ValueError("adherence must be in [0, 1]")
-    if not 0 < s.alpha < 1 or s.repetitions < 1:
-        raise ValueError("alpha must be in (0, 1) and repetitions >= 1")
-    if s.randomization_permutations < 1 or s.bootstrap_repetitions < 1:
-        raise ValueError("inference repetitions must be >= 1")
+    if not 0 < s.alpha < 1:
+        raise ValueError("alpha must be in (0, 1)")
     if not 0 < s.baseline_recall + s.treatment_risk_difference < 1:
         raise ValueError("baseline + treatment risk difference must be in (0, 1)")
 
