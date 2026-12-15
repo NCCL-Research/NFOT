@@ -1,49 +1,27 @@
-# Illustrative NFOT power-sensitivity scenario
+# NFOT-EXP-001 power-simulation run guide
 
-**This is an assumption-based demonstration, not a sample-size recommendation.** None of the parameter values below are estimated from the 444-row historical table.
+**Status:** reproducible run instructions; no power result or sample-size recommendation is asserted here.
 
-The values were generated with the scenario model in `src/analysis/power_sensitivity.py` using:
+The current simulator generates trial-level binary recall outcomes under the participant-randomized 1:1 parallel-group design. It computes one recall proportion per participant and uses participant-label permutations preserving the group sizes, matching the primary randomization-test structure in `prospective_analysis.py`.
 
-- 20 recall trials per condition per participant;
-- marginal baseline recall probability: 0.70;
-- participant random-intercept SD: 0.5 on the log-odds scale;
-- participant treatment-effect SD: 0.5 on the log-odds scale;
-- two-sided paired t test on participant-level recall-rate differences;
-- alpha = 0.05;
-- 5,000 simulated studies per row.
-
-The two target effects are hypothetical absolute recall-probability differences of 0.05 and 0.10. The treatment-effect heterogeneity is deliberately nonzero.
-
-| Participants | Power: +0.05 absolute difference | Power: +0.10 absolute difference |
-|---:|---:|---:|
-| 12 | 0.170 | 0.537 |
-| 16 | 0.212 | 0.667 |
-| 20 | 0.268 | 0.783 |
-| 24 | 0.326 | 0.852 |
-| 30 | 0.387 | 0.918 |
-| 40 | 0.477 | 0.974 |
-| 50 | 0.567 | 0.994 |
-| 60 | 0.637 | 0.999 |
-
-Monte Carlo standard errors are approximately 0.000–0.007 across these rows. They quantify simulation noise, not uncertainty in the assumed effect or model.
-
-## Interpretation
-
-Under this particular model, increasing participants from 20 to 24 improves power for a hypothetical 10-percentage-point effect from roughly 0.78 to 0.85. The same participant counts are poorly powered for a 5-percentage-point effect. This demonstrates why the smallest effect of interest and participant-level heterogeneity matter more than simply counting total trials.
-
-Do **not** select 24 participants from this table. Before confirmatory planning, the team must justify the smallest effect of interest, baseline recall, participant heterogeneity, number of trials, carryover assumptions, and missingness using a separate feasibility pilot or defensible external evidence. The paired t-test approximation must also be checked against the exact planned block-randomization procedure.
-
-Reproduce or replace this scenario with:
+Run a small diagnostic grid:
 
 ```bash
 python src/analysis/power_sensitivity.py \
-  --participants 12,16,20,24,30,40,50,60 \
-  --trials-per-condition 20 \
-  --baseline-rates 0.70 \
-  --risk-differences 0.05,0.10 \
-  --intercept-sds 0.5 \
-  --treatment-sds 0.5 \
-  --simulations 5000 \
+  --participants 12,20,30 \
+  --trials-per-participant 20 \
+  --baseline-rates 0.50,0.70,0.85 \
+  --risk-differences -0.05,0.0,0.05,0.10 \
+  --intercept-sds 0.0,0.5 \
+  --treatment-sds 0.0,0.25 \
+  --simulations 1000 \
+  --permutations 499 \
   --seed 20261207 \
   --output nfot_power_scenarios.csv
 ```
+
+A zero assumed risk difference reports an estimated Type I error rate. Nonzero positive or negative effects report estimated power. Each rate includes a Monte Carlo standard error.
+
+All values are hypothetical scenario inputs, not estimates from the historical 444-row dataset. The current model includes participant baseline heterogeneity and optional participant treatment-effect heterogeneity. It does not yet model item difficulty, practice/fatigue, non-adherence, timing error, or missingness. The output is a computational sensitivity analysis, not evidence about human memory and not a confirmatory sample-size recommendation.
+
+Before interpreting alternative-effect power, inspect null calibration across baseline and heterogeneity scenarios. Increase the number of simulated studies and permutations for final operating-characteristic reports; the defaults are intended for an initial run, not a final decision.
