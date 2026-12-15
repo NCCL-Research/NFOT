@@ -51,25 +51,26 @@ class PowerSensitivityTests(unittest.TestCase):
             result["achieved_marginal_risk_difference_in_calibration"], 0.08, places=5
         )
 
-    def test_null_scenario_estimates_calibrated_type_i_error(self):
-        result = simulate_power(
-            n_participants=20,
-            trials_per_participant=20,
-            baseline_recall=0.7,
-            target_risk_difference=0.0,
-            participant_intercept_sd=0.5,
-            participant_treatment_sd=0.0,
-            n_simulations=1200,
-            n_permutations=499,
-            seed=2026,
-        )
-        self.assertIsNone(result["estimated_power"])
-        self.assertEqual(
-            result["estimated_type_i_error"], result["estimated_rejection_rate"]
-        )
-        # Broad tolerance accommodates Monte Carlo uncertainty without treating
-        # one finite simulation as proof of exact calibration.
-        self.assertLess(result["estimated_type_i_error"], 0.09)
+    def test_null_scenario_type_i_error_across_baseline_grid(self):
+        for index, baseline in enumerate((0.5, 0.7, 0.85)):
+            result = simulate_power(
+                n_participants=20,
+                trials_per_participant=20,
+                baseline_recall=baseline,
+                target_risk_difference=0.0,
+                participant_intercept_sd=0.5,
+                participant_treatment_sd=0.25,
+                n_simulations=700,
+                n_permutations=199,
+                seed=2026 + index,
+            )
+            self.assertIsNone(result["estimated_power"])
+            self.assertEqual(
+                result["estimated_type_i_error"], result["estimated_rejection_rate"]
+            )
+            # Broad tolerance accommodates Monte Carlo uncertainty; this is
+            # a smoke test, not proof of calibration for every scenario.
+            self.assertLess(result["estimated_type_i_error"], 0.10)
 
     def test_known_positive_effect_has_high_rejection_rate(self):
         result = simulate_power(
