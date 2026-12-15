@@ -195,6 +195,12 @@ def simulate_power(
         np.sqrt(rejection_rate * (1 - rejection_rate) / n_simulations)
     )
     is_null = target_risk_difference == 0
+    calibrated_p_low = expit(intercept + participant_intercept_sd * z0)
+    calibrated_p_high = expit(
+        intercept + participant_intercept_sd * z0 + beta
+        + participant_treatment_sd * zt
+    )
+    achieved_risk_difference = float(np.mean(calibrated_p_high - calibrated_p_low))
 
     return {
         "design": "participant_randomized_1_to_1_parallel_groups",
@@ -212,7 +218,7 @@ def simulate_power(
             np.mean(expit(intercept + participant_intercept_sd * z0))
         ),
         "calibrated_log_odds_shift": float(beta),
-        "achieved_marginal_risk_difference_in_calibration": float(target_risk_difference),
+        "achieved_marginal_risk_difference_in_calibration": achieved_risk_difference,
         "n_simulations": int(n_simulations),
         "n_permutations_per_simulation": int(n_permutations),
         "alpha": float(alpha),
