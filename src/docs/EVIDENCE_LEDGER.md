@@ -18,7 +18,7 @@ Statuses: **documented** = supported by the official data dictionary; **reported
 | E12 | AUC improves from 0.656 to 0.731 (reported Δ≈0.076) | **Reported, not reproducible from supplied information** | Specify the binary target being classified, the feature/model definitions, the train/test split unit, and the exact out-of-sample predictions. Compute paired ΔAUC CI on the same held-out units; prevent leakage and nested tuning errors. |
 | E13 | 28.42 ms is a characteristic timescale | **Correctly removed from v5 per project notes** | Do not reintroduce without a derivation tied to defined variables and an independent preregistered test. |
 | E14 | Lorentzian efficiency law is established | **Correctly removed from v5 per project notes** | Do not reintroduce without derivation, model comparison, calibration, and independent validation. |
-| E15 | WBG variability has a causal effect on BCI performance | **Not established** | Observational association is not causal. PTSP must specify when timing is manipulated relative to selection and choose an outcome the intervention can affect. |
+| E15 | A randomized feedback-timing regimen changes a downstream learning outcome | **Not established** | Observational association is not causal. A prospective test must assign timing after the current response is committed and measure a downstream outcome; this is an experimental test of NFOT, not a separate theory or mechanism. |
 
 ## Cross-cutting threats to validity
 
@@ -33,4 +33,4 @@ Statuses: **documented** = supported by the official data dictionary; **reported
 
 ## Decision rule
 
-Do not claim replication or move the central causal claim to PTSP until E1–E7 are resolved and the key inferential claims E8, E11 and E12 are either reproduced under a documented validation plan or explicitly downgraded/withdrawn.
+Do not claim replication or make a causal claim until E1–E7 are resolved and the key inferential claims E8, E11 and E12 are either reproduced under a documented validation plan or explicitly downgraded/withdrawn.
