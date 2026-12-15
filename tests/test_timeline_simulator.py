@@ -59,6 +59,22 @@ class TimelineSimulatorTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             population_sd(())
 
+    def test_non_finite_schedule_delays_are_rejected(self):
+        for value in (float("nan"), float("inf"), float("-inf")):
+            with self.subTest(value=value):
+                with self.assertRaisesRegex(ValueError, "finite number"):
+                    simulate_schedule(Schedule("invalid", (value, 2.0)))
+
+    def test_non_finite_timing_parameters_are_rejected(self):
+        with self.assertRaisesRegex(ValueError, "finite number"):
+            simulate_schedule(DEFAULT_SCHEDULES[0], commitment_cadence_s=float("nan"))
+        with self.assertRaisesRegex(ValueError, "finite number"):
+            simulate_schedule(DEFAULT_SCHEDULES[0], reset_s=float("inf"))
+
+    def test_empty_schedule_summary_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "at least one delay"):
+            summarize_schedule(Schedule("empty", ()))
+
 
 if __name__ == "__main__":
     unittest.main()
