@@ -159,7 +159,8 @@ class Exp001ParallelSimulationTests(unittest.TestCase):
             seed=9301,
         ))
         self.assertEqual(result["scenario"]["adherence"], 0.0)
-        self.assertIsNone(result["scenario"]["treatment_risk_difference"], None)
+        self.assertEqual(result["scenario"]["treatment_risk_difference"], 0.15)
+        self.assertEqual(result["mean_finite_sample_true_effect"], 0.0)
         self.assertLess(result["rejection_rate_among_estimable"], 0.12)
 
 
