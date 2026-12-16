@@ -102,8 +102,6 @@ def simulate_null_calibration(
             if heterogeneity == 0 or scale == 0
             else heterogeneity * 0.20 * raw_effect / scale
         )
-        # By construction, mean(effects) == 0: this is a weak-null scenario
-        # when heterogeneity > 0, and a sharp-null scenario otherwise.
         labels = np.zeros(n_participants, dtype=np.int8)
         labels[rng.choice(n_participants, n_high, replace=False)] = 1
         probabilities = baseline + labels * effects
@@ -138,6 +136,46 @@ def simulate_null_calibration(
     }
 
 
+def simulate_heterogeneity_grid(
+    heterogeneity_levels: tuple[float, ...] = (0.0, 0.25, 0.5, 0.75, 1.0),
+    *,
+    n_participants: int = 24,
+    trials_per_participant: int = 20,
+    n_simulations: int = 1000,
+    n_permutations: int = 999,
+    alpha: float = 0.05,
+    seed: int = 20261216,
+) -> dict:
+    """Run the same calibration design across a prespecified heterogeneity grid.
+
+    Each level receives a deterministic, distinct seed. Results remain
+    synthetic operating-characteristic diagnostics, not empirical findings.
+    """
+    if not heterogeneity_levels:
+        raise ValueError("heterogeneity_levels must not be empty")
+    if len(set(heterogeneity_levels)) != len(heterogeneity_levels):
+        raise ValueError("heterogeneity_levels must be unique")
+
+    scenarios = [
+        simulate_null_calibration(
+            n_participants=n_participants,
+            trials_per_participant=trials_per_participant,
+            n_simulations=n_simulations,
+            n_permutations=n_permutations,
+            heterogeneity=level,
+            alpha=alpha,
+            seed=seed + index,
+        )
+        for index, level in enumerate(heterogeneity_levels)
+    ]
+    return {
+        "diagnostic": "weak_null_heterogeneity_grid",
+        "synthetic_only": True,
+        "scenario_count": len(scenarios),
+        "scenarios": scenarios,
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--participants", type=int, default=24)
@@ -145,16 +183,26 @@ def main() -> int:
     parser.add_argument("--simulations", type=int, default=1000)
     parser.add_argument("--permutations", type=int, default=999)
     parser.add_argument("--heterogeneity", type=float, default=0.0)
+    parser.add_argument(
+        "--heterogeneity-grid",
+        action="store_true",
+        help="Run heterogeneity levels 0, .25, .5, .75, and 1 in one report.",
+    )
     parser.add_argument("--seed", type=int, default=20261216)
     parser.add_argument("--output", type=Path, default=Path("nfot_null_calibration.json"))
     args = parser.parse_args()
-    result = simulate_null_calibration(
+
+    common = dict(
         n_participants=args.participants,
         trials_per_participant=args.trials_per_participant,
         n_simulations=args.simulations,
         n_permutations=args.permutations,
-        heterogeneity=args.heterogeneity,
         seed=args.seed,
+    )
+    result = (
+        simulate_heterogeneity_grid(**common)
+        if args.heterogeneity_grid
+        else simulate_null_calibration(heterogeneity=args.heterogeneity, **common)
     )
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
