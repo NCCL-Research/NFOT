@@ -89,5 +89,80 @@ class Exp001ParallelSimulationTests(unittest.TestCase):
         self.assertEqual(result["non_estimable_simulations"], s.repetitions)
 
 
+    def test_null_calibration_across_baselines_and_participant_counts(self):
+        # Under the sharp null, participant-label randomization should remain
+        # calibrated despite baseline-rate and participant-heterogeneity changes.
+        scenarios = (
+            (12, 0.35, 0.45, 0.20),
+            (20, 0.65, 0.70, 0.35),
+            (30, 0.85, 0.90, 0.45),
+        )
+        for index, (n, baseline, participant_sd, item_sd) in enumerate(scenarios):
+            with self.subTest(n_participants=n, baseline_recall=baseline):
+                result = evaluate(Scenario(
+                    n_participants=n,
+                    episodes_per_participant=24,
+                    baseline_recall=baseline,
+                    treatment_risk_difference=0.0,
+                    participant_sd_logit=participant_sd,
+                    item_sd_logit=item_sd,
+                    repetitions=500,
+                    randomization_permutations=199,
+                    bootstrap_repetitions=200,
+                    seed=8100 + index,
+                ))
+                rate = result["rejection_rate_among_estimable"]
+                self.assertIsNotNone(rate)
+                # A deliberately broad Monte Carlo guard, not proof of exact
+                # calibration in every population or sample-size regime.
+                self.assertLess(rate, 0.12)
+                self.assertEqual(result["analysis_availability_rate"], 1.0)
+
+    def test_bootstrap_coverage_is_reported_for_heterogeneity_grid(self):
+        scenarios = (
+            (0.0, 0.0),
+            (0.6, 0.2),
+            (1.0, 0.5),
+        )
+        for index, (participant_sd, item_sd) in enumerate(scenarios):
+            with self.subTest(
+                participant_sd_logit=participant_sd,
+                item_sd_logit=item_sd,
+            ):
+                result = evaluate(Scenario(
+                    n_participants=24,
+                    episodes_per_participant=30,
+                    treatment_risk_difference=0.08,
+                    participant_sd_logit=participant_sd,
+                    item_sd_logit=item_sd,
+                    repetitions=250,
+                    randomization_permutations=99,
+                    bootstrap_repetitions=300,
+                    seed=9200 + index,
+                ))
+                coverage = result["bootstrap_ci_coverage_among_estimable"]
+                self.assertIsNotNone(coverage)
+                self.assertGreaterEqual(coverage, 0.0)
+                self.assertLessEqual(coverage, 1.0)
+                self.assertGreater(result["mean_bootstrap_ci_width"], 0.0)
+                self.assertEqual(result["analysis_availability_rate"], 1.0)
+
+    def test_zero_adherence_is_null_even_with_nonzero_nominal_effect(self):
+        result = evaluate(Scenario(
+            n_participants=20,
+            episodes_per_participant=20,
+            treatment_risk_difference=0.15,
+            adherence=0.0,
+            repetitions=300,
+            randomization_permutations=199,
+            bootstrap_repetitions=200,
+            seed=9301,
+        ))
+        self.assertEqual(result["scenario"]["adherence"], 0.0)
+        self.assertEqual(result["scenario"]["treatment_risk_difference"], 0.15)
+        self.assertEqual(result["mean_finite_sample_true_effect"], 0.0)
+        self.assertLess(result["rejection_rate_among_estimable"], 0.12)
+
+
 if __name__ == "__main__":
     unittest.main()
