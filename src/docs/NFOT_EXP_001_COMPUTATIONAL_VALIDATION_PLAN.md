@@ -1,14 +1,19 @@
 # NFOT-EXP-001: Computational Validation Plan
 
-**Status:** prespecification plan; no simulation results reported  
+**Status:** implementation reconciliation and remaining validation plan; synthetic validation is partially implemented, but no results in this document establish empirical properties of human memory  
 **Branch:** `research/exp001-design-validation`  
 **Purpose:** validate the proposed experimental design and analysis before choosing a confirmatory sample size or collecting participant data.
 
 ## 1. Why computational validation is needed
 
-The current `src/analysis/power_sensitivity.py` is a useful scenario-based starting point, but its paired within-participant analysis does not match the preferred parallel-group candidate. It does not yet reproduce participant-level allocation, episode/item structure, missingness, timing failures, or persistent learning effects.
+**Current implementation (verified against the repository):**
 
-The next simulator must compare participant-randomized parallel groups against episode-randomized and block-crossover alternatives under common data-generating scenarios. It must generate data using each design's actual allocation mechanism and analysis. It must not be presented as empirical evidence about real learners.
+- `src/analysis/prospective_analysis.py` implements the selected participant-randomized 1:1 parallel-group intention-to-treat estimator, participant-level randomization inference, and participant bootstrap interval. It refuses incomplete recall outcomes; a missing-data strategy is still unresolved.
+- `src/analysis/exp001_design_comparison.py` provides a synthetic study-level simulator using participant-level assignment and inference. Its current data-generating process includes participant and item heterogeneity, an episode/practice trend, adherence, and missing-outcome scenarios. Studies with missing recall outcomes are marked non-estimable to match the current primary analysis; this is an availability analysis, not a missing-data remedy.
+- `src/analysis/power_sensitivity.py` provides a separate trial-level scenario simulator for the parallel-group design. It generates balanced delay sequences within participants and aggregates trial outcomes to participant recall proportions. Its current outcome model does not separately model effects of the individual delay values, item difficulty, practice/fatigue, timing error, or missingness.
+- `tests/test_prospective_analysis.py` and `tests/test_exp001_design_comparison.py` cover core input validation, reproducibility, participant-level inference, selected null-calibration scenarios, and reporting of bootstrap coverage. Passing tests do not establish validity across all plausible data-generating processes.
+
+**Remaining work:** extend and validate the selected parallel-group simulator under broader, explicitly documented scenarios; add tests for timing and allocation properties; assess Monte Carlo uncertainty; and decide whether alternative allocation designs merit implementation as comparison benchmarks. Any alternative must have its own allocation engine, estimand, and matching analysis. Do not compare power across designs as if they target identical estimands.
 
 ## 2. Validation questions
 
@@ -35,7 +40,7 @@ Each episode should retain at least:
 - missingness and technical-failure indicators;
 - prior condition history and any prespecified carryover state.
 
-The simulator should emit a tidy episode-level table compatible with the eventual analysis input schema. Synthetic data must be unmistakably labeled as simulated.
+The study-level simulator currently generates synthetic episode outcomes internally; confirm that all future exported episode-level data retain the analysis input schema and unmistakable synthetic-data labeling. The trial-level sensitivity simulator currently generates arrays rather than a persisted tidy dataset.
 
 ## 4. Data-generating process
 
@@ -101,7 +106,9 @@ The simulation grid and random seeds must be versioned and reproducible.
 
 ## 6. Randomization engines
 
-Implement separate, testable allocation functions for each design:
+**Implemented for the selected parallel-group candidate:** participant assignment is 1:1 and fixed for the session in `exp001_design_comparison.py`; the trial-level sensitivity simulator also generates balanced participant labels and verifies within-participant balance of the two assigned delay values.
+
+**Not yet implemented:** separate, testable allocation functions for each alternative design:
 
 - **Parallel groups (preferred candidate):** randomize participants 1:1 to low/high schedule, optionally stratified by prespecified baseline variables. Keep schedule fixed for the session. Balance delay values within participant, assigning each episode's delay only after response commitment.
 - **Episode-randomized crossover:** randomize schedule per episode within participant and block, preserving exact block and delay-value constraints.
@@ -126,7 +133,7 @@ The primary analysis should be the one selected in the final protocol. Alternati
 
 ## 8. Required unit and property tests
 
-Before using simulation output for design decisions, test:
+Before using simulation output for design decisions, retain the existing tests and add/verify the following properties across the full simulation pipeline:
 
 1. Assigned schedule means are equal by construction.
 2. Assigned low/high dispersions match their declared values.
@@ -172,10 +179,15 @@ Crucially, an ML model trained on simulated data predicts the behavior of the st
 - versioned simulator and documented data-generating assumptions;
 - reproducible configuration grid and random seeds;
 - unit/property tests and test report;
-- null Type I error report;
+- null Type I error report across a wider prespecified scenario grid;
 - power and precision sensitivity report;
 - missingness, carryover, and timing-error stress tests;
-- final analysis implementation matching the selected randomization;
+- final analysis implementation matching the selected randomization (the current parallel-group implementation exists, but still requires validation);
 - explicit list of unresolved limitations and go/no-go decision.
 
 No human data are needed for this computational validation stage.
+
+
+## 12. Implementation status and next milestone
+
+The selected parallel-group analysis and two complementary synthetic simulators are present in the repository. The next computational milestone is not to claim that the design is validated; it is to complete a reproducible validation suite for the existing implementation. Priorities are: (1) expand null-calibration scenarios across baseline rates, participant counts, heterogeneity and episode counts; (2) assess interval coverage and Monte Carlo standard errors with adequate repetitions; (3) add timing/adherence and missingness stress tests without silently inventing a missing-data estimator; (4) verify that the simulation's allocation and analysis exactly match the protocol; and (5) document limitations and decision thresholds before interpreting results. Alternative episode-randomized and block-crossover engines remain future comparison work, not part of the selected primary design.
