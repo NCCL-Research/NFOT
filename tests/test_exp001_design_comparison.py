@@ -147,6 +147,37 @@ class Exp001ParallelSimulationTests(unittest.TestCase):
                 self.assertGreater(result["mean_bootstrap_ci_width"], 0.0)
                 self.assertEqual(result["analysis_availability_rate"], 1.0)
 
+    def test_evaluation_reports_monte_carlo_uncertainty(self):
+        s = Scenario(
+            n_participants=12,
+            episodes_per_participant=8,
+            treatment_risk_difference=0.0,
+            repetitions=40,
+            randomization_permutations=49,
+            bootstrap_repetitions=50,
+            seed=9401,
+        )
+        result = evaluate(s)
+        valid = result["estimable_simulations"]
+        rejected = result["rejection_rate_among_estimable"]
+        covered = result["bootstrap_ci_coverage_among_estimable"]
+        availability = result["analysis_availability_rate"]
+
+        self.assertEqual(result["nominal_alpha"], s.alpha)
+        self.assertEqual(result["bootstrap_ci_nominal_coverage"], 1 - s.alpha)
+        self.assertAlmostEqual(
+            result["rejection_rate_mcse"],
+            (rejected * (1 - rejected) / valid) ** 0.5,
+        )
+        self.assertAlmostEqual(
+            result["bootstrap_ci_coverage_mcse"],
+            (covered * (1 - covered) / valid) ** 0.5,
+        )
+        self.assertAlmostEqual(
+            result["analysis_availability_mcse"],
+            (availability * (1 - availability) / s.repetitions) ** 0.5,
+        )
+
     def test_zero_adherence_is_null_even_with_nonzero_nominal_effect(self):
         result = evaluate(Scenario(
             n_participants=20,
