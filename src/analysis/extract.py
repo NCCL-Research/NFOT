@@ -1,8 +1,9 @@
 """Guarded event-based extraction for bigP3BCI CSV exports.
 
-This implementation is intentionally conservative: it requires explicit time
-units and source-export confirmation, uses documented event columns, and never
-uses StimulusType as a character label.
+This implementation is intentionally conservative: it requires an explicit
+seconds-per-row mapping and source-export confirmation, uses documented event
+columns, and never uses StimulusType as a character label. Event-row indices
+must not be treated as seconds unless the converter's row period is known.
 """
 from __future__ import annotations
 
@@ -27,7 +28,7 @@ class ExtractionError(ValueError):
 
 @dataclass(frozen=True)
 class ExtractionConfig:
-    time_unit: str = "seconds"
+    sample_period_s: float
     grid_size: int = GRID_SIZE
     target_column: str = "CurrentTarget"
     selected_column: str = "SelectedTarget"
@@ -36,8 +37,8 @@ class ExtractionConfig:
     feedback_column: str = "DisplayResult"
 
     def __post_init__(self) -> None:
-        if self.time_unit not in {"seconds", "milliseconds"}:
-            raise ValueError("time_unit must be 'seconds' or 'milliseconds'.")
+        if not np.isfinite(self.sample_period_s) or self.sample_period_s <= 0:
+            raise ValueError("sample_period_s must be a finite positive number.")
         if self.grid_size < 2:
             raise ValueError("grid_size must be >= 2.")
 
@@ -114,7 +115,6 @@ def extract_trials_from_frame(df: pd.DataFrame, config: ExtractionConfig, source
     if not len(starts) or not len(feedback_edges):
         raise ExtractionError("No stimulus or feedback rising edges found.")
     rows: list[dict[str, Any]] = []
-    scale = 1.0 if config.time_unit == "seconds" else 0.001
     for trial_id, fb_idx in enumerate(feedback_edges):
         prior_starts = starts[(starts < fb_idx) & (phase.iloc[starts].to_numpy() == 2)]
         if len(prior_starts) == 0:
@@ -132,8 +132,11 @@ def extract_trials_from_frame(df: pd.DataFrame, config: ExtractionConfig, source
             continue
         target = int(target_values[0])
         selected = int(selected_values[0])
-        t0 = float(t0_idx) * scale
-        tfb = float(fb_idx) * scale
+        # Event-row indices become seconds only through an explicit, audited
+        # row period. The EEG's nominal sampling rate must not be assumed to
+        # describe an exported event CSV unless its row structure confirms it.
+        t0 = float(t0_idx) * config.sample_period_s
+        tfb = float(fb_idx) * config.sample_period_s
         gap = tfb - t0
         if gap <= 0:
             continue
@@ -162,7 +165,16 @@ def extract_trials_from_file(path: str | Path, config: ExtractionConfig) -> pd.D
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("csv", type=Path)
-    parser.add_argument("--time-unit", required=True, choices=["seconds", "milliseconds"])
+    parser.add_argument(
+        "--sample-period-s",
+        type=float,
+        required=True,
+        help=(
+            "Elapsed seconds represented by one event-export row. Determine "
+            "this from the exact converter/export metadata; do not infer it "
+            "from the EEG nominal sampling rate without verifying row structure."
+        ),
+    )
     parser.add_argument("--confirm-studyM-export", action="store_true")
     parser.add_argument("--output", type=Path, default=Path("extracted_trials.csv"))
     parser.add_argument("--manifest", type=Path, default=Path("extraction_manifest.json"))
@@ -170,7 +182,7 @@ def main() -> int:
     if not args.confirm_studyM_export:
         parser.error("Pass --confirm-studyM-export only after source-export audit.")
     try:
-        config = ExtractionConfig(time_unit=args.time_unit)
+        config = ExtractionConfig(sample_period_s=args.sample_period_s)
         result = extract_trials_from_file(args.csv, config)
         args.output.parent.mkdir(parents=True, exist_ok=True)
         result.to_csv(args.output, index=False)
