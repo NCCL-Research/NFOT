@@ -1,12 +1,11 @@
 # NFOT-EXP-001: Design-comparison simulation plan
 
 **Status:** proposed simulation specification; not a final protocol, preregistration, or human-study authorization.  
-**Branch:** `research/exp001-clock-decision-review`  
 **Purpose:** define a fair computational comparison of the three candidate allocation designs without pretending that they estimate the same causal quantity.
 
 ## 1. Comparison principle
 
-Compare the participant-randomized parallel-group, episode-randomized within-participant, and block-randomized crossover candidates under a shared family of synthetic learning processes.
+The primary design has since been selected as participant-randomized 1:1 parallel groups. This document now serves as a design-specific operating-characteristic and stress-test plan for that selected design. Episode-randomized and block-randomized alternatives remain historical design-comparison benchmarks only; they do not replace the selected primary design without a documented decision revision.
 
 Do **not** compare their power numbers as though all three designs estimate an identical treatment effect. Their assignment units, exposure histories, and causal estimands differ. Each design needs:
 
@@ -19,7 +18,7 @@ The simulation is a tool for understanding design behaviour under stated assumpt
 
 ## 2. Candidate designs and estimands
 
-### A. Participant-randomized parallel groups
+### Selected primary design — participant-randomized parallel groups
 
 **Allocation:** randomize participants 1:1 to the low- or high-dispersion regimen. Keep each participant in the assigned regimen for the session. Balance the two delay values within the assigned regimen; reveal the episode delay only after response commitment.
 
@@ -29,7 +28,7 @@ The simulation is a tool for understanding design behaviour under stated assumpt
 
 **History:** learning and practice accumulate within each participant, but no participant switches regimen. Treatment-history contamination between regimens is avoided at the participant level, although practice, fatigue, and within-session learning still need modelling.
 
-### B. Episode-randomized within-participant allocation
+### Historical benchmark — episode-randomized within-participant allocation
 
 **Allocation:** within each participant, randomize episode-level assignment to the low- or high-dispersion schedule, using a prespecified balancing procedure. Within each assigned schedule, balance the two delay values. Reveal the delay only after response commitment.
 
@@ -41,7 +40,7 @@ This is a *proximal/current-episode* estimand. It is not automatically the effec
 
 **History:** current episode outcomes may depend on earlier schedule assignments and feedback. Simulate immediate effects separately from lagged and cumulative exposure effects. A naive high-versus-low episode mean can be misleading if treatment history is ignored or if the allocation algorithm creates systematic sequence patterns.
 
-### C. Block-randomized crossover
+### Historical benchmark — block-randomized crossover
 
 **Allocation:** divide each participant's session into prespecified blocks; randomize the order or sequence of low- and high-dispersion blocks using a declared sequence-allocation procedure. Balance delay values within blocks where feasible.
 
@@ -70,7 +69,7 @@ Build a modular generator with independently switchable components:
 
 The generator must distinguish assignment from delivery and delivery from measurement. Store separate synthetic event variables for response commitment, feedback command, measured physical feedback onset, measured physical feedback offset, recall-prompt onset, and recall response. A command timestamp must not stand in for physical display timing.
 
-The selected recall clock must be added as an explicit protocol parameter once the clock decision is made. Until then, timing-clock effects should be explored as separate scenario branches, not combined.
+The selected primary recall clock is 20 seconds after measured feedback offset. Simulations of the selected design must use this fixed post-feedback horizon. A commitment-anchored 22.5-second clock is not part of the primary design and must not be mixed into the primary analysis.
 
 ## 4. Scenario grid
 
@@ -125,4 +124,4 @@ All work described here is computational and synthetic. It does not authorize re
 
 ## 8. Current disposition
 
-This plan makes no final design selection. The participant-randomized parallel-group design remains the current primary candidate in the repository checkpoint, pending computational comparison. The recall-clock decision remains separate and unresolved. No canonical protocol or analysis implementation should be changed until both the estimand and the selected allocation procedure are explicit.
+The participant-randomized 1:1 parallel-group design and 20-second post-feedback recall clock are selected primary decisions, documented in `NFOT_EXP_001_DESIGN_DECISION.md` and `NFOT_EXP_001_CLOCK_DECISION.md`. The current `prospective_analysis.py` and `exp001_design_comparison.py` are parallel-group analysis/operating-characteristic implementations, not a complete comparison of all three historical allocation candidates. The next computational milestone is validation of this selected design across the stated sensitivity grid and independent review of its assumptions. No simulated result is empirical evidence or a sample-size recommendation.
