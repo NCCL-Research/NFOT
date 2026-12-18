@@ -65,6 +65,12 @@ t_{\mathrm{measured\ feedback\ offset}} + 20\,\mathrm{s}.
 
 Do not substitute the rejected 22.5-second commitment-anchored clock into the primary protocol.
 
+## 5.1 Feedback attribution and delay-interval contents
+
+Feedback must explicitly present the correct cue–action mapping regardless of initial-choice correctness. Record the selected action, correct action, initial-choice correctness, feedback content/version, and later recall response separately. Define whether the cue or choice set remains visible during the assigned delay, whether a blank screen is shown, and whether any secondary activity occurs. Keep this state identical across schedule groups and timestamp it. Prior work on working-memory load, anticipatory processing, and action-versus-stimulus credit assignment shows why these details cannot be assumed neutral.
+
+The primary outcome remains recall of the correct cue–action association. Error–target recall is not a co-primary outcome.
+
 ## 6. Planned analysis
 
 The primary analysis is intention-to-treat by participant assignment:
