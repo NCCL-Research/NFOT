@@ -42,6 +42,14 @@ The estimand is the effect of assignment to the two complete schedule regimens u
 
 The timing schedule is a proposed manipulation, not a claim about an established optimal biological interval.
 
+## 3.1 Feedback attribution and delay-interval contents
+
+Feedback must explicitly communicate the correct cue–action association, independent of the participant's initial choice. Record the selected action, correct action, initial-choice correctness, feedback content/version, and later recall response as distinct fields. Do not use an ambiguous feedback symbol that leaves unclear whether the information refers to the cue, the action, or the correctness of the just-made response.
+
+Define and hold constant the screen and task state throughout the post-commit delay in both assigned groups. Specify whether the cue and response alternatives remain visible, whether the screen is blank, and whether any secondary task, distractor, or rehearsal prompt occurs. Timestamp these events. Working-memory load and anticipatory activity during delays can alter learning; recent EEG work also indicates that action-versus-stimulus credit assignment affects feedback processing. Treat these as design constraints, not as evidence for a specific mechanism.
+
+The primary recall outcome remains the correct cue–action association. Error–target memory is not a selected primary outcome.
+
 ## 4. Timing and measurement
 
 Record distinct raw timestamps for cue/stimulus onset and offset, response-choice display onset and offset, response commitment, randomized feedback command, software marker, measured physical feedback onset/offset (if physical timing is claimed), recall-prompt onset, and recall response. Do not collapse stimulus offset and response commitment into one event. Worthy et al. (2013) found stimulus-offset-to-feedback timing to be important in its category-learning task, so the exact stimulus whose offset is relevant here and its relation to response commitment must be explicitly defined and controlled or balanced before protocol freeze.
