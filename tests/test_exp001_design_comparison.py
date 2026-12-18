@@ -1,6 +1,14 @@
 import unittest
 
-from src.analysis.exp001_design_comparison import Scenario, evaluate, simulate_study
+import numpy as np
+
+from src.analysis.exp001_design_comparison import (
+    Scenario,
+    _participant_randomization_p,
+    evaluate,
+    exact_participant_randomization_p,
+    simulate_study,
+)
 
 
 class Exp001ParallelSimulationTests(unittest.TestCase):
@@ -281,6 +289,62 @@ class Exp001ParallelSimulationTests(unittest.TestCase):
         self.assertEqual(result["scenario"]["treatment_risk_difference"], 0.15)
         self.assertEqual(result["mean_finite_sample_true_effect"], 0.0)
         self.assertLess(result["rejection_rate_among_estimable"], 0.12)
+
+
+    def test_exact_randomization_reference_matches_monte_carlo(self):
+        values = np.array([0.10, 0.25, 0.40, 0.55, 0.70, 0.90])
+        labels = np.array([0, 0, 0, 1, 1, 1])
+        exact_p, exact_estimate = exact_participant_randomization_p(values, labels)
+        monte_carlo_p, monte_carlo_estimate = _participant_randomization_p(
+            values, labels, permutations=20000,
+            rng=np.random.default_rng(20261218),
+        )
+        self.assertAlmostEqual(exact_estimate, monte_carlo_estimate)
+        self.assertLessEqual(abs(exact_p - monte_carlo_p), 0.02)
+
+    def test_exact_randomization_reference_guards_large_enumerations(self):
+        with self.assertRaisesRegex(ValueError, "exceeding max_assignments"):
+            exact_participant_randomization_p(
+                np.arange(24, dtype=float),
+                np.array([0] * 12 + [1] * 12),
+            )
+
+    def test_exact_randomization_reference_validates_inputs(self):
+        with self.assertRaisesRegex(ValueError, "one-dimensional"):
+            exact_participant_randomization_p(
+                np.ones((2, 2)), np.array([0, 0, 1, 1])
+            )
+        with self.assertRaisesRegex(ValueError, "only 0 and 1"):
+            exact_participant_randomization_p(
+                np.array([1.0, 2.0, 3.0]), np.array([0, 1, 2])
+            )
+
+    def test_exact_randomization_is_calibrated_under_sharp_null(self):
+        # Outcomes are generated without any treatment term. Participant
+        # propensities vary, but assignment is randomized after outcomes exist.
+        rng = np.random.default_rng(20261218)
+        rejections = 0
+        repetitions = 400
+        for _ in range(repetitions):
+            participant_logits = rng.normal(
+                np.log(0.55 / 0.45), 0.8, size=12
+            )
+            probabilities = 1.0 / (1.0 + np.exp(-participant_logits))
+            episode_outcomes = rng.binomial(
+                1, probabilities[:, None], size=(12, 16)
+            )
+            participant_means = episode_outcomes.mean(axis=1)
+            labels = np.zeros(12, dtype=int)
+            labels[rng.permutation(12)[:6]] = 1
+            p_value, _ = exact_participant_randomization_p(
+                participant_means, labels
+            )
+            rejections += p_value < 0.05
+
+        empirical_type_i_error = rejections / repetitions
+        # Broad predeclared simulation guard; not a universal proof of size.
+        self.assertLess(empirical_type_i_error, 0.10)
+
 
 
 if __name__ == "__main__":
