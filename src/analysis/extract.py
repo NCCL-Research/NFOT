@@ -86,6 +86,17 @@ def _rising_edges(values: pd.Series) -> np.ndarray:
     return np.flatnonzero((arr[1:] == 1) & (arr[:-1] == 0)) + 1
 
 
+def _true_runs(mask: np.ndarray) -> list[tuple[int, int]]:
+    """Return half-open [start, stop) indices for contiguous True runs."""
+    positions = np.flatnonzero(mask)
+    if not len(positions):
+        return []
+    breaks = np.flatnonzero(np.diff(positions) > 1)
+    starts = np.r_[positions[0], positions[breaks + 1]]
+    stops = np.r_[positions[breaks], positions[-1]] + 1
+    return [(int(start), int(stop)) for start, stop in zip(starts, stops)]
+
+
 def _cell_parts(value: int, grid_size: int) -> tuple[int, int]:
     if value < 1 or value > grid_size:
         return 0, 0
@@ -115,20 +126,45 @@ def extract_trials_from_frame(df: pd.DataFrame, config: ExtractionConfig, source
     if not len(starts) or not len(feedback_edges):
         raise ExtractionError("No stimulus or feedback rising edges found.")
     rows: list[dict[str, Any]] = []
-    for trial_id, fb_idx in enumerate(feedback_edges):
-        prior_starts = starts[(starts < fb_idx) & (phase.iloc[starts].to_numpy() == 2)]
-        if len(prior_starts) == 0:
+    previous_feedback = -1
+    for trial_id, fb_idx_value in enumerate(feedback_edges):
+        fb_idx = int(fb_idx_value)
+
+        # Pair this feedback marker to exactly one contiguous Phase-2 block
+        # since the preceding Phase-3 feedback marker. A block can contain
+        # multiple flash/stimulus edges; the operational start is the FIRST
+        # StimulusBegin rising edge in that block, not the last flash.
+        phase_window = phase.iloc[previous_feedback + 1:fb_idx].to_numpy() == 2
+        phase_runs = _true_runs(phase_window)
+        if len(phase_runs) > 1:
+            raise ExtractionError(
+                f"Feedback edge at row {fb_idx} has multiple preceding Phase-2 "
+                "blocks since the previous feedback edge; trial pairing is ambiguous."
+            )
+        if not phase_runs:
+            previous_feedback = fb_idx
             continue
-        t0_idx = int(prior_starts[-1])
+
+        run_start, run_stop = phase_runs[0]
+        phase2_start = previous_feedback + 1 + run_start
+        phase2_stop = previous_feedback + 1 + run_stop
+        block_starts = starts[(starts >= phase2_start) & (starts < phase2_stop)]
+        if not len(block_starts):
+            previous_feedback = fb_idx
+            continue
+        t0_idx = int(block_starts[0])
+
         next_fb = feedback_edges[feedback_edges > fb_idx]
         boundary = int(next_fb[0]) if len(next_fb) else len(work)
-        target_values = work.loc[t0_idx:fb_idx, config.target_column]
+        target_values = work.loc[phase2_start:fb_idx, config.target_column]
         target_values = target_values[target_values > 0].unique()
         if len(target_values) != 1:
+            previous_feedback = fb_idx
             continue
         selected_values = work.loc[fb_idx:min(boundary - 1, fb_idx + 1), config.selected_column]
         selected_values = selected_values[selected_values > 0].unique()
         if len(selected_values) != 1:
+            previous_feedback = fb_idx
             continue
         target = int(target_values[0])
         selected = int(selected_values[0])
@@ -139,6 +175,7 @@ def extract_trials_from_frame(df: pd.DataFrame, config: ExtractionConfig, source
         tfb = float(fb_idx) * config.sample_period_s
         gap = tfb - t0
         if gap <= 0:
+            previous_feedback = fb_idx
             continue
         row, col = _cell_parts(selected, config.grid_size)
         rows.append({
@@ -149,6 +186,7 @@ def extract_trials_from_frame(df: pd.DataFrame, config: ExtractionConfig, source
             "selected_col": col, "true_target": target,
             "Y": int(selected == target),
         })
+        previous_feedback = fb_idx
     if not rows:
         raise ExtractionError("No complete, uniquely labelled trials were extracted.")
     return pd.DataFrame(rows)
