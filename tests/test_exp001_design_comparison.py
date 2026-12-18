@@ -366,6 +366,8 @@ class Exp001ParallelSimulationTests(unittest.TestCase):
             )
             rng.shuffle(individual_effects)
             y1 = y0 + individual_effects
+            self.assertTrue(np.all((y0 >= 0.0) & (y0 <= 1.0)))
+            self.assertTrue(np.all((y1 >= 0.0) & (y1 <= 1.0)))
             labels = np.zeros(n_participants, dtype=int)
             labels[rng.permutation(n_participants)[: n_participants // 2]] = 1
             observed_outcomes = np.where(labels == 1, y1, y0)
