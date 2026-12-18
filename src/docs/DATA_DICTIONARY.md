@@ -50,6 +50,7 @@ The separate notebook-style demonstration is `src/demos/NFOT-Timing_Demo.py`. Do
 6. Distinguish assigned delay from achieved delay.
 7. Record code revision, configuration, and input checksum.
 8. For row-index event exports, require an explicit `sample_period_s` derived from the exact converter/export metadata. Do not assume the CSV row period equals the EEG sample period merely because the source EEG was recorded at a stated sampling frequency. The extraction CLI now requires `--sample-period-s`; this guards future runs but does not retroactively validate the historical derived table.
+9. For each Phase-3 `DisplayResult` rising edge, pair exactly one preceding contiguous Phase-2 block since the prior feedback edge. If multiple Phase-2 blocks occur in that interval, reject the pairing as ambiguous. A Phase-2 block may contain multiple `StimulusBegin` rising edges; the proposed operational start is the first edge in that block, not the last flash. This is an extraction rule under test, not a claim that historical rows have been re-extracted.
 
 ## Interpretation cautions
 
