@@ -194,10 +194,6 @@ class Exp001ParallelSimulationTests(unittest.TestCase):
         self.assertIsNotNone(result["mean_estimate_mcse"])
         self.assertIsNotNone(result["bias_mcse"])
         self.assertIsNotNone(result["mean_bootstrap_ci_width_mcse"])
-        self.assertAlmostEqual(
-            result["mean_estimate_mcse"],
-            result["mean_estimate_mcse"],
-        )
         self.assertGreaterEqual(result["mean_estimate_mcse"], 0.0)
         self.assertGreaterEqual(result["bias_mcse"], 0.0)
         self.assertGreaterEqual(result["mean_bootstrap_ci_width_mcse"], 0.0)
@@ -214,7 +210,9 @@ class Exp001ParallelSimulationTests(unittest.TestCase):
         ))
         self.assertGreater(result["analysis_availability_rate"], 0.0)
         self.assertLess(result["analysis_availability_rate"], 1.0)
-        self.assertIsNone(result["power_or_type1_error_among_estimable"])
+        self.assertGreater(result["estimable_simulations"], 0)
+        self.assertLess(result["estimable_simulations"], 120)
+        self.assertIsNotNone(result["power_or_type1_error_among_estimable"])
         self.assertEqual(
             result["non_estimable_reasons"].get(
                 "missing_recall_outcomes_refused_by_current_primary_analysis", 0
