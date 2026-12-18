@@ -163,7 +163,6 @@ def exact_participant_randomization_p(
 
     observed = float(values[labels == 1].mean() - values[labels == 0].mean())
     extreme = 0
-    all_indices = np.arange(n)
     for high_indices in combinations(range(n), n_high):
         high_mask = np.zeros(n, dtype=bool)
         high_mask[list(high_indices)] = True
