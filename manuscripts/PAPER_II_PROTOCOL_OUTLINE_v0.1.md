@@ -83,18 +83,17 @@ The primary analysis is intention-to-treat by participant assignment:
 
 The missing-outcome strategy and sensitivity analyses are unresolved. Complete-case participant means must not be presented as an unbiased intention-to-treat estimate without justified assumptions and sensitivity analyses.
 
-## 7. Literature positioning
+## 7. Literature positioning and novelty boundary
 
-The literature map is maintained separately in `src/docs/PAPER_II_LITERATURE_MAP.md`. The review must cover at least:
+The expanded, working evidence map is maintained in `src/docs/PAPER_II_LITERATURE_MAP.md`. It is not yet a completed systematic review, and the proposed contribution must remain provisional until primary full texts and forward/backward citations have been screened.
 
-- feedback delay and retention;
-- feedback timing variability and learning;
-- feedback processing and memory encoding;
-- cue–action associative learning and one-shot retrieval;
-- the effect of feedback-to-test interval and temporal confounding; and
-- measurement validity for software and physical feedback timestamps.
+The relevant evidence is heterogeneous rather than uniformly favourable to delayed feedback. Worthy et al. (2013; DOI 10.1016/j.bandc.2012.11.006) directly studied feedback-delay variability and stimulus-offset timing in category learning, so neither timing variability nor the importance of stimulus offset is a new general proposition. Smith and Kimball (2010; DOI 10.1037/a0017407), Butler et al. (2007; DOI 10.1037/1076-898X.13.4.273), and Carpenter and Vul (2011; DOI 10.3758/s13421-011-0092-1) show that delayed feedback can sometimes improve later retention, while other paradigms find immediate feedback advantages or null effects. Höltje and Mecklinger (2018, 2020) report outcome- and task-dependent relationships between feedback timing and later memory. Kandemir et al. (2026; DOI 10.1007/s10648-026-10117-8) found no significant average immediate-versus-delayed effect in a meta-analysis of computer-assisted learning studies, with substantial between-study heterogeneity. This argues against assuming a general benefit or direction of effect.
 
-Worthy et al. (2013) is direct prior work on feedback-delay manipulation in category learning. Smith and Kimball (2010) and Butler et al. (2007) inform delayed-feedback and retention effects. Höltje and Mecklinger (2020) inform feedback-related memory encoding. Nguyen and Song (2026) provide recent motor-learning evidence involving variable visual feedback delay. Lu et al. (2021) are relevant to holding feedback-to-test interval constant. These studies differ in tasks, outcomes, timing manipulations, and estimands; none should be presented as a direct replication of the proposed design.
+There is also adjacent prior work on the selected retrieval outcome. Folger and Hausman (2025), in Cognitive Science Society proceedings, separately examined cue–target and error–target recall under immediate and delayed corrective feedback. Albrecht, Ghio and Bellebaum (2026; DOI 10.1111/ejn.70451) show that beliefs about whether feedback is attributed to a stimulus or an action can alter feedback processing. These studies mean that the proposed cue–action recall outcome and feedback semantics cannot themselves be claimed as wholly unprecedented. The protocol must make the intended cue–action mapping explicit and distinguish correct-association recall from memory for an initially incorrect response.
+
+The narrow question under investigation is the effect of assignment to these two specified, mean-matched, participant-level parallel schedule regimens on one-shot cue–action recall under a fixed 20-second post-feedback retention interval. This is a task- and estimand-specific combination, not proof of novelty and not an isolated causal effect of variance: the schedules also differ in support and range. The relevant potential contribution is the randomized comparison of these complete schedules, with delay values assigned after response commitment and recall anchored to measured feedback offset. It must be compared against prior art before making any novelty claim.
+
+The full review must also examine feedback-delay interval contents and working-memory load (e.g., Lieberman et al., 2008; DOI 10.1080/17470210701557506), anticipatory processing during blank delays (Carpenter & Vul, 2011), feedback content/elaboration (van der Kleij et al., 2015; DOI 10.3102/0034654314564881), and stimulus-offset-to-feedback timing. Tasks, timing definitions, populations, delay scales, and outcomes must not be treated as interchangeable.
 
 ## 8. Required protocol-freeze work
 
