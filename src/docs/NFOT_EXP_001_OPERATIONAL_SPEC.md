@@ -75,6 +75,14 @@ The implementation must prevent overlapping recall prompts and must define wheth
 
 Learning and practice across episodes remain part of the repeated-task environment, but participants do not switch schedules. Balance item identity, difficulty, and serial position across randomized groups. Predeclare sensitivity analyses for session-position and item effects without replacing the primary intention-to-treat estimand.
 
+## 5.2 Feedback meaning and interval contents
+
+Feedback must explicitly present the correct cue–action mapping, whether or not the participant's initial response was correct. A binary correctness symbol alone is insufficient unless the mapping is also unambiguously available to the learner. Record the cue ID, selected action, correct action, initial-choice correctness, feedback content/version, and one-shot recall response separately.
+
+Define the full visual and cognitive state during the post-commit feedback delay: whether the cue remains visible, whether the choice set remains visible, whether the display is blank, and whether any task, distractor, rehearsal instruction, or other event is presented. These must be identical across assigned schedules and explicitly timestamped. Do not introduce an unplanned activity into one delay condition. The literature shows that working-memory load, anticipatory activity, and action-versus-stimulus credit assignment can affect learning or feedback processing; this makes interval content a controlled design feature.
+
+The selected primary outcome is recall of the correct cue–action association. Memory for an initially incorrect response is not a primary endpoint in this protocol.
+
 ## 6. Timing and data provenance
 
 Record raw timestamps rather than only derived delays. At minimum, retain:
