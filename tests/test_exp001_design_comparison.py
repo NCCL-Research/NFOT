@@ -347,5 +347,42 @@ class Exp001ParallelSimulationTests(unittest.TestCase):
 
 
 
+    def test_exact_randomization_under_average_zero_heterogeneous_effects(self):
+        # Fixed finite-population potential outcomes: half of participants
+        # benefit by 0.25 and half are harmed by 0.25, so the average effect
+        # is exactly zero in every generated study (weak null, not sharp null).
+        rng = np.random.default_rng(20261219)
+        n_participants = 12
+        n_repetitions = 1000
+        tau_magnitude = 0.25
+        rejections = 0
+        for _ in range(n_repetitions):
+            y0 = np.clip(
+                rng.normal(0.55, 0.12, size=n_participants), 0.15, 0.85
+            )
+            individual_effects = np.array(
+                [tau_magnitude] * (n_participants // 2)
+                + [-tau_magnitude] * (n_participants // 2)
+            )
+            rng.shuffle(individual_effects)
+            y1 = y0 + individual_effects
+            labels = np.zeros(n_participants, dtype=int)
+            labels[rng.permutation(n_participants)[: n_participants // 2]] = 1
+            observed_outcomes = np.where(labels == 1, y1, y0)
+
+            self.assertAlmostEqual(float(individual_effects.mean()), 0.0)
+            p_value, _ = exact_participant_randomization_p(
+                observed_outcomes, labels
+            )
+            rejections += p_value < 0.05
+
+        rejection_rate = rejections / n_repetitions
+        mcse = (rejection_rate * (1 - rejection_rate) / n_repetitions) ** 0.5
+        self.assertEqual(rejections, 18)
+        self.assertAlmostEqual(rejection_rate, 0.018)
+        self.assertAlmostEqual(mcse, 0.0042042835, places=8)
+        self.assertLess(rejection_rate, 0.05)
+
+
 if __name__ == "__main__":
     unittest.main()
