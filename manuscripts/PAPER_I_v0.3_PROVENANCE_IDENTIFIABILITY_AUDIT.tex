@@ -127,9 +127,23 @@ If the interval is an exact affine function of flash count, the columns of this 
 
 \subsection{Exploratory participant-aware analysis}
 
-The repository's independent statistical audit reports two distinct descriptive/associational analyses. First, the within-participant association was estimated using a linear probability model with \(L_s\) centred around each participant's mean and standard errors clustered by participant. The participant is the clustering unit; the 444 trial rows are not treated as 444 independent participants. This analysis is exploratory and does not adjust for all possible trial-order, stimulus-difficulty, or task-state variables.
+The within-participant analysis used an ordinary least-squares linear probability model,
+\[
+  Y_{ij}=\alpha+\beta_W(L_{ij}-\bar L_j)+\varepsilon_{ij},
+\]
+where \(Y_{ij}\) is the stored binary correctness outcome for trial \(i\) from participant \(j\), \(L_{ij}\) is the stored interval, and \(\bar L_j\) is that participant's mean stored interval. The model includes an intercept and one participant-centred interval predictor; it does not include flash count because flash count is exactly aliased with the interval in this table. Each trial receives equal row weight. The coefficient is therefore a pooled within-participant linear-probability slope, not an average of participant-specific slopes.
 
-Second, a between-participant regression related participant-level accuracy to participant mean \(L_s\). Its independent sample size is 15 participants. This analysis is cross-sectional and cannot distinguish the interval from other participant-level differences.
+Uncertainty was estimated using a participant-clustered CR1 sandwich covariance estimator. With design matrix \(X\), residual vector \(\hat{u}\), \(N\) trial rows, \(K\) columns in \(X\), and \(G\) participant clusters, the covariance estimator was
+\[
+\widehat{V}_{CR1}=c(X'X)^{-1}
+\left(\sum_{j=1}^{G}X_j'\hat{u}_j\hat{u}_j'X_j\right)
+(X'X)^{-1},
+\qquad
+c=\frac{G}{G-1}\frac{N-1}{N-K}.
+\]
+The two-sided test and 95\% confidence interval used a \(t\) reference distribution with \(G-1=14\) degrees of freedom. This is the estimator implemented in \software{src/analysis/statistical\_audit.py}. The analysis remains exploratory: it does not adjust for trial order, stimulus difficulty, or other time-varying task-state variables, and the small number of clusters limits the reliability of cluster-robust asymptotics.
+
+The between-participant analysis first calculated each participant's mean correctness and mean stored interval, then fit an ordinary least-squares regression of the 15 participant-level accuracy values on the 15 participant-level mean intervals. The reported Pearson correlation and two-sided p-value are the corresponding simple-regression statistics. Participants, rather than trial rows, are the independent observations in this analysis. It is cross-sectional, unadjusted, and vulnerable to participant-level confounding; it does not estimate a within-participant timing effect.
 
 Previously reported historical regression, leave-one-participant-out (LOPO/LOSO), and area-under-the-curve (AUC) results were not treated as reproduced unless the exact original code, inputs, and prediction outputs were available. A repository audit found those materials insufficient for independent reproduction. The within-participant and between-participant analyses reported here are separate exploratory reanalyses of the derived table, not replications of the original v5/v6 inferential pipeline.
 
