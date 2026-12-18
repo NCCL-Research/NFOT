@@ -77,4 +77,9 @@ See [CITATION.cff](CITATION.cff) and the [Zenodo record](https://zenodo.org/reco
 
 - **Paper I — historical measurement audit:** [working manuscript](manuscripts/PAPER_I_v0.3_PROVENANCE_IDENTIFIABILITY_AUDIT.tex) · [review report](src/docs/PAPER_I_REVIEW_2026-12-18.md). The manuscript is a derived-table provenance and identifiability audit; it is not source-reconstructed or submission-ready.
 - **Paper II — prospective feedback-schedule and associative-recall study:** [protocol outline](manuscripts/PAPER_II_PROTOCOL_OUTLINE_v0.1.md) · [literature map](src/docs/PAPER_II_LITERATURE_MAP.md). This remains protocol development, not a completed experiment. The schedule comparison does not isolate variance alone because the regimens also differ in support and range.
+## Paper I reproducibility
 
+- [Reproducibility record](src/docs/PAPER_I_REPRODUCIBILITY.md) documents the committed derived-table input, analysis commands, recomputed summaries, and known provenance limits.
+- [Paper I reviewer report](src/docs/PAPER_I_REVIEW_2026-12-18.md) records major revisions and submission blockers.
+- Run the repository checks from the project root with `python -m unittest discover -s tests -v`. The CI workflow uses this same command on pushes to `main`; verify the latest Actions run before treating it as passed.
+- Source-level event extraction now requires `--sample-period-s` after the event-export row period has been verified from the exact converter/export metadata. Do not assume the row period is 1/256 s solely because the source EEG nominal sampling frequency is 256 Hz.
