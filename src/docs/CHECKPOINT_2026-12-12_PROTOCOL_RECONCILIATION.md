@@ -1,3 +1,5 @@
+> **Historical snapshot — 2026-12-12.** This file records the repository state on the date in its title. The later selected primary decisions are participant-randomized 1:1 parallel groups and recall 20 seconds after measured feedback offset; see `NFOT_EXP_001_DESIGN_DECISION.md` and `NFOT_EXP_001_CLOCK_DECISION.md`. The analysis code has since been reconciled to the parallel-group design. Do not use this snapshot as the current implementation status.
+
 # NFOT checkpoint and protocol reconciliation — 2026-12-12
 
 **Status:** research checkpoint and change-control note; not a preregistration, ethics approval, or report of empirical findings.  
