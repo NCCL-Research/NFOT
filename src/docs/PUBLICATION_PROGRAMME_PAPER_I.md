@@ -110,7 +110,7 @@ Keep VampireBCI implementation details only where required to explain provenance
 ### Gate 2 — extraction reconciliation
 
 - Reconstruct a versioned audit-only sample first, with source row indices and full-precision timestamps.
-- Validate time units, sample rate, phase transitions, event edges, and one-to-one trial pairing.
+- Validate time units, source sample rate, event-export row period, phase transitions, event edges, and one-to-one trial pairing. The current extractor now requires an explicit `sample_period_s`; do not infer this from the EEG sampling frequency unless the event-export row structure is verified.
 - Create an old-to-new paired audit only where stable identifiers support it.
 - Report trial-flow counts, target disagreements, correctness disagreements, timestamp differences, and exclusions by reason.
 - If a trusted source export cannot be recovered, explicitly downgrade the paper to a derived-table audit and assess whether that contribution is sufficient for a journal article.
