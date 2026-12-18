@@ -48,7 +48,7 @@ The selected allocation and clock must be reflected consistently in:
 - `src/analysis/prospective_analysis.py`
 - `src/analysis/exp001_design_comparison.py`
 
-The parallel-group decision is now explicit. The existing analysis script still assumes within-participant blocked allocation and is not valid for the selected design until rewritten. The protocol and task specification also require reconciliation before they can be treated as canonical.
+The parallel-group decision is now explicit. The current `src/analysis/prospective_analysis.py` implements the selected participant-randomized 1:1 parallel-group intention-to-treat estimator: it requires each participant to remain in one assigned condition, checks 1:1 participant allocation and within-participant balance of the two assigned delay values, calculates participant recall proportions, and uses participant-level randomization inference and a participant bootstrap interval. `tests/test_prospective_analysis.py` contains corresponding parallel-group validation tests. The analysis code is therefore aligned with the selected allocation, unlike the stale statement in earlier versions of this decision note. Its missing-outcome refusal remains a limitation: missing-data handling and sensitivity analysis must be specified before confirmatory use. The task and operational specifications still require protocol-level reconciliation, especially stimulus-offset definitions, feedback credit assignment, delay-interval contents, and timing validation.
 
 ## 7. Boundaries
 
