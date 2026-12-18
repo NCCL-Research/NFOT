@@ -44,7 +44,7 @@ The timing schedule is a proposed manipulation, not a claim about an established
 
 ## 4. Timing and measurement
 
-Record distinct raw timestamps for response commitment, randomized feedback command, software marker, measured physical feedback onset/offset (if physical timing is claimed), recall-prompt onset, and recall response.
+Record distinct raw timestamps for cue/stimulus onset and offset, response-choice display onset and offset, response commitment, randomized feedback command, software marker, measured physical feedback onset/offset (if physical timing is claimed), recall-prompt onset, and recall response. Do not collapse stimulus offset and response commitment into one event. Worthy et al. (2013) found stimulus-offset-to-feedback timing to be important in its category-learning task, so the exact stimulus whose offset is relevant here and its relation to response commitment must be explicitly defined and controlled or balanced before protocol freeze.
 
 A software callback or display command is not a measurement of physical display onset or offset. If physical timing is part of the operational claim, validate it with an appropriate display-synchronized method and document conversion to the analysis timebase. Preserve raw timestamps.
 
