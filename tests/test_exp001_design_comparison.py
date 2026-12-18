@@ -8,6 +8,7 @@ from src.analysis.exp001_design_comparison import (
     _participant_randomization_p,
     evaluate,
     exact_participant_randomization_p,
+    _participant_bootstrap_ci,
     simulate_study,
 )
 
@@ -529,6 +530,59 @@ class Exp001ParallelSimulationTests(unittest.TestCase):
                 self.assertEqual(rejections, expected_rejections[association])
                 rate = rejections / repetitions
                 mcse = (rate * (1 - rate) / repetitions) ** 0.5
+                self.assertGreaterEqual(mcse, 0.0)
+
+
+
+    def test_participant_bootstrap_coverage_under_binary_weak_null(self):
+        # Evaluate the existing participant bootstrap interval against a
+        # binary episode-level finite population with heterogeneous effects
+        # averaging exactly zero. This is a scenario check, not a universal
+        # coverage guarantee.
+        expected_coverage_counts = {12: 466, 20: 480, 40: 483}
+        repetitions = 500
+        bootstrap_repetitions = 400
+
+        for n, expected_covered in expected_coverage_counts.items():
+            with self.subTest(n_participants=n):
+                rng = np.random.default_rng(20261222 + n)
+                covered = 0
+                for _ in range(repetitions):
+                    success_counts = rng.integers(2, 7, size=n)
+                    y0 = np.zeros((n, 8), dtype=float)
+                    for participant, count in enumerate(success_counts):
+                        selected = rng.choice(8, size=int(count), replace=False)
+                        y0[participant, selected] = 1.0
+
+                    effects = np.array([2] * (n // 2) + [-2] * (n // 2))
+                    rng.shuffle(effects)
+                    y1 = y0.copy()
+                    for participant, effect in enumerate(effects):
+                        if effect > 0:
+                            available = np.flatnonzero(y1[participant] == 0)
+                            selected = rng.choice(available, size=int(effect), replace=False)
+                            y1[participant, selected] = 1.0
+                        else:
+                            available = np.flatnonzero(y1[participant] == 1)
+                            selected = rng.choice(available, size=int(-effect), replace=False)
+                            y1[participant, selected] = 0.0
+
+                    y0_means = y0.mean(axis=1)
+                    y1_means = y1.mean(axis=1)
+                    self.assertAlmostEqual(
+                        float((y1_means - y0_means).mean()), 0.0
+                    )
+                    labels = np.zeros(n, dtype=int)
+                    labels[rng.permutation(n)[: n // 2]] = 1
+                    observed = np.where(labels == 1, y1_means, y0_means)
+                    ci_low, ci_high = _participant_bootstrap_ci(
+                        observed, labels, bootstrap_repetitions, 0.05, rng
+                    )
+                    covered += ci_low <= 0.0 <= ci_high
+
+                self.assertEqual(covered, expected_covered)
+                coverage = covered / repetitions
+                mcse = (coverage * (1 - coverage) / repetitions) ** 0.5
                 self.assertGreaterEqual(mcse, 0.0)
 
 
