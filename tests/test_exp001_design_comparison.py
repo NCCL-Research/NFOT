@@ -118,6 +118,37 @@ class Exp001ParallelSimulationTests(unittest.TestCase):
                 self.assertLess(rate, 0.12)
                 self.assertEqual(result["analysis_availability_rate"], 1.0)
 
+    def test_null_calibration_with_practice_trends_and_episode_counts(self):
+        scenarios = (
+            (8, -0.01, 0.0, 0.0),
+            (20, 0.00, 0.5, 0.2),
+            (40, 0.02, 0.8, 0.4),
+        )
+        for index, (episodes, practice, participant_sd, item_sd) in enumerate(scenarios):
+            with self.subTest(
+                episodes_per_participant=episodes,
+                practice_logit_per_episode=practice,
+            ):
+                result = evaluate(Scenario(
+                    n_participants=20,
+                    episodes_per_participant=episodes,
+                    baseline_recall=0.60,
+                    treatment_risk_difference=0.0,
+                    participant_sd_logit=participant_sd,
+                    item_sd_logit=item_sd,
+                    practice_logit_per_episode=practice,
+                    repetitions=300,
+                    randomization_permutations=199,
+                    bootstrap_repetitions=150,
+                    seed=9500 + index,
+                ))
+                self.assertEqual(result["analysis_availability_rate"], 1.0)
+                self.assertLess(result["rejection_rate_among_estimable"], 0.14)
+                self.assertLessEqual(
+                    result["rejection_rate_mcse"],
+                    (0.25 / 300) ** 0.5,
+                )
+
     def test_bootstrap_coverage_is_reported_for_heterogeneity_grid(self):
         scenarios = (
             (0.0, 0.0),
