@@ -1,0 +1,299 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs,tabularx,array}
+\usepackage{siunitx}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{authblk}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+
+\setstretch{1.25}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{0.25em}
+\setlist{nosep,leftmargin=2em}
+\sisetup{detect-all,group-separator={,},group-minimum-digits=4}
+\newcommand{\todo}[1]{\textcolor{blue}{\textbf{[TO COMPLETE: #1]}}}
+\newcommand{\software}[1]{\texttt{#1}}
+\newcommand{\WBG}{\mathrm{WBG}}
+
+\hypersetup{
+  pdftitle={Trial-Level Feedback-Event Timing in P300 Brain-Computer Interface Data: A Provenance and Identifiability Audit},
+  pdfsubject={Derived-table audit of P300 BCI event timing},
+  pdfauthor={Author details to be confirmed}
+}
+
+\title{\bfseries
+Trial-Level Feedback-Event Timing in P300 Brain--Computer Interface Data:\\
+A Provenance and Identifiability Audit
+}
+\author{[Author details to be confirmed]}
+\affil{[Affiliation to be confirmed]}
+\date{Version 0.3 --- working manuscript}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent\textbf{Background.}
+P300 brain--computer interface (BCI) performance is commonly summarized using classification and communication outcomes. Temporal intervals derived from task-event markers may provide additional descriptions of system operation, but their interpretation depends on event provenance, endpoint semantics, and the independence of the quantities entered into statistical models.
+
+\medskip
+\noindent\textbf{Objective.}
+We audited a 444-row trial-level table attributed to Study M of the bigP3BCI dataset to determine what its stored feedback-related interval can describe, whether it can be statistically separated from flash count, and which historical inferential claims are reproducible from the available repository artifacts.
+
+\medskip
+\noindent\textbf{Methods.}
+The analysis was restricted to the committed derived CSV and repository analysis records. It was not a new extraction from raw EDF recordings. We recomputed table-level descriptive quantities, checked the stored interval identity, examined the relationship between interval and flash count, and reviewed participant-aware exploratory analyses. Trials were treated as repeated observations nested within participant identifiers.
+
+\medskip
+\noindent\textbf{Results.}
+The table contains 444 observations from 15 participant identifiers and 74 recording files. It records 368 correct outcomes (82.88\%). The stored interval has a mean of 7.060 s (sample SD 3.321), median 6.125 s, and range 1.875--15.000 s. All 444 rows satisfy \(L_s=t_{\mathrm{fb},s}-t_{0,s}\) and the exact stored relation \(L_s=0.125\,n_{\mathrm{flashes}}\). This deterministic coupling makes separate interval and flash-count coefficients unidentifiable in a model containing an intercept. An exploratory participant-clustered within-participant linear-probability analysis estimated a slope of \(-0.0163\) per second (SE 0.0101; 95\% CI \([-0.0380,0.0053]\); \(p=0.127\)). A cross-sectional regression of participant accuracy on participant mean interval yielded a slope of \(-0.0480\) (\(r=-0.759\), \(p=0.001\), \(n=15\)); this between-participant association is exploratory and potentially confounded.
+
+\medskip
+\noindent\textbf{Conclusions.}
+The derived table supports descriptive statements about a stored event-marker interval, but not an independent estimate of feedback timing apart from flash count. The available repository does not contain the raw EDF recordings, complete trusted event streams, a source-level inclusion manifest, or all original analysis outputs needed to verify the extraction and historical inferential claims. The interval must therefore be treated as an operational property of a derived table, not as validated physical display latency, post-response waiting time, neural processing time, or a causal determinant of the correctness outcome. Source-level provenance and event-definition reconciliation are prerequisites for stronger claims.
+\end{abstract}
+
+\noindent\textbf{Keywords:}
+P300; brain--computer interface; event timing; temporal measurement;
+data provenance; identifiability; repeated measures; reproducibility;
+Neural Feedback Optimization Theory
+
+\section{Introduction}
+
+P300-based brain--computer interfaces use event-related electrophysiological responses to support selection among presented alternatives. The P300 speller is one established paradigm for communication through BCI systems, and datasets that preserve stimulus, target, selection, and feedback events make it possible to examine more than classification accuracy alone \cite{mainsah2025}. The temporal organization of a BCI interaction is potentially relevant to system characterization, but a timestamp is meaningful only in relation to the event that generated it and the clock on which it was recorded.
+
+Prior work has considered feedback in P300 systems and feedback-update timing in other BCI settings. Arvaneh, Ward, and Robertson examined the influence of feedback in a P300 speller task, including changes in the frequency with which feedback was provided \cite{arvaneh2015}. Darvishi and colleagues investigated feedback-update intervals in a restorative BCI context \cite{darvishi2017}. These studies motivate careful attention to feedback as part of the interaction loop. They do not, however, make all software-recorded intervals interchangeable: the interval between stimulus onset and a feedback marker is distinct from a post-selection waiting interval, a physical display latency, and a repeated feedback-update period.
+
+Neural Feedback Optimization Theory (NFOT) is the research framework motivating the investigation of event timing in closed-loop systems. In the present paper, NFOT is treated as a source of research questions rather than as an established biological mechanism or causal law. The objective here is narrower: to determine what can be supported by a historical, derived P300-BCI trial table and to identify limitations that constrain interpretation.
+
+The paper addresses four questions:
+\begin{enumerate}
+  \item What descriptive properties are reproducible from the committed derived table?
+  \item What do the stored interval endpoints establish, and what remains unverified about their event provenance?
+  \item Can the interval be statistically distinguished from flash count in this table?
+  \item Which within-participant and between-participant associations are supported by the available exploratory reanalysis?
+\end{enumerate}
+
+The central contribution is a measurement and identifiability audit. It is not a causal analysis of feedback timing, a reanalysis of raw EEG, or a test of subsequent learning or memory.
+
+\section{Operational definition and interpretation}
+
+The stored interval is denoted by \(L_s\), with
+\begin{equation}
+  L_{s,i}=t_{\mathrm{fb},s,i}-t_{0,s,i},
+  \label{eq:stored_interval}
+\end{equation}
+where \(i\) indexes a row in the derived table, \(t_{0,s}\) and \(t_{\mathrm{fb},s}\) are the stored start and endpoint timestamps, and the subscript \(s\) emphasizes that these are values in the supplied derived table.
+
+The repository's historical extraction notes associate the start with a \software{StimulusBegin} event and the endpoint with a \software{DisplayResults}/\software{DisplayResult} event. However, the exact event-name and phase-specific edge rules are not reconciled against the complete source event streams in the current evidence record. The publication programme's proposed validation rule specifies a \software{StimulusBegin} rising edge during Phase 2 and a \software{DisplayResult} rising edge during Phase 3. The legacy extraction description and this proposed rule must not be treated as equivalent until checked against the authoritative source files and exact extraction code.
+
+Accordingly, \(L_s\) is described throughout as an \emph{operational interval between stored event markers}. It is not called neural processing time, subjective feedback-perception time, physical display-onset latency, or response-to-feedback delay. In particular, a start marker associated with the first stimulus/flash and a later feedback marker does not by itself identify the interval from a completed selection to feedback.
+
+\section{Data and methods}
+
+\subsection{Dataset and analysis artifact}
+
+The source dataset is identified in the project records as bigP3BCI, version 1.0.0, with Study M as the intended source subset \cite{mainsah2025}. The analysed file is \software{src/data/bigp3bci/pooled\_trials\_full (1).csv} in the NFOT repository. The file contains 444 rows and 14 columns, including source filename, trial index, stored timestamps, stored interval, outcome, flash count, selected and target cell fields, and participant/session/test labels.
+
+This paper analyses the committed derived table. It does not claim to have independently reconstructed the 444 rows from raw EDF recordings. The repository audit records that raw EDF files, complete converted event-stream CSV inputs, converter logs and settings, a source-level inclusion manifest, and the original inferential analysis environment are not present in the audited checkout. The table is therefore an analysis artifact whose internal arithmetic can be checked, but whose complete source provenance cannot presently be independently established.
+
+\subsection{Sample description and integrity checks}
+
+We recomputed row counts, participant and file counts, outcome totals, interval summaries, missingness, duplicate identifiers, and stored timestamp arithmetic from the committed CSV. The analysis checks whether \(L_s\) equals \(t_{\mathrm{fb},s}-t_{0,s}\) for each row. This arithmetic check evaluates internal consistency only; it does not validate the event identity, the timebase, or the relationship between stored markers and physical events.
+
+The participant identifiers in the table are M\_04, M\_05, M\_06, and M\_09 through M\_20. The table contains 74 distinct recording filenames, one session label, and five test labels. There are no missing values in the required table fields, no full-row duplicates, and no duplicate \((\text{file},\text{trial})\) identifiers in the supplied table. These integrity properties do not recover the original inclusion process.
+
+\subsection{Identifiability analysis}
+
+The principal identifiability question concerns the stored interval and flash count. We examined the row-wise relation between \(L_s\) and \(n_{\mathrm{flashes}}\), and the rank of the full design matrix containing an intercept, \(L_s\), and flash count:
+\[
+  X = [\mathbf{1}, L_s, n_{\mathrm{flashes}}].
+\]
+If the interval is an exact affine function of flash count, the columns of this full design matrix are linearly dependent. In that case, a regression containing both predictors cannot identify separate coefficients, irrespective of the nominal sample size.
+
+\subsection{Exploratory participant-aware analysis}
+
+The repository's independent statistical audit reports two distinct descriptive/associational analyses. First, the within-participant association was estimated using a linear probability model with \(L_s\) centred around each participant's mean and standard errors clustered by participant. The participant is the clustering unit; the 444 trial rows are not treated as 444 independent participants. This analysis is exploratory and does not adjust for all possible trial-order, stimulus-difficulty, or task-state variables.
+
+Second, a between-participant regression related participant-level accuracy to participant mean \(L_s\). Its independent sample size is 15 participants. This analysis is cross-sectional and cannot distinguish the interval from other participant-level differences.
+
+Previously reported historical regression, leave-one-participant-out (LOPO/LOSO), and area-under-the-curve (AUC) results were not treated as reproduced unless the exact original code, inputs, and prediction outputs were available. A repository audit found those materials insufficient for independent reproduction. The within-participant and between-participant analyses reported here are separate exploratory reanalyses of the derived table, not replications of the original v5/v6 inferential pipeline.
+
+\subsection{Scope of inference}
+
+No feedback-timing intervention was performed in this dataset analysis. No causal effect is estimated. The outcome \(Y\) is the correctness code stored in the same trial-level table. A feedback event recorded after a selection cannot cause the correctness of that already completed selection. Any claim about effects on later learning or memory would require a separately measured downstream outcome and a design that establishes the temporal ordering of treatment and outcome.
+
+\section{Results}
+
+\subsection{Derived-table sample and descriptive statistics}
+
+The committed table contained 444 observations from 15 participant identifiers and 74 recording files. The outcome field contained 368 rows coded correct and 76 coded incorrect, corresponding to 82.88\% stored accuracy.
+
+\begin{table}[htbp]
+\centering
+\caption{Descriptive properties of the committed derived table.}
+\label{tab:descriptive}
+\begin{tabular}{lr}
+\toprule
+\textbf{Measure} & \textbf{Value}\\
+\midrule
+Trial-level rows & 444\\
+Participant identifiers & 15\\
+Recording files & 74\\
+Stored correct outcomes & 368 / 444 (82.88\%)\\
+Mean \(L_s\) & 7.060 s\\
+Sample SD of \(L_s\) & 3.321 s\\
+Median \(L_s\) & 6.125 s\\
+Minimum \(L_s\) & 1.875 s\\
+Maximum \(L_s\) & 15.000 s\\
+Observed grid & 0.125 s\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For all 444 rows, the stored arithmetic identity \(L_s=t_{\mathrm{fb},s}-t_{0,s}\) holds at the audit tolerance. All stored values also lie on a 0.125-s grid. These are properties of the committed table, not independent confirmation of the underlying timebase or event-channel semantics.
+
+\subsection{Exact coupling between interval and flash count}
+
+Every row satisfies
+\begin{equation}
+  L_s = 0.125\, n_{\mathrm{flashes}}
+  \label{eq:alias}
+\end{equation}
+at stored precision. Consequently, the full design matrix \([\mathbf{1},L_s,n_{\mathrm{flashes}}]\) is rank-deficient. The two predictors cannot receive separately identified coefficients in a model that includes an intercept.
+
+This is a structural limitation of the available table, not merely a high correlation that could be addressed by collecting more rows from the same construction. Adding both variables to a regression does not establish an independent feedback-timing association after controlling for flash count. The exact coupling also accords with the historical extraction description, which derives the interval and flash count from the same stimulus-event sequence. The table cannot distinguish a timing contribution from the flash-count construction.
+
+\subsection{Within-participant exploratory association}
+
+The participant-clustered within-participant linear-probability analysis estimated a slope of \(-0.0163\) per second of participant-centred \(L_s\) (cluster-robust SE \(=0.0101\); \(t=-1.62\); \(df=14\); exploratory \(p=0.127\); 95\% CI \([-0.0380,0.0053]\)). The interval includes zero. This result does not establish a statistically detectable within-participant association in the supplied derived table.
+
+The model is not a definitive causal or confirmatory analysis. It is sensitive to the limited number of participant clusters and does not adjust for all potential trial-level confounding or time-on-task effects. Its role is to characterize what a participant-aware exploratory reanalysis of this table yields.
+
+\subsection{Between-participant exploratory association}
+
+The regression of participant accuracy on participant mean \(L_s\) yielded a slope of \(-0.0480\), Pearson correlation \(r=-0.759\), and exploratory \(p=0.001\), with \(n=15\) participants. This is a between-participant association. It may reflect differences between participants, sessions, task conditions, or other unmeasured characteristics. It must not be interpreted as evidence that changing the interval within a participant changes response accuracy.
+
+The contrast between the within- and between-participant results is important: the larger cross-sectional association does not substitute for a within-participant estimate, and neither identifies a causal effect.
+
+\subsection{Historical claims not independently reproduced}
+
+The repository's evidence ledger classifies several previously circulated claims as unresolved or blocked, including the original within-trial coefficient, all-negative held-out-participant slopes, and reported AUC improvement from an augmented feature set. The original inferential code, source inputs, exact fold predictions, and full analysis outputs needed to reproduce those results are not available in the audited repository. These claims are therefore not presented as findings of the current paper. Their status is \emph{unverified}, not disproven.
+
+The repository also records 74 ADdiff-labelled files/records without corresponding CB information. The definitions of ADdiff and CB, their unit of observation, and the reason for the absent CB values have not been resolved in the available evidence. No analysis involving CB is performed here.
+
+\section{Discussion}
+
+\subsection{What the derived table establishes}
+
+The derived table supports a limited set of reproducible statements. It contains 444 rows and 15 participant identifiers; the stored correctness field yields 368 correct rows; the stored interval has a mean of approximately 7.06 s and a sample standard deviation of approximately 3.32 s; and the stored timestamps satisfy their arithmetic interval identity. These facts describe the data artifact that is available for analysis.
+
+The most consequential result is the exact coupling between the stored interval and flash count. Because \(L_s\) is exactly 0.125 seconds multiplied by the stored number of flashes, the table contains no independent variation with which to separate those predictors. A regression that includes both would be rank-deficient. A regression that omits flash count cannot be interpreted as an estimate of a timing effect independent of flash count. This identifiability result narrows the claims that can be made from this particular table.
+
+\subsection{Event provenance is part of measurement validity}
+
+A mathematically consistent interval is not necessarily a valid measurement of the intended physical or cognitive event. The identity \(L_s=t_{\mathrm{fb},s}-t_{0,s}\) verifies only that the stored difference was calculated consistently. It does not show that the start and endpoint correspond to the intended phases, that the correct rising edges were selected, that the markers were paired to the same trial, or that the timestamp units and sampling-time conversion are correct.
+
+The source-level event specification also requires reconciliation. The historical extraction notes refer to \software{DisplayResults}, while the current validation specification uses \software{DisplayResult} and a Phase 3 rising edge. The proposed Phase 2 \software{StimulusBegin} rising-edge rule must likewise be checked against the authoritative source event stream. These differences should be resolved by comparing the exact dataset documentation, converted event records, source EDF traces, and extraction code. Until then, the event semantics remain a provenance limitation rather than a settled fact.
+
+\subsection{Temporal ordering constrains causal interpretation}
+
+The stored interval appears to span stimulus activity and a later feedback marker. It is not independently defined from a response-commitment event to feedback presentation. If correctness is determined when a selection is made, a later feedback marker cannot cause that same selection's correctness. A same-trial association can arise from shared task structure, flash count, participant characteristics, or other factors, but it cannot establish a causal effect of post-selection feedback delay on an already completed response.
+
+This distinction is especially important when interpreting the interval in the broader NFOT research programme. The historical table can motivate more precise event measurement. A causal test of post-response feedback timing requires a prospective design that timestamps response commitment and feedback separately, assigns timing after commitment, and measures a downstream outcome.
+
+\subsection{Within- and between-participant findings answer different questions}
+
+The within-participant exploratory slope and the between-participant regression are not competing estimates of a single effect. The first asks whether trials with longer stored intervals than a participant's own average are associated with correctness within that participant. The second asks whether participants with longer average intervals also differ in average accuracy. The latter uses only 15 independent participant-level observations and is vulnerable to participant-level confounding.
+
+The negative between-participant association is therefore hypothesis-generating. It does not establish that a participant would become more or less accurate if their feedback timing were experimentally changed. The within-participant estimate is closer to a trial-level association but remains observational, limited by the measurement and identifiability problems described above.
+
+\subsection{Implications for NFOT}
+
+The audit does not validate or falsify NFOT as a general research framework. It identifies a limitation in the historical operationalization available in this table: the stored interval is coupled exactly to flash count and its source event semantics have not been independently verified. The correct response is not to fit a more elaborate model to the same aliased variables, but to improve event provenance and define a measurement that corresponds to the intended temporal question.
+
+Future data collection should distinguish at least: stimulus onset, individual stimulus/flash events, response commitment, feedback command, and (where feasible) physical display onset. Each timestamp should carry a documented clock, unit, event-channel definition, and synchronization procedure. A prospective intervention should randomize the post-commitment interval and use a downstream outcome if the scientific question concerns learning or memory.
+
+\section{Limitations}
+
+This paper has several limitations.
+
+First, it is a derived-table audit rather than an independent reconstruction from raw recordings. The raw EDFs, complete trusted event-stream exports, converter settings, original source-level inclusion manifest, and exact extraction environment are not present in the audited repository. The table's source provenance and event semantics therefore remain incompletely verified.
+
+Second, the participant count is 15. Trial-level row counts should not be mistaken for independent participant-level information. Between-participant associations are particularly fragile at this sample size.
+
+Third, the exact relation between \(L_s\) and flash count prevents separate estimation of their coefficients in the available table. This limitation cannot be solved by adding more rows generated under the same deterministic relation.
+
+Fourth, the exploratory within-participant model does not account for every potential time-varying or trial-level confounder. The between-participant model is cross-sectional and may be confounded by participant-level differences.
+
+Fifth, the historical inferential claims cannot be independently reproduced from the available code and outputs. They are reported as unresolved, not refuted.
+
+Finally, the stored interval is not a direct measure of physical display timing, subjective feedback perception, neural processing, or post-response waiting time. No causal manipulation or downstream memory outcome is analysed.
+
+\section{Conclusion}
+
+The 444-row derived table attributed to bigP3BCI Study M supports descriptive summaries of a stored interval between recorded event markers. It contains 15 participant identifiers, 74 recording files, and 368 rows coded correct. The interval has a mean of 7.060 s, sample SD of 3.321 s, median of 6.125 s, and range of 1.875--15.000 s.
+
+The table's most important statistical property is that \(L_s=0.125\,n_{\mathrm{flashes}}\) for every row. This exact coupling makes separate interval and flash-count effects unidentifiable. Participant-aware exploratory analyses show a small within-participant slope whose confidence interval includes zero and a stronger but confounded between-participant association. Neither supports a causal conclusion.
+
+Paper I therefore establishes a measurement and identifiability boundary: the available derived table can describe stored event-marker timing, but cannot independently identify a feedback-timing contribution or validate the historical source event reconstruction. The next decisive step is source-level provenance recovery and reconciliation of event definitions, followed—if the measurement survives that process—by a prospective design with response-commitment and feedback timestamps measured separately.
+
+\section*{Data and code availability}
+
+The derived table and analysis scripts are maintained in the NFOT repository:
+\url{https://github.com/NCCL-Research/NFOT}. The analysed file is
+\software{src/data/bigp3bci/pooled\_trials\_full (1).csv}. The raw EDF recordings,
+complete trusted event streams, and source-level inclusion manifest required
+for independent reconstruction are not included in the audited repository.
+The bigP3BCI dataset is available from PhysioNet under its published access
+and reuse conditions \cite{mainsah2025}. Exact input version, file hashes,
+and source-level extraction details must be added when provenance is recovered.
+
+\section*{Ethics and data governance}
+
+No new human-participant experiment was conducted for this derived-table
+audit. The ethics, consent, and data-use conditions applicable to the
+original dataset must be cited from the authoritative dataset documentation
+before submission. This paper does not claim new ethical approval or
+permission beyond the conditions attached to the source dataset.
+
+\section*{Funding, conflicts, and author contributions}
+
+\todo{Complete funding, competing-interest, and author-contribution statements accurately before submission.}
+
+\begin{thebibliography}{9}
+
+\bibitem{mainsah2025}
+B. Mainsah, C. Fleeting, T. Balmat, E. Sellers, and L. Collins,
+\emph{bigP3BCI: An Open, Diverse and Machine Learning Ready P300-based
+Brain-Computer Interface Dataset}, version 1.0.0, PhysioNet (2025).
+doi: \href{https://doi.org/10.13026/0byy-ry86}{10.13026/0byy-ry86}.
+
+\bibitem{arvaneh2015}
+M. Arvaneh, T. E. Ward, and I. H. Robertson,
+Effects of feedback latency on P300-based brain-computer interface,
+in \emph{Proceedings of the 37th Annual International Conference of the
+IEEE Engineering in Medicine and Biology Society} (2015), pp. 2315--2318.
+doi: \href{https://doi.org/10.1109/EMBC.2015.7318856}{10.1109/EMBC.2015.7318856}.
+
+\bibitem{darvishi2017}
+S. Darvishi, M. C. Ridding, B. Hordacre, D. Abbott, and M. Baumert,
+Investigating the impact of feedback update interval on the efficacy of
+restorative brain-computer interfaces,
+\emph{Royal Society Open Science} \textbf{4} (2017), 170660.
+doi: \href{https://doi.org/10.1098/rsos.170660}{10.1098/rsos.170660}.
+
+\end{thebibliography}
+
+\end{document}
