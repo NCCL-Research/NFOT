@@ -56,6 +56,8 @@ The protocol must retain distinct timestamps for:
 
 A software callback or display command must not be described as a physical display measurement. If physical timing is part of the claim, the measurement method and clock synchronization must be validated and documented.
 
+The fixed 20-second interval does not, by itself, specify what happens between feedback offset and recall-prompt onset. The protocol must declare whether the screen is blank, whether the cue/action mapping remains visible, whether any distractor or rehearsal instruction is presented, and whether a subsequent learning episode can begin before recall. This state and event sequence must be identical or otherwise controlled by design across schedule groups. Recall prompts must not overlap. The earlier 45-second episode cadence remains provisional: verify that feedback delay, feedback display duration, the 20-second retention interval, recall-response window, and reset/inter-episode interval fit end-to-end; do not compress the recall window after data collection begins.
+
 The primary recall clock is
 
 \[
