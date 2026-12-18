@@ -12,6 +12,8 @@ For each eligible episode, schedule the primary one-shot associative recall prom
 
 This choice fixes the post-feedback retention interval. The elapsed time from response commitment to recall consequently varies with the assigned post-commit feedback delay.
 
+The 20-second interval is not a complete task-state specification. Before protocol freeze, declare what the participant sees or does between feedback offset and recall-prompt onset, including whether the cue/action mapping remains visible, whether the screen is blank, whether a distractor/rehearsal activity occurs, and whether a later learning episode can begin before the recall test. The sequence must avoid overlapping recall prompts and must be fixed or appropriately controlled across groups. The prior 45-second episode cadence is provisional and must be tested against the maximum assigned delay, feedback duration, recall interval, response window, and reset interval.
+
 ## 2. Scientific rationale and estimand
 
 The prospective question concerns whether assignment to different feedback-delay schedules, at the same planned mean delay, changes subsequent associative recall.
