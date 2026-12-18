@@ -7,7 +7,7 @@
 ## Publication sequence
 
 1. **Paper I — Historical P300-BCI timing measurement and identifiability audit.** Establish what the available bigP3BCI-derived table can and cannot support. This paper must not claim a causal feedback-timing effect.
-2. **Paper II — Feedback-timing variability and subsequent memory.** A prospective, mean-matched timing experiment with separately defined feedback-item and learning-event memory outcomes. This remains a protocol/research direction, not completed evidence.
+2. **Paper II — Mean-matched feedback-delay schedule regimens and subsequent cue–action associative recall.** A prospective participant-randomized comparison with one primary one-shot cue–action recall outcome, 20 seconds after measured feedback offset. This remains a protocol/research direction, not completed evidence. Separate feedback-item recognition and learning-event memory outcomes have not been selected as co-primary outcomes.
 3. **Paper III — Individual differences in feedback-timing sensitivity.** Proceed only if a distinct, adequately supported individual-differences question emerges from suitable data.
 4. **Paper IV — Computational/theoretical development of NFOT.** Integrate falsifiable predictions and evidence from prior work; do not present the theory as established before validation.
 
