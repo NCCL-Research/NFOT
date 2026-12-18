@@ -14,6 +14,11 @@ The following Git object IDs identify the files used for the committed-table aud
 | Statistical audit | `src/analysis/statistical_audit.py` | `20791c170e074de0eecd8419e599c077141085ea` |
 | Identifiability audit | `src/analysis/identifiability_audit.py` | `c0e07cf48941c6c41da51807a76ce96c625f5330` |
 | Paper I manuscript (after provenance clarification) | `manuscripts/PAPER_I_v0.3_PROVENANCE_IDENTIFIABILITY_AUDIT.tex` | `bdacfd2662243568b96f0f73a1a786e72408617d` |
+| Extraction timebase guard | `src/analysis/extract.py` | `8ca7555e900efb34d8847854d4a89604209b145e` |
+| Pooling interface | `src/analysis/pool.py` | `3aca109717d79136c92b8935d2e15384623a086d` |
+| Dataset-integrity tests | `tests/test_paper_i_dataset_integrity.py` | `903b5587f0c107b77cff345c2708b2615fa6b433` |
+| Statistical reproduction tests | `tests/test_paper_i_statistical_reproduction.py` | `f2deb31e1ad6420e673b33214d848074698f89fa` |
+| Extraction timebase tests | `tests/test_extract_timebase.py` | `53604689c0fa4ad474192a552a4717c56139db0f` |
 
 The derived CSV is a historical analysis artifact. It is not re-extracted from EDF files by the commands below. The raw EDFs, trusted intermediate event exports, converter settings, source-level inclusion manifest, and historical execution environment are not present in the audited repository.
 
@@ -109,7 +114,7 @@ The official dataset's nominal EEG sample rate does not by itself establish the 
 
 - Derived-table arithmetic, summary statistics, participant-level summaries, and the within-participant CR1 calculation have been independently recomputed.
 - Unit tests now cover the table's dimensions, observed participant IDs, incomplete M_19 block, timestamp identity, interval/flash alias, stored outcome agreement, histogram bin counts, extraction timebase handling, statistical estimates, and rank deficiency.
-- GitHub Actions is configured to run `python -m unittest discover -s tests -v` on pushes to `main`. The current workflow run and its conclusion must be checked in GitHub before recording a test pass.
+- GitHub Actions run [#50311424350](https://github.com/NCCL-Research/NFOT/actions/runs/50311424350), for commit `21ef4e879460471f0438dab1b852c26f248e3527`, completed successfully. The `Run unit tests` step passed using `python -m unittest discover -s tests -v`. That run includes the dataset-integrity, CR1/statistical-reproduction, identifiability, and extraction-timebase tests. Later commits through the latest reproducibility and simulation-doc updates changed documentation only; the current latest `main` push is still running its own CI workflow.
 - The LaTeX manuscript has not been compiled in a clean TeX environment.
 - No source-level EDF reconstruction or inclusion-manifest reconciliation has been completed.
 
