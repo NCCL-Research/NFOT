@@ -1,4 +1,5 @@
 import unittest
+from itertools import combinations
 
 import numpy as np
 
@@ -393,9 +394,7 @@ class Exp001ParallelSimulationTests(unittest.TestCase):
         n = 12
         repetitions = 1000
         tau_magnitude = 0.25
-        combinations = np.array(list(__import__("itertools").combinations(
-            range(n), n // 2
-        )))
+        combinations = np.array(list(combinations(range(n), n // 2)))
         high_masks = np.zeros((len(combinations), n), dtype=bool)
         high_masks[np.arange(len(combinations))[:, None], combinations] = True
         low_masks = ~high_masks
