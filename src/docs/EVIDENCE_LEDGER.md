@@ -10,7 +10,7 @@ Statuses: **documented** = supported by the official data dictionary; **reported
 | E4 | `SelectedTarget` changes reliably identify every selection | **Not established** | A value-change detector can miss a repeated same-target selection. Compare with `DisplayResult` rising edges and inspect consecutive selections. |
 | E5 | Operational WBG is `DisplayResult` rising edge minus first stimulus onset | **Definition, still needs implementation verification** | Fix `t0` as `StimulusBegin` rising edge within phase 2 and `tfb` as `DisplayResult` rising edge in phase 3; audit edge alignment sample-by-sample. |
 | E6 | v5 contains 444 trials and 15 subjects | **Reported** | Recreate an inclusion manifest from source filenames and exclusion logs; recompute counts from extracted trials. |
-| E7 | Subject range “M_04–M_20 excluding M_08” contains 15 subjects | **Arithmetic inconsistency to resolve** | IDs M_04 through M_20, excluding only M_08, yield 16 identifiers. Publish exact included subject list and explain any additional exclusion. |
+| E7 | The 444-row committed table includes 15 Study M participant identifiers | **Recomputed from derived CSV; source inclusion unresolved** | The observed IDs are `M_04`, `M_05`, `M_06`, and `M_09`–`M_20`; both `M_07` and `M_08` are absent. The range `M_04`–`M_20` excluding only `M_08` would contain 16 identifiers. Recover the source-level inclusion manifest and explain both absences; do not infer exclusion reasons from the derived table. |
 | E8 | Longer WBG is associated with lower trial accuracy (`β = −0.111`, `p = .030`) | **Reported, not reproduced** | Re-run on corrected labels; use a within-participant effect, account for participant clustering and time-on-task; publish model formula, coding, convergence, CIs, and exact analysis table. |
 | E9 | LOSO slopes are negative for all 15 subjects | **Reported, not reproduced** | Publish per-fold estimates and exact held-out unit; ensure no subject-level features, thresholds, scaling, or model selection leak from held-out subjects. |
 | E10 | The upper-quartile cut (reported 8.88 s) and 12 s cut separate accuracy | **Reported / likely exploratory** | Recalculate on corrected WBG; establish whether the cutoffs were prespecified or selected after examining these data. Do not treat optimized cutoffs as confirmatory. |
@@ -22,7 +22,7 @@ Statuses: **documented** = supported by the official data dictionary; **reported
 
 ## Cross-cutting threats to validity
 
-1. **Measurement validity:** the legacy `t0` and target-label code conflict with the general official data dictionary.
+1. **Measurement validity:** the legacy `t0` and target-label code conflict with the general official data dictionary. The repository extraction helper also previously multiplied event-row indices by a nominal unit scale without requiring an explicit row period; an explicit `sample_period_s` is now required. The correct row period for the historical input remains unverified.
 2. **Trial linkage:** each target, selection, feedback and stimulus must be verified as belonging to the same trial.
 3. **Repeated measures:** trials are nested within participants; ordinary trial-level tests may underestimate uncertainty.
 4. **Small between-subject sample:** a reported N of 15 creates fragile between-person models, especially models with multiple predictors.
