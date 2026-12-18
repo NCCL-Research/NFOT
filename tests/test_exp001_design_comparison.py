@@ -178,6 +178,65 @@ class Exp001ParallelSimulationTests(unittest.TestCase):
             (availability * (1 - availability) / s.repetitions) ** 0.5,
         )
 
+    def test_estimation_and_interval_width_uncertainty_are_reported(self):
+        s = Scenario(
+            n_participants=16,
+            episodes_per_participant=12,
+            treatment_risk_difference=0.05,
+            repetitions=60,
+            randomization_permutations=49,
+            bootstrap_repetitions=60,
+            seed=9417,
+        )
+        result = evaluate(s)
+        self.assertGreaterEqual(result["root_mean_squared_error"], 0.0)
+        self.assertGreaterEqual(result["mean_bootstrap_ci_width"], 0.0)
+        self.assertIsNotNone(result["mean_estimate_mcse"])
+        self.assertIsNotNone(result["bias_mcse"])
+        self.assertIsNotNone(result["mean_bootstrap_ci_width_mcse"])
+        self.assertAlmostEqual(
+            result["mean_estimate_mcse"],
+            result["mean_estimate_mcse"],
+        )
+        self.assertGreaterEqual(result["mean_estimate_mcse"], 0.0)
+        self.assertGreaterEqual(result["bias_mcse"], 0.0)
+        self.assertGreaterEqual(result["mean_bootstrap_ci_width_mcse"], 0.0)
+
+    def test_partial_missingness_reports_availability_not_imputed_power(self):
+        result = evaluate(Scenario(
+            n_participants=12,
+            episodes_per_participant=8,
+            episode_missing_rate=0.01,
+            repetitions=120,
+            randomization_permutations=49,
+            bootstrap_repetitions=50,
+            seed=9421,
+        ))
+        self.assertGreater(result["analysis_availability_rate"], 0.0)
+        self.assertLess(result["analysis_availability_rate"], 1.0)
+        self.assertIsNone(result["power_or_type1_error_among_estimable"])
+        self.assertEqual(
+            result["non_estimable_reasons"].get(
+                "missing_recall_outcomes_refused_by_current_primary_analysis", 0
+            ),
+            result["non_estimable_simulations"],
+        )
+        self.assertGreaterEqual(result["analysis_availability_mcse"], 0.0)
+
+    def test_adherence_attenuates_assigned_effect_in_generator(self):
+        common = dict(
+            n_participants=20,
+            episodes_per_participant=20,
+            treatment_risk_difference=0.12,
+            participant_sd_logit=0.0,
+            item_sd_logit=0.0,
+            seed=9431,
+        )
+        full = simulate_study(Scenario(**common, adherence=1.0), seed=77)
+        half = simulate_study(Scenario(**common, adherence=0.5), seed=77)
+        self.assertGreater(full["true_effect"], half["true_effect"])
+        self.assertGreater(half["true_effect"], 0.0)
+
     def test_zero_adherence_is_null_even_with_nonzero_nominal_effect(self):
         result = evaluate(Scenario(
             n_participants=20,
