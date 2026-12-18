@@ -1,3 +1,5 @@
+> **Historical decision-support note — superseded.** On 2026-12-14, the primary recall clock was selected as 20 seconds after measured feedback offset, and the participant-randomized 1:1 parallel-group allocation was selected. The canonical decisions are in `NFOT_EXP_001_CLOCK_DECISION.md` and `NFOT_EXP_001_DESIGN_DECISION.md`. The current analysis implementation is `src/analysis/prospective_analysis.py`; this document's unresolved-choice statements below are retained only as historical reasoning and must not be treated as current status.
+
 # NFOT-EXP-001: Recall-clock decision review
 
 **Status:** decision-support draft; not a final protocol, preregistration, ethics approval, or authorization to collect human data.  
