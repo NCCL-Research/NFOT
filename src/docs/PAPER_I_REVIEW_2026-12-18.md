@@ -46,6 +46,10 @@ The repository's extraction helper also previously treated event-row indices as 
 - Nguyen & Song (2026): DOI 10.1037/xhp0001426.
 - Lu et al. (2021): DOI 10.33423/jhetp.v21i16.4925.
 
+## LaTeX build verification
+
+The manuscript compiles successfully in the repository's GitHub Actions environment after adding the missing `texlive-science` package (needed for `siunitx`). [Build #2](https://github.com/NCCL-Research/NFOT/actions/runs/50312694984) completed successfully on 2026-12-18. The output is a 12-page A4 PDF; all pages were rendered and visually inspected, with no obvious clipping or overlap. The PDF build is a technical verification only: it does not resolve the source-provenance, sample-frame, citation-substance, or scientific interpretation limitations above. The reproducibility record contains the artifact and PDF checksums.
+
 ## Release decision
 
 Paper I is a strong working draft and the key identifiability result is clear. It is **not submission-ready** until the analysis is regenerated, provenance gaps are resolved or explicitly accepted as the paper's scope, the citation claims are checked against full texts, and LaTeX compilation and data/code reproducibility are verified.
