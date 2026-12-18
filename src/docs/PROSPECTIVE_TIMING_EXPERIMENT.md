@@ -25,6 +25,8 @@ Present the one-shot recall prompt **20 seconds after measured feedback offset**
 
 This fixes the post-feedback retention interval; commitment-to-recall time varies with the assigned delay. Do not mix this with a 22.5-second commitment-anchored clock.
 
+The retained 20-second interval must have a prespecified task state: define what remains visible, whether any distractor/rehearsal activity or later learning episode occurs before the recall prompt, and how all events are timestamped. Recall prompts must not overlap. The provisional 45-second episode cadence must be validated against the maximum 3.5-second delay, 500 ms feedback duration, the 20-second post-feedback interval, the recall-response window, and reset time; it is not yet a frozen protocol parameter.
+
 Primary outcome: binary accuracy on one-shot cue–action associative recall.
 
 Primary estimand: equal-participant-weighted intention-to-treat difference in mean participant recall proportion, high-dispersion assignment minus low-dispersion assignment. Participants are the independent randomized units; episodes are repeated observations nested within participants.
