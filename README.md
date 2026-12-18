@@ -80,6 +80,7 @@ See [CITATION.cff](CITATION.cff) and the [Zenodo record](https://zenodo.org/reco
 ## Paper I reproducibility
 
 - [Reproducibility record](src/docs/PAPER_I_REPRODUCIBILITY.md) documents the committed derived-table input, analysis commands, recomputed summaries, and known provenance limits.
+- [Paper I compiled PDF](https://github.com/NCCL-Research/NFOT/actions/runs/50312694984/artifacts/17233329346) is available as a GitHub Actions artifact (14-day retention); the build and PDF checksum are recorded in the reproducibility document.
 - [Paper I reviewer report](src/docs/PAPER_I_REVIEW_2026-12-18.md) records major revisions and submission blockers.
 - Run the repository checks from the project root with `python -m unittest discover -s tests -v`. The CI workflow uses this same command on pushes to `main`; verify the latest Actions run before treating it as passed.
 - Source-level event extraction now requires `--sample-period-s` after the event-export row period has been verified from the exact converter/export metadata. Do not assume the row period is 1/256 s solely because the source EEG nominal sampling frequency is 256 Hz.
