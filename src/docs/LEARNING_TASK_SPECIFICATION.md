@@ -67,6 +67,14 @@ Missing recall responses must be recorded as missing with reason codes, not sile
 
 The task remains a draft. Before any human-participant work, a qualified adult and the appropriate review body must approve a low-burden, safeguarded procedure. The design checklist includes instruction comprehension, symbol/foil discriminability, floor/ceiling performance, response-control reliability, timing accuracy, fatigue, accessibility, session burden, and item-set balance. Pilot data must be kept separate from confirmatory data unless a documented design-stage rule explicitly permits otherwise.
 
+## Feedback attribution and the delay interval
+
+Feedback must make the correct cue–action association explicit regardless of the participant's initial choice. Store the cue ID, selected action, correct action, initial-choice correctness, feedback content/version, and later recall response as separate fields. Do not let the participant infer whether feedback refers to the stimulus, their action, or the correctness of the response from an ambiguous signal.
+
+Specify exactly what is displayed between response commitment and feedback: cue visibility, response-option visibility, blank screen or other content, and any secondary activity. Keep these features identical across assigned schedule groups and timestamp them. Prior work indicates that working-memory load and anticipatory processing during a delay may matter, while recent EEG work shows that beliefs about action-versus-stimulus feedback attribution can shape feedback-locked responses. These findings motivate precise task semantics and control of interval contents; they do not establish a neural mechanism for NFOT.
+
+The selected primary retrieval outcome remains one-shot recall of the correct cue–action mapping. Recall of an initially incorrect action is not a co-primary outcome.
+
 ## 8. Interpretation limits
 
 This task can test a narrowly defined effect of assignment to these schedule regimens on immediate associative recall in this task. It cannot establish a neural mechanism, improve P300-BCI performance, demonstrate clinical benefit, diagnose a learning difference, or justify claims about all neurodivergent learners.
