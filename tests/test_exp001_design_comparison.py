@@ -394,9 +394,13 @@ class Exp001ParallelSimulationTests(unittest.TestCase):
         n = 12
         repetitions = 1000
         tau_magnitude = 0.25
-        combinations = np.array(list(combinations(range(n), n // 2)))
-        high_masks = np.zeros((len(combinations), n), dtype=bool)
-        high_masks[np.arange(len(combinations))[:, None], combinations] = True
+        assignment_combinations = np.array(
+            list(combinations(range(n), n // 2))
+        )
+        high_masks = np.zeros((len(assignment_combinations), n), dtype=bool)
+        high_masks[
+            np.arange(len(assignment_combinations))[:, None], assignment_combinations
+        ] = True
         low_masks = ~high_masks
         expected_rejections = {"random": 17, "positive": 46, "negative": 3}
 
