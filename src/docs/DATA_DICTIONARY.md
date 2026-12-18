@@ -49,6 +49,7 @@ The separate notebook-style demonstration is `src/demos/NFOT-Timing_Demo.py`. Do
 5. Check duplicate/missing trials and target-label provenance.
 6. Distinguish assigned delay from achieved delay.
 7. Record code revision, configuration, and input checksum.
+8. For row-index event exports, require an explicit `sample_period_s` derived from the exact converter/export metadata. Do not assume the CSV row period equals the EEG sample period merely because the source EEG was recorded at a stated sampling frequency. The extraction CLI now requires `--sample-period-s`; this guards future runs but does not retroactively validate the historical derived table.
 
 ## Interpretation cautions
 
