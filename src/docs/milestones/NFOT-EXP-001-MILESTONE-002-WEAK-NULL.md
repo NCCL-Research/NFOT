@@ -25,7 +25,7 @@ Each synthetic study contains 12 participants, with six assigned to each conditi
 - Significance threshold: 0.05.
 - Seed: 20261219.
 
-These are fixed participant-level potential recall proportions used to isolate the randomization argument. They are not episode-level binary observations and are not intended as a biological model.
+These are fixed participant-level potential recall proportions used to isolate the randomization argument. The bounds keep both potential outcomes within [0, 1]. They are not episode-level binary observations and are not intended as a biological model.
 
 ### Result
 
