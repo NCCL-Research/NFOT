@@ -38,6 +38,33 @@ The proposed low-dispersion schedule (1.9/2.1 s) and high-dispersion schedule (0
 - Complete the full literature search, obtain and read primary full texts, verify all bibliographic metadata, and record exclusions before making a novelty claim.
 - Any future human-participant study requires appropriate ethics review, qualified adult supervision, consent/assent and guardian permission where applicable, safeguarding, and privacy arrangements before recruitment or data collection.
 
+## Verification update — 2026-12-18
+
+The following bibliographic records were checked against publisher, PubMed, PhysioNet, or institutional repository records. These checks verify the bibliographic identity and the broad abstract-level claims below; they do not substitute for reading and extracting the complete primary methods/results before a final systematic literature review.
+
+- **Worthy, Markman, & Maddox (2013)** — *Feedback and stimulus-offset timing effects in perceptual category learning*. *Brain and Cognition*, 81(2), 283–293. DOI: 10.1016/j.bandc.2012.11.006. This is direct prior work manipulating feedback delay and stimulus-offset timing in category learning. It is not the proposed cue–action associative-recall task or the same regimen-level estimand.
+- **Smith & Kimball (2010)** — *Learning from feedback: Spacing and the delay–retention effect*. *Journal of Experimental Psychology: Learning, Memory, and Cognition*, 36(1), 80–95. DOI: 10.1037/a0017407. This supports treating feedback as potentially affecting later retention, including initially correct responses; it does not test the proposed mean-matched two-regimen comparison.
+- **Butler, Karpicke, & Roediger (2007)** — *The effect of type and timing of feedback on learning from multiple-choice tests*. *Journal of Experimental Psychology: Applied*, 13(4), 273–281. DOI: 10.1037/1076-898X.13.4.273. Their abstract reports a delayed-feedback advantage on a later cued-recall test in their multiple-choice learning paradigm. This is immediate-versus-delayed feedback, not a timing-variability experiment.
+- **Höltje & Mecklinger (2020)** — *Feedback timing modulates interactions between feedback processing and memory encoding: Evidence from event-related potentials*. *Cognitive, Affective, & Behavioral Neuroscience*, 20(2), 250–264. DOI: 10.3758/s13415-019-00765-5. This is relevant to feedback-related memory encoding and electrophysiological correlates, but its feedback stimuli/outcomes should not be equated with one-shot cue–action recall.
+- **Nguyen & Song (2026)** — *Variable feedback timing influences motor learning strategy*. *Journal of Experimental Psychology: Human Perception and Performance*, 52(7), 893–905. DOI: 10.1037/xhp0001426. This is recent evidence that variable visual feedback delay can affect motor-learning strategy in its specific task. It is not an associative-memory study and does not establish a general timing law.
+- **Lu, Sales, & Heffernan (2021)** — *Immediate Versus Delayed Feedback on Learning: Do People’s Instincts Really Conflict With Reality?* *Journal of Higher Education Theory and Practice*, 21(16), 188–198. DOI: 10.33423/jhetp.v21i16.4925. The authors explicitly discuss the feedback-to-posttest interval as a potential confound and hold it constant in their design. This is a useful design precedent, not direct evidence for the proposed timing schedules.
+- **Arvaneh, Ward, & Robertson (2015)** — *Effects of feedback latency on P300-based brain-computer interface*. *Proceedings of the 37th Annual International Conference of the IEEE Engineering in Medicine and Biology Society*, 2315–2318. DOI: 10.1109/EMBC.2015.7318856. Their P300-BCI study varies feedback availability/frequency by changing flashes per letter; describe it as feedback provision/frequency in a P300 task, not as a clean manipulation of post-response waiting-time duration.
+- **Darvishi et al. (2017)** — *Investigating the impact of feedback update interval on the efficacy of restorative brain-computer interfaces*. *Royal Society Open Science*, 4(8), 170660. DOI: 10.1098/rsos.170660. This concerns feedback-update intervals in a restorative motor-imagery BCI proof-of-principle single-case study. It is a different construct from post-response delay to a later feedback event.
+
+### Corrected metadata and interpretation cautions
+
+- The correct DOI for Butler et al. (2007) is **10.1037/1076-898X.13.4.273**.
+- The correct DOI for Smith & Kimball (2010) is **10.1037/a0017407**.
+- The correct DOI for Lu et al. (2021) is **10.33423/jhetp.v21i16.4925**; the earlier map linked to a secondary Consensus record rather than a DOI.
+- Nguyen & Song (2026) is a published 2026 journal article, not merely an unverified preprint; its task is motor learning and its reported effect is task-specific.
+- Arvaneh et al. and Darvishi et al. are BCI feedback precedents, but their timing variables are not interchangeable with the proposed post-response delay regimen.
+
+### Paper II's defensible positioning
+
+The project should present its question as a narrow randomized comparison of two complete, mean-matched schedule regimens on subsequent one-shot cue–action associative recall, with recall held 20 seconds after measured feedback offset. Prior work already studies feedback delay, delay variability, and feedback-related memory. The contribution under investigation is the particular combination of (i) participant-level parallel assignment to the two specified schedules, (ii) post-response assignment of each episode's delay within the assigned regimen, (iii) a fixed feedback-offset-to-recall interval, and (iv) a one-shot cue–action associative-recall outcome.
+
+Do not claim that this isolates variance alone: the schedules also differ in support and range. Do not claim novelty as established until full texts and forward/backward citations have been systematically screened. The study remains a protocol/research direction; no results, effect direction, empirical power, or sample-size recommendation exist yet. Any future human-participant work remains gated by appropriate ethics review, qualified adult supervision, consent/assent, guardian permission where applicable, safeguarding, and privacy arrangements.
+
 ## Key papers located so far
 
 1. Worthy, D. A., Markman, A. B., & Maddox, W. T. (2013). *Feedback and stimulus-offset timing effects in perceptual category learning*. Brain and Cognition, 81, 283–293. DOI: 10.1016/j.bandc.2012.11.006. https://doi.org/10.1016/j.bandc.2012.11.006
