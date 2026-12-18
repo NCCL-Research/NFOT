@@ -450,5 +450,87 @@ class Exp001ParallelSimulationTests(unittest.TestCase):
                 self.assertGreaterEqual(mcse, 0.0)
 
 
+    def test_weak_null_with_binary_episode_potential_outcomes(self):
+        # Each participant has binary episode-level potential outcomes.
+        # Two episodes are flipped in either direction (2/8 = 0.25), with
+        # six positive and six negative participant effects: average effect
+        # is exactly zero in every finite population.
+        n = 12
+        episodes = 8
+        repetitions = 1000
+        assignment_combinations = np.array(
+            list(combinations(range(n), n // 2))
+        )
+        high_masks = np.zeros((len(assignment_combinations), n), dtype=bool)
+        high_masks[
+            np.arange(len(assignment_combinations))[:, None],
+            assignment_combinations,
+        ] = True
+        low_masks = ~high_masks
+        expected_rejections = {"random": 10, "positive": 25, "negative": 1}
+
+        for association in expected_rejections:
+            with self.subTest(baseline_effect_association=association):
+                rng = np.random.default_rng(20261221)
+                rejections = 0
+                for _ in range(repetitions):
+                    success_counts = rng.integers(2, 7, size=n)
+                    y0 = np.zeros((n, episodes), dtype=float)
+                    for participant, count in enumerate(success_counts):
+                        selected = rng.choice(episodes, size=int(count), replace=False)
+                        y0[participant, selected] = 1.0
+
+                    effects = np.array([2] * (n // 2) + [-2] * (n // 2))
+                    if association == "random":
+                        rng.shuffle(effects)
+                    else:
+                        order = np.argsort(success_counts)
+                        if association == "positive":
+                            effects[order[: n // 2]] = -2
+                            effects[order[n // 2 :]] = 2
+                        else:
+                            effects[order[: n // 2]] = 2
+                            effects[order[n // 2 :]] = -2
+
+                    y1 = y0.copy()
+                    for participant, effect in enumerate(effects):
+                        if effect > 0:
+                            available = np.flatnonzero(y1[participant] == 0)
+                            selected = rng.choice(available, size=int(effect), replace=False)
+                            y1[participant, selected] = 1.0
+                        else:
+                            available = np.flatnonzero(y1[participant] == 1)
+                            selected = rng.choice(available, size=int(-effect), replace=False)
+                            y1[participant, selected] = 0.0
+
+                    y0_means = y0.mean(axis=1)
+                    y1_means = y1.mean(axis=1)
+                    individual_effects = y1_means - y0_means
+                    self.assertTrue(np.all((y0 == 0.0) | (y0 == 1.0)))
+                    self.assertTrue(np.all((y1 == 0.0) | (y1 == 1.0)))
+                    self.assertAlmostEqual(float(individual_effects.mean()), 0.0)
+                    self.assertEqual(
+                        sorted(np.round(individual_effects, 8).tolist()),
+                        sorted(([-0.25] * 6) + ([0.25] * 6)),
+                    )
+
+                    labels = np.zeros(n, dtype=int)
+                    labels[rng.permutation(n)[: n // 2]] = 1
+                    observed = np.where(labels == 1, y1_means, y0_means)
+                    estimate = observed[labels == 1].mean() - observed[labels == 0].mean()
+                    statistics = (
+                        observed @ high_masks.T - observed @ low_masks.T
+                    ) / (n // 2)
+                    p_value = np.mean(
+                        np.abs(statistics) >= abs(estimate) - 1e-12
+                    )
+                    rejections += p_value < 0.05
+
+                self.assertEqual(rejections, expected_rejections[association])
+                rate = rejections / repetitions
+                mcse = (rate * (1 - rate) / repetitions) ** 0.5
+                self.assertGreaterEqual(mcse, 0.0)
+
+
 if __name__ == "__main__":
     unittest.main()
