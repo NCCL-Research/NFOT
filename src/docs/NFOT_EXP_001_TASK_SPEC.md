@@ -21,12 +21,16 @@ The current candidate schedules are:
 
 Feedback content and intended display duration are to be identical across conditions. The earlier 500 ms duration is a candidate setting, not yet a validated confirmatory setting.
 
-The assigned delay is measured from a precisely specified response-commitment event to a precisely specified feedback event. The implementation must distinguish:
+The assigned delay is measured from a precisely specified response-commitment event to a precisely specified feedback event. The implementation must retain distinct timestamps for:
+- cue/stimulus onset and offset;
+- response-choice display onset and offset;
 - response commitment;
 - feedback command submission;
 - software presentation callback/marker;
 - measured physical display onset, if available;
 - measured physical display offset, if available.
+
+Do not assume the relevant stimulus offset is identical to response commitment. Worthy et al. (2013) found stimulus-offset-to-feedback timing to be important in a category-learning task. Before protocol freeze, specify which displayed item/array defines stimulus offset in this task, how that event is measured, and whether its interval to feedback is held constant or otherwise balanced across assigned schedules. This is an unresolved design requirement, not a post hoc adjustment.
 
 A software callback is not physical display onset. Any physical timing claim requires an appropriate measurement and synchronization procedure, with uncertainty reported.
 
@@ -78,7 +82,7 @@ The following are open design decisions, not implementation details to improvise
 - item-to-condition counterbalancing and serial-position balance;
 - participant-level allocation algorithm, any prespecified stratification, within-participant delay-value balancing, and seed/sequence storage;
 - missing-outcome handling and technical exclusion rules;
-- timing event definitions, device, clock source, synchronization, and measurement uncertainty;
+- timing event definitions for cue/stimulus and choice-display onset/offset, response commitment, feedback, and recall; device, clock source, synchronization, and measurement uncertainty;
 - stopping rule and smallest effect of scientific interest.
 
 The pilot should assess comprehension, feasibility, floor/ceiling performance, timing accuracy, and whether recall prompts or episodes overlap. Pilot observations must not be silently pooled into a confirmatory dataset.
