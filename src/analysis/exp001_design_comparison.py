@@ -21,6 +21,7 @@ import json
 import math
 from numbers import Integral, Real
 from collections import Counter
+from itertools import combinations
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
@@ -122,6 +123,54 @@ def _participant_randomization_p(
         null[i] = values[permuted].mean() - values[~permuted].mean()
     p_value = (1 + int(np.sum(np.abs(null) >= abs(observed)))) / (permutations + 1)
     return float(p_value), observed
+
+
+
+def exact_participant_randomization_p(
+    values: np.ndarray,
+    labels: np.ndarray,
+    max_assignments: int = 1_000_000,
+) -> tuple[float, float]:
+    """Enumerate every fixed-size participant assignment for a reference p-value.
+
+    This is intended for small-sample validation of the Monte Carlo
+    randomization test, not routine analysis of large studies. The sharp-null
+    reference distribution preserves the observed number assigned to each
+    group. The returned p-value is the proportion of all allowed assignments
+    at least as extreme as the observed absolute difference.
+    """
+    values = np.asarray(values, dtype=float)
+    labels = np.asarray(labels)
+    if values.ndim != 1 or labels.ndim != 1 or len(values) != len(labels):
+        raise ValueError("values and labels must be one-dimensional arrays of equal length")
+    if len(values) < 2 or not np.all(np.isfinite(values)):
+        raise ValueError("values must contain at least two finite observations")
+    if not np.all(np.isin(labels, (0, 1))):
+        raise ValueError("labels must contain only 0 and 1")
+    n_high = int(np.sum(labels == 1))
+    if n_high == 0 or n_high == len(labels):
+        raise ValueError("both assignment groups must be non-empty")
+    if isinstance(max_assignments, bool) or not isinstance(max_assignments, Integral) or max_assignments < 1:
+        raise ValueError("max_assignments must be a positive integer")
+
+    n = len(values)
+    n_assignments = math.comb(n, n_high)
+    if n_assignments > max_assignments:
+        raise ValueError(
+            f"exact enumeration requires {n_assignments} assignments, "
+            f"exceeding max_assignments={max_assignments}"
+        )
+
+    observed = float(values[labels == 1].mean() - values[labels == 0].mean())
+    extreme = 0
+    all_indices = np.arange(n)
+    for high_indices in combinations(range(n), n_high):
+        high_mask = np.zeros(n, dtype=bool)
+        high_mask[list(high_indices)] = True
+        statistic = float(values[high_mask].mean() - values[~high_mask].mean())
+        if abs(statistic) >= abs(observed) - 1e-12:
+            extreme += 1
+    return float(extreme / n_assignments), observed
 
 
 def _participant_bootstrap_ci(
