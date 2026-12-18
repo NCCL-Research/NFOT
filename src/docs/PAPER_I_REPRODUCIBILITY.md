@@ -110,7 +110,21 @@ The committed table contains `M_04`, `M_05`, `M_06`, and `M_09`–`M_20`. Both `
 
 The official dataset's nominal EEG sample rate does not by itself establish the row period of an intermediate event-export CSV. The extraction helper now requires an explicit `sample_period_s`, but the historical table's original row-to-time mapping remains unverified.
 
-## 8. Verification state
+## 8. LaTeX build and PDF verification
+
+The exact manuscript blob listed above was compiled by GitHub Actions from commit `4cd01a97f019899f59b4150963acd05414e0e2d7`.
+
+- Workflow: [Paper I LaTeX build #2](https://github.com/NCCL-Research/NFOT/actions/runs/50312694984) — **success**.
+- The first build attempt failed because the TeX image did not include `siunitx.sty`; the workflow was corrected by installing `texlive-science`. The second build then completed successfully.
+- LaTeX toolchain: pdfTeX / TeX Live 2025, `latexmk`.
+- Compiler command: `latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir=build/paper-i manuscripts/PAPER_I_v0.3_PROVENANCE_IDENTIFIABILITY_AUDIT.tex`.
+- Output: 12-page, A4 PDF (306,020 bytes in the Actions artifact; 354,236 bytes after local extraction).
+- GitHub Actions artifact: `paper-i-pdf`, artifact ID `17233329346`, ZIP SHA-256 `7f278ac86a6dafbfb73f766a64bff5f10f3815e6a6f1336cd39453eb197b840e`. The artifact is retained for 14 days by the workflow.
+- Extracted PDF SHA-256: `3523eb5329e7566a4e4e120f2f729454a9db6bb3709aa8619dc990b6eecc5d82`.
+- Visual review: all 12 pages rendered at 120 dpi and inspected. The figures and text fit within the A4 pages; no obvious clipping, broken glyphs, or overlapping content was observed. Fonts are embedded.
+- The compiler completed a second pdfLaTeX pass; the initially undefined citations/references were resolved on the rerun.
+
+## 10. Verification state
 
 - Derived-table arithmetic, summary statistics, participant-level summaries, and the within-participant CR1 calculation have been independently recomputed.
 - Unit tests now cover the table's dimensions, observed participant IDs, incomplete M_19 block, timestamp identity, interval/flash alias, stored outcome agreement, histogram bin counts, extraction timebase handling, statistical estimates, and rank deficiency.
