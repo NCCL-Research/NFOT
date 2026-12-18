@@ -38,7 +38,7 @@ Each participant is randomized once, before the session, to the low- or high-dis
 | Low dispersion | 1.9 s, 2.1 s, equally often | 2.0 s | 0.1 s |
 | High dispersion | 0.5 s, 3.5 s, equally often | 2.0 s | 1.5 s |
 
-The delay is measured from the predeclared response-commitment event to the feedback event defined in the timing specification. The exact software event and any physical display measurement must be named in the implementation record; a software callback must not be described as physical display onset.
+The assigned delay is measured from the predeclared response-commitment event to the named feedback event. Separately record cue/stimulus onset and offset and response-choice display onset and offset. Do not assume that a relevant stimulus offset coincides with response commitment. Worthy et al. (2013) found stimulus-offset-to-feedback timing to be important in a category-learning task, so this task must identify which display offset is scientifically relevant and specify its relationship to response commitment before protocol freeze. The exact software event and any physical display measurement must be named in the implementation record; a software callback must not be described as physical display onset.
 
 Feedback content and intended display duration are held constant across schedules. The existing proposal specifies a 500 ms feedback duration. The task must verify that the content is legible and equivalently presented before this duration is frozen for confirmatory use.
 
@@ -83,6 +83,8 @@ Record raw timestamps rather than only derived delays. At minimum, retain:
 - protocol and task version;
 - item/cue/action identifiers and serial position;
 - assigned schedule and assigned delay;
+- cue/stimulus onset and offset timestamps;
+- response-choice display onset and offset timestamps;
 - response commitment timestamp and response;
 - feedback command timestamp, software presentation marker(s), and feedback duration;
 - physical presentation onset/offset measurements when available, with device, synchronization method, and measurement uncertainty;
@@ -145,7 +147,7 @@ The following are explicit blockers, not details to improvise during confirmator
 - [ ] Freeze cue exposure, response modality/deadline, feedback format, and feedback duration after feasibility testing.
 - [ ] Freeze recall prompt format, response window, scoring, and missing-outcome strategy.
 - [ ] Resolve the 45-second episode cadence against the full prompt/response/reset timeline.
-- [ ] Specify the exact timing events and measurement hardware/software; quantify timing uncertainty.
+- [ ] Specify cue/stimulus and choice-display onset/offset, response commitment, feedback and recall events; define the relevant stimulus-offset-to-feedback interval and its relation to response commitment; specify measurement hardware/software and quantify timing uncertainty.
 - [ ] Freeze randomization algorithm, block structure, seed handling, and allocation constraints.
 - [ ] Define smallest effect of interest, sample size, simulation assumptions, and stopping rule.
 - [ ] Complete independent review of the protocol and analysis plan.
