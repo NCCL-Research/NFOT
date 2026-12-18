@@ -47,7 +47,9 @@ The final number of associations, symbol dimensions, and foil-generation rules r
 
 Counterbalance cue–target item sets, foil similarity, and serial position across the randomized groups so that item properties are not systematically associated with regimen.
 
-Record participant pseudonymous ID, session and episode IDs, cue/target/foil IDs, stimulus-manifest version, assigned regimen and delay, initial choice and correctness, response-commitment timestamp, feedback command and software-marker timestamps, measured physical onset/offset if claimed, recall-prompt timestamp, recall response, correctness, interruptions, software errors, and protocol deviations.
+Record participant pseudonymous ID, session and episode IDs, cue/target/foil IDs, stimulus-manifest version, assigned regimen and delay, initial choice and correctness, cue/stimulus onset and offset timestamps, response-choice display onset and offset timestamps, response-commitment timestamp, feedback command and software-marker timestamps, measured physical onset/offset if claimed, recall-prompt timestamp, recall response, correctness, interruptions, software errors, and protocol deviations.
+
+Do not treat stimulus offset and response commitment as interchangeable. Worthy et al. (2013) found stimulus-offset-to-feedback timing to be important in a category-learning task. The exact display element whose offset is relevant to this associative task, and its relation to response commitment, must be defined and controlled or balanced before the protocol is frozen.
 
 Keep software markers distinct from physical display measurements. A display command or event marker must not be described as physical onset/offset without independent validation.
 
