@@ -70,7 +70,15 @@ This estimand is the effect of assignment to the complete schedule regimen over 
 
 The trade-off is potentially lower efficiency and a larger participant requirement than a valid crossover. Computational validation must compare parallel, episode-randomized, and block-crossover designs using design-appropriate estimands and analyses before the final design is frozen.
 
-## 5. Task elements that must be frozen
+## ### Feedback credit assignment and delay-interval contents
+
+The feedback must communicate the **correct cue–action association**, independent of whether the participant's initial choice was correct. It must not be reduced to an ambiguous "correct/incorrect" signal. Retain separate fields for the cue, participant's selected action, correct target action, initial-choice correctness, feedback content/version, and later one-shot recall response. This makes the intended stimulus–action association distinguishable from any memory for an initially incorrect response.
+
+The delay interval between response commitment and feedback must also be fully specified. Declare whether the cue, response options, a blank screen, or another display remains visible; whether any task, distractor, rehearsal prompt, or secondary event occurs; and the timing of every such event. Keep these conditions identical across assigned schedule groups. Do not add or remove a distractor after observing outcomes. Working-memory and anticipatory-processing studies show that activity during a feedback delay can alter learning, and recent EEG evidence indicates that beliefs about whether feedback is linked to an action or a stimulus can alter feedback processing. These are reasons to control the task semantics and interval contents, not evidence for a particular NFOT mechanism.
+
+The primary outcome remains one-shot recall of the correct cue–action association. Recall of an initially incorrect response or an error–target association is not a co-primary outcome in the selected design. Any exploratory error-memory outcome would require a separately justified, prespecified measure and analysis before protocol freeze.
+
+5. Task elements that must be frozen
 
 The following are open design decisions, not implementation details to improvise during data collection:
 
