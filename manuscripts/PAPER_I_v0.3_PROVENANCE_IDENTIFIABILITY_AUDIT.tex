@@ -10,6 +10,9 @@
 \usepackage{booktabs,tabularx,array}
 \usepackage{siunitx}
 \usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
 \usepackage{enumitem}
 \usepackage{xcolor}
 \usepackage{authblk}
@@ -140,6 +143,8 @@ No feedback-timing intervention was performed in this dataset analysis. No causa
 
 The committed table contained 444 observations from 15 participant identifiers and 74 recording files. The outcome field contained 368 rows coded correct and 76 coded incorrect, corresponding to 82.88\% stored accuracy.
 
+The distribution of the stored interval is shown in \cref{fig:interval_distribution}. Participant-level means and accuracies are shown in \cref{fig:participant_summary}. The deterministic relationship with flash count is visualized in \cref{fig:interval_flash_alias}.
+
 \begin{table}[htbp]
 \centering
 \caption{Descriptive properties of the committed derived table.}
@@ -173,7 +178,9 @@ Every row satisfies
 \end{equation}
 at stored precision. Consequently, the full design matrix \([\mathbf{1},L_s,n_{\mathrm{flashes}}]\) is rank-deficient. The two predictors cannot receive separately identified coefficients in a model that includes an intercept.
 
-This is a structural limitation of the available table, not merely a high correlation that could be addressed by collecting more rows from the same construction. Adding both variables to a regression does not establish an independent feedback-timing association after controlling for flash count. The exact coupling also accords with the historical extraction description, which derives the interval and flash count from the same stimulus-event sequence. The table cannot distinguish a timing contribution from the flash-count construction.
+This is a structural limitation of the available table, not merely a high correlation that could be addressed by collecting more rows from the same construction.
+
+\Cref{fig:interval_flash_alias} shows the observed support of flash counts and the exact linear identity. The points are not evidence of a fitted relationship; the line follows directly from the row-wise stored equality. Adding both variables to a regression does not establish an independent feedback-timing association after controlling for flash count. The exact coupling also accords with the historical extraction description, which derives the interval and flash count from the same stimulus-event sequence. The table cannot distinguish a timing contribution from the flash-count construction.
 
 \subsection{Within-participant exploratory association}
 
@@ -186,6 +193,89 @@ The model is not a definitive causal or confirmatory analysis. It is sensitive t
 The regression of participant accuracy on participant mean \(L_s\) yielded a slope of \(-0.0480\), Pearson correlation \(r=-0.759\), and exploratory \(p=0.001\), with \(n=15\) participants. This is a between-participant association. It may reflect differences between participants, sessions, task conditions, or other unmeasured characteristics. It must not be interpreted as evidence that changing the interval within a participant changes response accuracy.
 
 The contrast between the within- and between-participant results is important: the larger cross-sectional association does not substitute for a within-participant estimate, and neither identifies a causal effect.
+
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.88\linewidth,height=6.2cm,
+  ybar,bar width=7pt,
+  xlabel={Stored interval $L_s$ (s)},
+  ylabel={Number of trials},
+  xmin=0.5,xmax=15.5,ymin=0,
+  xtick={1,3,5,7,9,11,13,15},
+  ymajorgrids=true,grid style={gray!20},
+  tick label style={font=\small},
+  label style={font=\small},
+  ]
+  \addplot[fill=gray!45,draw=black] coordinates {(1.5,1) (2.5,12) (3.5,64) (4.5,61) (5.5,67) (6.5,61) (7.5,45) (8.5,25) (9.5,19) (10.5,23) (11.5,20) (12.5,8) (13.5,9) (14.5,29)};
+\end{axis}
+\end{tikzpicture}
+\caption{Distribution of the stored operational interval in the 444-row derived table. Bars use one-second bins with left-closed, right-open intervals; the final bin includes the upper endpoint at 15 s.}
+\label{fig:interval_distribution}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.90\linewidth,height=7.2cm,
+  xlabel={Participant mean stored interval (s)},
+  ylabel={Participant accuracy},
+  xmin=2.5,xmax=13,ymin=0.5,ymax=1.06,
+  xtick={3,5,7,9,11,13},
+  ytick={0.5,0.6,0.7,0.8,0.9,1.0},
+  ymajorgrids=true,grid style={gray!20},
+  tick label style={font=\small},
+  label style={font=\small},
+  ]
+  \addplot[only marks,mark=*,mark size=2.2pt] coordinates {(7.5792,0.9333) (7.1917,0.7) (11.6167,0.8) (10.1,0.6) (5.15,0.9667) (8.525,0.8333) (4.7958,0.9667) (3.6667,0.9333) (5.3583,1) (9.2,0.6) (6.8667,0.8333) (4.4,0.9667) (4.5333,0.9667) (8.3854,0.6667) (8.8,0.6333)};
+  \node[anchor=west,font=\scriptsize] at (axis cs:7.5792,0.9333) {M\_04};
+\node[anchor=west,font=\scriptsize] at (axis cs:7.1917,0.7) {M\_05};
+\node[anchor=west,font=\scriptsize] at (axis cs:11.6167,0.8) {M\_06};
+\node[anchor=west,font=\scriptsize] at (axis cs:10.1,0.6) {M\_09};
+\node[anchor=west,font=\scriptsize] at (axis cs:5.15,0.9667) {M\_10};
+\node[anchor=west,font=\scriptsize] at (axis cs:8.525,0.8333) {M\_11};
+\node[anchor=west,font=\scriptsize] at (axis cs:4.7958,0.9667) {M\_12};
+\node[anchor=west,font=\scriptsize] at (axis cs:3.6667,0.9333) {M\_13};
+\node[anchor=west,font=\scriptsize] at (axis cs:5.3583,1) {M\_14};
+\node[anchor=west,font=\scriptsize] at (axis cs:9.2,0.6) {M\_15};
+\node[anchor=west,font=\scriptsize] at (axis cs:6.8667,0.8333) {M\_16};
+\node[anchor=west,font=\scriptsize] at (axis cs:4.4,0.9667) {M\_17};
+\node[anchor=west,font=\scriptsize] at (axis cs:4.5333,0.9667) {M\_18};
+\node[anchor=west,font=\scriptsize] at (axis cs:8.3854,0.6667) {M\_19};
+\node[anchor=west,font=\scriptsize] at (axis cs:8.8,0.6333) {M\_20};
+\end{axis}
+\end{tikzpicture}
+\caption{Participant-level mean stored interval and observed accuracy. Each point represents one participant; labels identify participant IDs. The plot is descriptive and does not imply a within-participant or causal effect.}
+\label{fig:participant_summary}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.86\linewidth,height=6.2cm,
+  xlabel={Stored number of flashes},
+  ylabel={Stored interval $L_s$ (s)},
+  xmin=0,xmax=125,ymin=0,ymax=16,
+  xtick={0,20,40,60,80,100,120},
+  ytick={0,2,4,6,8,10,12,14,16},
+  ymajorgrids=true,xmajorgrids=true,grid style={gray!20},
+  tick label style={font=\small},
+  label style={font=\small},
+  legend style={at={(0.03,0.97)},anchor=north west,font=\small},
+  ]
+  \addplot[black,dashed,domain=0:125,samples=2] {0.125*x};
+  \addlegendentry{$L_s=0.125n_{\mathrm{flashes}}$}
+  \addplot[only marks,mark=*,mark size=1.6pt] coordinates {(15,1.875) (17,2.125) (18,2.250) (19,2.375) (20,2.500) (21,2.625) (22,2.750) (23,2.875) (24,3.000) (25,3.125) (26,3.250) (27,3.375) (28,3.500) (29,3.625) (30,3.750) (31,3.875) (32,4.000) (33,4.125) (34,4.250) (35,4.375) (36,4.500) (37,4.625) (38,4.750) (39,4.875) (40,5.000) (41,5.125) (42,5.250) (43,5.375) (44,5.500) (45,5.625) (46,5.750) (47,5.875) (48,6.000) (49,6.125) (50,6.250) (51,6.375) (52,6.500) (53,6.625) (54,6.750) (55,6.875) (56,7.000) (57,7.125) (58,7.250) (59,7.375) (60,7.500) (61,7.625) (62,7.750) (63,7.875) (64,8.000) (65,8.125) (66,8.250) (67,8.375) (68,8.500) (69,8.625) (70,8.750) (71,8.875) (73,9.125) (74,9.250) (75,9.375) (76,9.500) (77,9.625) (78,9.750) (79,9.875) (81,10.125) (82,10.250) (83,10.375) (84,10.500) (85,10.625) (86,10.750) (87,10.875) (88,11.000) (89,11.125) (90,11.250) (91,11.375) (92,11.500) (93,11.625) (95,11.875) (96,12.000) (98,12.250) (99,12.375) (102,12.750) (103,12.875) (104,13.000) (105,13.125) (106,13.250) (107,13.375) (108,13.500) (116,14.500) (117,14.625) (120,15.000)};
+  \addlegendentry{Observed distinct flash-count values}
+\end{axis}
+\end{tikzpicture}
+\caption{Exact coupling between the stored interval and flash count. The markers show the distinct flash-count values present in the table; every underlying row lies on the displayed identity. The figure illustrates why separate interval and flash-count coefficients cannot be identified from these data.}
+\label{fig:interval_flash_alias}
+\end{figure}
 
 \subsection{Historical claims not independently reproduced}
 
