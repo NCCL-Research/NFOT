@@ -19,7 +19,7 @@ The repository's extraction helper also previously treated event-row indices as 
 
 ## Major revisions
 
-1. **Make the within-participant model fully reproducible.** State the model equation, participant-mean centring, outcome coding, equal-row weighting, exact CR1 sandwich correction, cluster count, degrees of freedom, and confidence-interval reference distribution. The manuscript now includes these details, aligned with `src/analysis/statistical_audit.py`. The key coefficient, CR1 standard error and interval have also been independently recomputed from the committed CSV in this audit. A clean-environment run of the repository script and CI remains outstanding.
+1. **Make the within-participant model fully reproducible.** State the model equation, participant-mean centring, outcome coding, equal-row weighting, exact CR1 sandwich correction, cluster count, degrees of freedom, and confidence-interval reference distribution. The manuscript now includes these details, aligned with `src/analysis/statistical_audit.py`. The key coefficient, CR1 standard error and interval have also been independently recomputed from the committed CSV in this audit. A clean-environment execution of the full `statistical_audit.py` JSON-report command, with its output archived alongside a pinned runtime environment, remains outstanding. The CI regression tests now reproduce the key model estimates and identifiability result.
 2. **Separate provenance evidence classes.** Distinguish what is directly observed in the CSV, what is reported by historical extraction notes, and what is merely the proposed source-validation rule. Do not resolve the `DisplayResult`/`DisplayResults` or phase/edge discrepancy by editorial choice.
 3. **Strengthen data lineage.** Add exact CSV checksum, script revision, environment/dependency versions, command line, and a machine-readable output used to generate every table/figure. The source inclusion manifest and raw/trusted event inputs remain unavailable. In particular, the 15 observed IDs must be reconciled with the dataset's 21-person Study M summary.
 4. **Define the estimands and outcome explicitly.** State that `Y` is the derived-table binary correctness field and that the within-participant coefficient is a pooled row-weighted slope on participant-centred interval, not an average participant-specific slope. State that the between-participant regression is unadjusted OLS on 15 participant means.
@@ -31,7 +31,7 @@ The repository's extraction helper also previously treated event-row indices as 
 - Add a compact variable/endpoint table for `t0_s`, `tfb_s`, `L_s`, `n_flashes`, and `Y`, with explicit "stored marker" wording.
 - Consider reporting exact values at consistent precision (e.g., three decimals for estimates, two or three for p-values) and avoid implying that a rounded p = 0.001 is exact.
 - Add a data-flow figure only if the source-level inclusion process can be documented; otherwise do not invent missing flow counts.
-- Compile the LaTeX in a clean TeX environment and archive the compiler log. Compilation has not been verified in this review. Run the added Paper I dataset-integrity and extraction-timebase tests in CI and retain the run URL.
+- The LaTeX manuscript has now compiled successfully in GitHub Actions build [#50312694984](https://github.com/NCCL-Research/NFOT/actions/runs/50312694984), and the 12-page PDF was rendered and visually checked. The latest unit-test run [#50314997806](https://github.com/NCCL-Research/NFOT/actions/runs/50314997806) passes the dataset-integrity, statistical-reproduction, identifiability, and extraction-pairing tests.
 - Verify dataset reuse/ethics language from the authoritative dataset documentation before journal submission.
 
 ## Verified reference notes
@@ -52,6 +52,6 @@ The manuscript compiles successfully in the repository's GitHub Actions environm
 
 ## Release decision
 
-Paper I is a strong working draft and the key identifiability result is clear. It is **not submission-ready** until the analysis is regenerated, provenance gaps are resolved or explicitly accepted as the paper's scope, the citation claims are checked against full texts, and LaTeX compilation and data/code reproducibility are verified.
+Paper I is a strong working draft and the key identifiability result is clear. Technical compilation and key regression tests are now verified. It is **not submission-ready** until the source event timebase and pairing are validated, the participant inclusion manifest is recovered or the derived-table scope is explicitly accepted, the citation claims are checked against primary full texts, the standalone analysis report is regenerated, and the data-use/ethics conditions are verified.
 
 Paper II should remain a prospective protocol/research programme. Its planned contrast is assignment to two complete mean-matched timing schedules with different support and range, tested against subsequent one-shot cue–action associative recall 20 seconds after measured feedback offset. The design does not isolate variance alone and must not be described as completed research.
