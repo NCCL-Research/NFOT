@@ -19,6 +19,8 @@ Statuses: **documented** = supported by the official data dictionary; **reported
 | E13 | 28.42 ms is a characteristic timescale | **Correctly removed from v5 per project notes** | Do not reintroduce without a derivation tied to defined variables and an independent preregistered test. |
 | E14 | Lorentzian efficiency law is established | **Correctly removed from v5 per project notes** | Do not reintroduce without derivation, model comparison, calibration, and independent validation. |
 | E15 | A randomized feedback-timing regimen changes a downstream learning outcome | **Not established** | Observational association is not causal. A prospective test must assign timing after the current response is committed and measure a downstream outcome; this is an experimental test of NFOT, not a separate theory or mechanism. |
+| E16 | Study M derived-table inclusion is representative of the full Study M sample | **Not established** | The PhysioNet dataset summary lists 21 participants for Study M, while the committed table contains 15 IDs. Determine the exact ADdiff/Test subset and inclusion/exclusion flow from source records; do not interpret the difference as six exclusions without a manifest. |
+
 
 ## Cross-cutting threats to validity
 
