@@ -37,6 +37,18 @@ These are fixed participant-level potential recall proportions used to isolate t
 
 In this particular construction, the test was conservative rather than anti-conservative. This single result does not establish general weak-null validity. Different patterns of baseline-outcome variance, effect heterogeneity, effect-baseline association, sample size, and outcome discreteness may behave differently.
 
+### Baseline–effect association stress grid
+
+A second prespecified grid held the average effect at exactly zero while changing how individual effects aligned with baseline recall. Each scenario used 12 participants, six effects of +0.25 and six of -0.25, 1,000 studies, and exact enumeration of all 924 balanced assignments per study. Baseline potential outcomes were truncated to [0.30, 0.65], keeping both treatment potential outcomes within [0, 1].
+
+| Individual-effect pattern | Rejections | Rate | Monte Carlo SE |
+|---|---:|---:|---:|
+| Effects randomly assigned across baseline levels | 17 / 1,000 | 0.017 | 0.00409 |
+| Positive effects assigned to higher-baseline participants | 46 / 1,000 | 0.046 | 0.00662 |
+| Positive effects assigned to lower-baseline participants | 3 / 1,000 | 0.003 | 0.00173 |
+
+The rejection proportion changes substantially across these constructions, despite the same zero average effect and the same individual-effect magnitudes. All three happen to be at or below 0.05, but that is not a universal calibration guarantee. The result demonstrates why baseline–effect association must be part of the validation grid rather than assumed away.
+
 ### Implementation and test
 
 The deterministic test is in `tests/test_exp001_design_comparison.py`:
