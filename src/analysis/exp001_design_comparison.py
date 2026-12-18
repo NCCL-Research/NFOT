@@ -269,6 +269,10 @@ def evaluate(s: Scenario) -> dict:
     }
     if valid:
         rejection_rate = float(np.mean(np.asarray(p_values) < s.alpha))
+        estimation_errors = np.asarray(estimates) - np.asarray(true_effects)
+        mean_estimate = float(np.mean(estimates))
+        mean_true_effect = float(np.mean(true_effects))
+        mean_ci_width = float(np.mean(widths))
         result.update({
             "rejection_rate_among_estimable": rejection_rate,
             "rejection_rate_mcse": float(np.sqrt(rejection_rate * (1 - rejection_rate) / valid)),
@@ -278,11 +282,21 @@ def evaluate(s: Scenario) -> dict:
                 np.sqrt(float(np.mean(covered)) * (1 - float(np.mean(covered))) / valid)
             ),
             "power_or_type1_error_among_estimable": rejection_rate,
-            "mean_estimate": float(np.mean(estimates)),
-            "mean_finite_sample_true_effect": float(np.mean(true_effects)),
-            "bias_vs_finite_sample_true_effect": float(np.mean(np.asarray(estimates) - np.asarray(true_effects))),
+            "mean_estimate": mean_estimate,
+            "mean_estimate_mcse": (
+                float(np.std(estimates, ddof=1) / np.sqrt(valid)) if valid > 1 else None
+            ),
+            "mean_finite_sample_true_effect": mean_true_effect,
+            "bias_vs_finite_sample_true_effect": float(np.mean(estimation_errors)),
+            "bias_mcse": (
+                float(np.std(estimation_errors, ddof=1) / np.sqrt(valid)) if valid > 1 else None
+            ),
+            "root_mean_squared_error": float(np.sqrt(np.mean(estimation_errors ** 2))),
             "bootstrap_ci_coverage_among_estimable": float(np.mean(covered)),
-            "mean_bootstrap_ci_width": float(np.mean(widths)),
+            "mean_bootstrap_ci_width": mean_ci_width,
+            "mean_bootstrap_ci_width_mcse": (
+                float(np.std(widths, ddof=1) / np.sqrt(valid)) if valid > 1 else None
+            ),
         })
     else:
         result.update({
@@ -293,10 +307,14 @@ def evaluate(s: Scenario) -> dict:
             "bootstrap_ci_coverage_mcse": None,
             "power_or_type1_error_among_estimable": None,
             "mean_estimate": None,
+            "mean_estimate_mcse": None,
             "mean_finite_sample_true_effect": None,
             "bias_vs_finite_sample_true_effect": None,
+            "bias_mcse": None,
+            "root_mean_squared_error": None,
             "bootstrap_ci_coverage_among_estimable": None,
             "mean_bootstrap_ci_width": None,
+            "mean_bootstrap_ci_width_mcse": None,
         })
     return result
 
