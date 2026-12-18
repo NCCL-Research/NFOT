@@ -1,7 +1,7 @@
-# NFOT Paper II: initial literature map
+# NFOT Paper II: working literature map and evidence boundaries
 
-**Status:** working research note; not a completed systematic review.  
-**Purpose:** identify what prior work already establishes and define the defensible gap for the prospective NFOT-EXP-001 study.
+**Status:** expanded working evidence map; not a completed systematic review or final novelty assessment.  
+**Purpose:** synthesize relevant prior work, distinguish neighboring constructs and outcomes, and define a defensible task- and estimand-specific question for prospective NFOT-EXP-001 development.
 
 ## Preliminary synthesis
 
