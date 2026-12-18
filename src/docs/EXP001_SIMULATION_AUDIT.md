@@ -1,74 +1,86 @@
-# NFOT-EXP-001: Existing simulation audit
+# NFOT-EXP-001: Current simulation audit
 
-**Status:** code-review note; based on `src/analysis/exp001_design_comparison.py` on `main` as inspected for this review. This is not validation of the model or its assumptions.  
-**Branch:** `research/exp001-clock-decision-review`  
-**Scope:** document what the current simulation does and does not evaluate before extending it.
+**Status:** code-review note for the current synthetic operating-characteristic simulator. This is not empirical evidence, a validated model of human memory, a confirmatory power calculation, or a sample-size recommendation.  
+**Current implementation:** `src/analysis/exp001_design_comparison.py`  
+**Unit tests:** `tests/test_exp001_design_comparison.py`  
+**Selected design:** participant-randomized 1:1 parallel groups, with balanced episode-level delay values within the assigned regimen.
 
-## 1. What the current script does
+## 1. What the current script implements
 
-The script is a synthetic Monte Carlo simulation of a **participant-randomized, two-arm parallel-group design**.
+The current script simulates the **selected participant-randomized parallel-group design**, not the earlier three-design comparison described in prior versions of this note.
 
-- Participants are allocated in an exactly balanced 1:1 split.
-- Each participant receives a synthetic binary recall outcome over repeated episodes.
-- Participant-level logit intercepts represent between-participant heterogeneity.
-- Episode item-difficulty values are drawn from a shared synthetic pool and independently permuted for each participant.
+- Participants are assigned in an exactly balanced 1:1 split and remain in one schedule group.
+- The low-dispersion group uses 1.9 s and 2.1 s delays, balanced within each participant.
+- The high-dispersion group uses 0.5 s and 3.5 s delays, balanced within each participant.
+- Each participant completes repeated binary recall episodes. The participant is the randomization and analysis unit; episodes are averaged within participant.
+- A logistic-normal participant intercept represents between-participant baseline heterogeneity.
+- Item difficulty is represented by an illustrative shared pool of item-logit draws, permuted for each participant.
 - A linear episode-position term represents a simple practice trend.
-- The treatment input is converted from a nominal risk difference at the baseline probability to a log-odds shift.
-- The `adherence` parameter attenuates that shift deterministically.
-- Episode-level missingness can differ by assigned group.
-- Each participant's observed episode outcomes are averaged; the high-minus-low difference is estimated with a Welch interval and test.
-- Repeated Monte Carlo studies summarize rejection rate, Monte Carlo standard error, bias against the generated finite-sample contrast, interval coverage, interval width, missingness, and non-estimable runs.
+- The assigned regimen effect is calibrated from a nominal marginal risk-difference input to a log-odds shift. Participant-level treatment-effect heterogeneity can also be included.
+- The adherence parameter deterministically attenuates the assigned treatment shift.
+- Episode-level missingness can be non-differential or differ by assigned group. If any recall outcome is missing, the current primary-analysis rule makes that synthetic study non-estimable; the simulator does not quietly replace it with complete-case participant means.
+- The primary estimator is the high-minus-low difference in mean participant recall proportions.
+- Inference uses a two-sided participant-label randomization test preserving the 1:1 group sizes and a percentile bootstrap interval that resamples participants within assigned groups.
+- Repeated simulation reports rejection rate among estimable studies, Monte Carlo uncertainty, bias against the generated finite-sample contrast, bootstrap interval coverage and width, and the proportion of non-estimable studies.
 
-The participant is the randomized unit. The script correctly does not count episodes as independent randomized participants.
+The script name still contains `design_comparison`, but this current implementation does not execute a three-design comparison. The selected parallel-group design is the only design currently implemented in this simulation.
 
-## 2. Defaults are scenario assumptions, not empirical facts
+## 2. Default scenario assumptions
 
-The current defaults are:
+The `Scenario` defaults are:
 
 | Parameter | Default |
 |---|---:|
 | Participants | 40 |
 | Episodes per participant | 40 |
 | Baseline recall probability | 0.65 |
-| Nominal treatment risk difference | 0.05 |
-| Participant logit SD | 0.70 |
-| Item logit SD | 0.25 |
+| Nominal high-minus-low risk difference | 0.05 |
+| Participant intercept SD (logit scale) | 0.70 |
+| Item difficulty SD (logit scale) | 0.25 |
 | Practice logit increment per episode | 0.005 |
-| Episode missingness | 0.02 |
-| Differential missingness | 0.00 |
-| Adherence multiplier | 1.00 |
+| Episode missingness probability | 0.00 |
+| Additional high-group missingness | 0.00 |
+| Deterministic adherence multiplier | 1.00 |
 | Monte Carlo repetitions | 2,000 |
+| Randomization permutations per study | 999 |
+| Participant bootstrap repetitions | 1,000 |
+| Alpha | 0.05 |
+| Seed | 20261210 |
 
-These values are uncalibrated illustrative inputs. In particular, the script does not establish that baseline recall is 0.65, that the treatment effect is 0.05, or that the heterogeneity, practice, missingness, and adherence values resemble any real population or task.
+These are uncalibrated scenario inputs, not estimates of actual learner performance or variability. In particular, the default risk difference, baseline recall, heterogeneity, item difficulty, practice trend, and adherence assumptions have not been calibrated from data for this task. Changing these defaults is sensitivity analysis, not discovery of a likely human effect.
 
-The CLI currently exposes participant count, episode count, nominal risk difference, repetition count, seed, and output path. It does not expose all scenario fields.
+The simulator's nominal risk-difference input is translated to a logit shift at the baseline probability. Heterogeneity and adherence can make the resulting marginal and finite-sample contrast differ from the nominal input; the script reports its generated finite-sample truth for bias and coverage calculations.
 
-## 3. Important limitations before interpreting results
+## 3. What the simulator does not establish
 
-1. **No clock is represented.** The script does not model either 22.5 seconds from commitment to recall or 20 seconds from feedback offset to recall. It cannot compare their implications.
-2. **No actual delay schedule is generated.** It does not assign the 0.5/3.5-second and 1.9/2.1-second episode delays, verify their balance, or model measured feedback onset/offset.
-3. **No competing randomization designs are implemented.** The script does not compare parallel groups with episode-randomized within-participant or block-crossover designs.
-4. **No treatment-history or carryover process is modeled.** This matters especially for any within-participant or crossover candidate.
-5. **Practice is one simple linear logit trend.** There is no fatigue term, nonlinear learning curve, or interaction between practice and condition.
-6. **Adherence is deterministic attenuation.** It is not an episode-level process involving missed, late, or mistimed feedback.
-7. **Missingness is simplified.** The complete-case participant means can be affected by outcome-dependent or history-dependent missingness, which the current generator does not model. Differential missingness is only a group-level change in episode missing probability.
-8. **Item effects are simplified.** The generator uses a shared pool of item-difficulty draws, permuted for each participant; it does not represent a richer crossed participant-by-item structure or item-level learning histories.
-9. **The nominal risk difference is not generally the marginal risk difference.** It calibrates a logit shift at the baseline probability. With participant/item heterogeneity, the resulting marginal contrast can differ. The code appropriately calculates a generated finite-sample contrast for its bias/coverage summaries, but this does not validate the assumed data-generating process.
-10. **The analysis is one specific estimator.** A participant-level Welch comparison is used. The script does not compare prespecified regression or randomization-inference alternatives.
-11. **No confirmatory sample size follows from these defaults.** Operating characteristics are conditional on the assumed generator and must not be presented as empirical properties of human memory.
+1. **No empirical outcome model is validated.** The logistic data-generating process is illustrative. It is not a validated model of associative memory, feedback learning, or NFOT.
+2. **The post-feedback recall clock is not an event-level timing simulation.** The protocol's primary clock is 20 seconds after measured feedback offset, but the code does not simulate display onset/offset, clock drift, scheduling jitter, or raw event timestamps. The fixed horizon is part of the intended outcome definition, not a verified timing system.
+3. **Assigned versus achieved timing is not fully simulated.** The code generates the assigned episode delay values, but it does not model episode-level non-adherence, measured delay error, dropped display frames, or physical display-onset/offset uncertainty. The `adherence` parameter is deterministic effect attenuation, not a measured compliance process.
+4. **The delay values do not have separate outcome effects.** The current generator applies a regimen-level effect. It does not estimate or simulate distinct effects for 0.5, 3.5, 1.9, and 2.1 seconds.
+5. **Feedback semantics and interval content are not represented.** The code does not simulate whether feedback denotes the selected action, correct action, or cue–action mapping; nor does it model cue/choice visibility, blank-screen intervals, anticipatory processing, or distractors. The protocol must specify and control these features independently.
+6. **Item structure is simplified.** A shared item-difficulty pool is independently permuted for each participant. The generator does not yet implement a fixed crossed item bank, explicit cue/action counterbalancing, foil similarity, or item-specific learning histories.
+7. **Practice is a simple linear trend.** There is no nonlinear learning curve, fatigue term, condition-by-time interaction, or episode-history effect.
+8. **Adherence is simplified.** Deterministic attenuation does not reproduce participants missing, delaying, or receiving the wrong feedback event on particular episodes.
+9. **Missingness makes the current analysis unavailable.** Because the estimator refuses any missing recall outcome, a scenario with missing episodes mainly estimates the probability that the dataset remains analysable. It does not estimate power under a missing-data remedy. A missing-outcome plan and sensitivity analyses remain required before confirmatory use.
+10. **The bootstrap interval is a specific choice, not guaranteed to have nominal coverage.** Its coverage must be assessed across a broad scenario grid, especially with small group sizes and heterogeneous participant outcomes.
+11. **No confirmatory sample size follows from the defaults.** Any operating-characteristic result is conditional on assumptions and the implementation tested.
 
-## 4. Work required before extending the code
+## 4. Recommended computational validation sequence
 
-The next simulation version should be designed only after the protocol clock and estimand are selected. It should then:
+Before interpreting any simulated rejection rate:
 
-- encode the exact participant-level allocation and episode-level delay schedule separately;
-- model event times explicitly, distinguishing response commitment, feedback command, measured physical feedback onset/offset, recall-prompt onset, and response;
-- implement each candidate randomization design with its own valid assignment mechanism and estimand;
-- include null and positive/negative schedule effects, participant and item heterogeneity, practice and fatigue, history/carryover where applicable, non-adherence, timing measurement error, and several missingness mechanisms;
-- evaluate the agreed episode-count grid (8, 10, 12, 16, 20) rather than assuming 40 episodes is the only relevant setting;
-- assess Type I error, power, bias, interval coverage and width, Monte Carlo uncertainty, and non-estimable study frequency;
-- retain explicit labels that all generated observations are synthetic.
+1. Verify the generator and estimator against hand-computable small examples.
+2. Validate Type I error across a scenario grid with zero regimen effect.
+3. Evaluate positive and negative assumed regimen effects, participant heterogeneity, item difficulty, and practice/fatigue.
+4. Add episode-level timing deviation and non-adherence models that distinguish assigned delay, achieved software delay, and measured physical display timing.
+5. Evaluate feedback-semantic and delay-interval-content variants only as explicit, prespecified scenarios; do not silently fold them into one effect.
+6. Vary the episode-count grid (8, 10, 12, 16, and 20) and participant counts without interpreting any one scenario as a recommended sample size.
+7. Examine analysis availability, Type I error, power under assumptions, bias, interval coverage and width, and Monte Carlo standard errors.
+8. Freeze a missing-outcome strategy and perform sensitivity analyses rather than treating complete-data-only runs as the sole realistic case.
+9. Record the code revision, full scenario configuration, random seed, and output checksum for every simulation report.
 
-## 5. Disposition
+The primary recall clock must remain 20 seconds after measured feedback offset. A 22.5-second commitment-anchored clock is not an alternative branch of the selected primary protocol unless the design decision is formally revised.
 
-**Do not interpret current output as a power calculation for the final experiment.** The current script is a useful starting point for a parallel-group synthetic model, but it does not yet simulate the full NFOT-EXP-001 timing intervention or compare the candidate designs. No human data are involved or authorized by this simulation.
+## 5. Current disposition
+
+The selected parallel-group implementation is a useful, testable synthetic-analysis foundation. It is not yet a full event-timing simulation or a calibrated model of human associative memory. Its outputs must remain labelled as synthetic operating-characteristic exercises. No human participant data are involved or authorized by this simulation.
