@@ -386,5 +386,66 @@ class Exp001ParallelSimulationTests(unittest.TestCase):
         self.assertLess(rejection_rate, 0.05)
 
 
+    def test_weak_null_calibration_varies_with_baseline_effect_association(self):
+        # All three finite-population constructions have exactly zero average
+        # effect, but treatment effects are randomly assigned or aligned with
+        # baseline recall. Enumerate all balanced assignments exactly.
+        n = 12
+        repetitions = 1000
+        tau_magnitude = 0.25
+        combinations = np.array(list(__import__("itertools").combinations(
+            range(n), n // 2
+        )))
+        high_masks = np.zeros((len(combinations), n), dtype=bool)
+        high_masks[np.arange(len(combinations))[:, None], combinations] = True
+        low_masks = ~high_masks
+        expected_rejections = {"random": 17, "positive": 46, "negative": 3}
+
+        for scenario_index, association in enumerate(expected_rejections):
+            with self.subTest(baseline_effect_association=association):
+                rng = np.random.default_rng(20261220)
+                rejections = 0
+                for _ in range(repetitions):
+                    y0 = np.clip(
+                        rng.normal(0.48, 0.10, size=n), 0.30, 0.65
+                    )
+                    if association == "random":
+                        effects = np.array(
+                            [tau_magnitude] * (n // 2)
+                            + [-tau_magnitude] * (n // 2)
+                        )
+                        rng.shuffle(effects)
+                    else:
+                        order = np.argsort(y0)
+                        effects = np.empty(n)
+                        if association == "positive":
+                            effects[order[: n // 2]] = -tau_magnitude
+                            effects[order[n // 2 :]] = tau_magnitude
+                        else:
+                            effects[order[: n // 2]] = tau_magnitude
+                            effects[order[n // 2 :]] = -tau_magnitude
+
+                    y1 = y0 + effects
+                    self.assertTrue(np.all((y0 >= 0.0) & (y0 <= 1.0)))
+                    self.assertTrue(np.all((y1 >= 0.0) & (y1 <= 1.0)))
+                    self.assertAlmostEqual(float(effects.mean()), 0.0)
+                    labels = np.zeros(n, dtype=int)
+                    labels[rng.permutation(n)[: n // 2]] = 1
+                    observed = np.where(labels == 1, y1, y0)
+                    estimate = observed[labels == 1].mean() - observed[labels == 0].mean()
+                    assignment_statistics = (
+                        observed @ high_masks.T - observed @ low_masks.T
+                    ) / (n // 2)
+                    p_value = np.mean(
+                        np.abs(assignment_statistics) >= abs(estimate) - 1e-12
+                    )
+                    rejections += p_value < 0.05
+
+                self.assertEqual(rejections, expected_rejections[association])
+                rate = rejections / repetitions
+                mcse = (rate * (1 - rate) / repetitions) ** 0.5
+                self.assertGreaterEqual(mcse, 0.0)
+
+
 if __name__ == "__main__":
     unittest.main()
