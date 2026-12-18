@@ -134,4 +134,4 @@ Keep VampireBCI implementation details only where required to explain provenance
 
 ## Current status
 
-**Paper I is in evidence-audit and scope-locking stage, not submission-ready.** The next action is Gate 1: recover and verify source provenance and resolve the event-definition discrepancy before expanding the results or polishing claims.
+**A complete working draft is committed at `manuscripts/PAPER_I_v0.3_PROVENANCE_IDENTIFIABILITY_AUDIT.tex`.** It is a derived-table provenance and identifiability audit, not a source-reconstructed study and not submission-ready. The draft reports the exact interval–flash-count coupling and downgrades unverified historical inferential claims. Gate 1 remains open: recover and verify source provenance, resolve the `DisplayResult`/`DisplayResults` and phase-specific event-definition discrepancy, and establish the original inclusion manifest. The draft should be revised if those materials become available; it does not claim raw-EDF reconstruction.
