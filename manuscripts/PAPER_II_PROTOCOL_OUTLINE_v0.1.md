@@ -8,7 +8,7 @@
 
 Paper II will describe a prospective experiment asking whether assignment to two complete, mean-matched post-response feedback-delay schedule regimens changes subsequent one-shot cue–action associative recall when the feedback-offset-to-recall interval is held constant.
 
-The paper must position this as a narrow task- and estimand-specific question. Prior work already examines feedback delay, timing variability, category learning, motor learning, and feedback-related memory. The proposed design is not the first study of feedback timing or timing variability.
+The paper must position this as a narrow task- and estimand-specific question. Prior work already examines feedback delay, timing variability, stimulus-offset timing, category learning, motor learning, and feedback-related memory. Worthy et al. (2013) is particularly relevant because its findings make stimulus-offset-to-feedback timing an explicit measurement concern. The proposed design is not the first study of feedback timing or timing variability.
 
 ## 2. Research question
 
@@ -45,6 +45,8 @@ This is the effect of assignment to the two complete schedule regimens under a f
 
 The protocol must retain distinct timestamps for:
 
+- cue/stimulus onset and offset;
+- response-choice display onset and offset;
 - response commitment;
 - feedback command;
 - software feedback marker;
@@ -97,6 +99,7 @@ The following remain open and must be specified from evidence and reviewed befor
 - episode cadence, response window, and feedback content;
 - counterbalancing and serial-position controls;
 - allocation generation, concealment, and reproducibility;
+- exact cue/stimulus and response-choice display onset/offset definitions, plus their temporal relationship to response commitment;
 - exact response-commitment and feedback-offset measurement;
 - physical display-timing validation, if claimed;
 - missing-outcome definitions and sensitivity analyses;
