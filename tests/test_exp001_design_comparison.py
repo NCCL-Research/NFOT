@@ -360,7 +360,7 @@ class Exp001ParallelSimulationTests(unittest.TestCase):
         rejections = 0
         for _ in range(n_repetitions):
             y0 = np.clip(
-                rng.normal(0.45, 0.10, size=n_participants), 0.15, 0.70
+                rng.normal(0.45, 0.10, size=n_participants), 0.30, 0.65
             )
             individual_effects = np.array(
                 [tau_magnitude] * (n_participants // 2)
