@@ -14,11 +14,11 @@ The following Git object IDs identify the files used for the committed-table aud
 | Statistical audit | `src/analysis/statistical_audit.py` | `20791c170e074de0eecd8419e599c077141085ea` |
 | Identifiability audit | `src/analysis/identifiability_audit.py` | `c0e07cf48941c6c41da51807a76ce96c625f5330` |
 | Paper I manuscript (after provenance clarification) | `manuscripts/PAPER_I_v0.3_PROVENANCE_IDENTIFIABILITY_AUDIT.tex` | `bdacfd2662243568b96f0f73a1a786e72408617d` |
-| Extraction timebase guard | `src/analysis/extract.py` | `8ca7555e900efb34d8847854d4a89604209b145e` |
+| Extraction timebase and Phase-2 pairing guard | `src/analysis/extract.py` | `269c3aeb5f71e1da0e82659c59c7ba6ba9251e7c` |
 | Pooling interface | `src/analysis/pool.py` | `3aca109717d79136c92b8935d2e15384623a086d` |
 | Dataset-integrity tests | `tests/test_paper_i_dataset_integrity.py` | `903b5587f0c107b77cff345c2708b2615fa6b433` |
 | Statistical reproduction tests | `tests/test_paper_i_statistical_reproduction.py` | `f2deb31e1ad6420e673b33214d848074698f89fa` |
-| Extraction timebase tests | `tests/test_extract_timebase.py` | `53604689c0fa4ad474192a552a4717c56139db0f` |
+| Extraction timebase, first-flash, and ambiguous-pairing tests | `tests/test_extract_timebase.py` | `d6cabf279df88961abb1a1f0a9d69c7117daaa0b` |
 
 The derived CSV is a historical analysis artifact. It is not re-extracted from EDF files by the commands below. The raw EDFs, trusted intermediate event exports, converter settings, source-level inclusion manifest, and historical execution environment are not present in the audited repository.
 
@@ -108,7 +108,7 @@ They sum to 444. The final bin includes the 15 s upper endpoint.
 
 The committed table contains `M_04`, `M_05`, `M_06`, and `M_09`–`M_20`. Both `M_07` and `M_08` are absent. The official bigP3BCI Study M description lists 21 participants overall. The exact subset-selection path and reasons for the difference require the source inclusion manifest and must not be inferred from the derived CSV.
 
-The official dataset's nominal EEG sample rate does not by itself establish the row period of an intermediate event-export CSV. The extraction helper now requires an explicit `sample_period_s`, but the historical table's original row-to-time mapping remains unverified.
+The official dataset's nominal EEG sample rate does not by itself establish the row period of an intermediate event-export CSV. The extraction helper now requires an explicit `sample_period_s`, uses the first `StimulusBegin` edge in a unique contiguous Phase-2 block, and rejects multiple candidate Phase-2 blocks. The historical table's original row-to-time mapping and event pairing remain unverified.
 
 ## 8. LaTeX build and PDF verification
 
@@ -128,8 +128,8 @@ The exact manuscript blob listed above was compiled by GitHub Actions from commi
 
 - Derived-table arithmetic, summary statistics, participant-level summaries, and the within-participant CR1 calculation have been independently recomputed.
 - Unit tests now cover the table's dimensions, observed participant IDs, incomplete M_19 block, timestamp identity, interval/flash alias, stored outcome agreement, histogram bin counts, extraction timebase handling, statistical estimates, and rank deficiency.
-- GitHub Actions run [#50311424350](https://github.com/NCCL-Research/NFOT/actions/runs/50311424350), for commit `21ef4e879460471f0438dab1b852c26f248e3527`, completed successfully. The `Run unit tests` step passed using `python -m unittest discover -s tests -v`. That run includes the dataset-integrity, CR1/statistical-reproduction, identifiability, and extraction-timebase tests. Later commits through the latest reproducibility and simulation-doc updates changed documentation only; the current latest `main` push is still running its own CI workflow.
-- The LaTeX manuscript has not been compiled in a clean TeX environment.
+- GitHub Actions run [#50314997806](https://github.com/NCCL-Research/NFOT/actions/runs/50314997806), for commit `077619951146b122d4dcc2f12d9eb45c5cf85fbd`, completed successfully. The `Run unit tests` step passed using `python -m unittest discover -s tests -v`. This run includes the dataset-integrity, CR1/statistical-reproduction, identifiability, extraction timebase, first-flash selection, and ambiguous Phase-2 pairing tests. The LaTeX build and tests are verified on their respective successful commits; subsequent updates to reproducibility/review prose do not change manuscript source or analysis code.
+- The LaTeX manuscript compiled successfully in GitHub Actions build [#50312694984](https://github.com/NCCL-Research/NFOT/actions/runs/50312694984); the resulting 12-page PDF was downloaded, rendered and visually checked.
 - No source-level EDF reconstruction or inclusion-manifest reconciliation has been completed.
 
 This record is intended to make the analysis rerunnable without overstating what the available source artifacts establish.
