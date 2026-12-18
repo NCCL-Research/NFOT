@@ -49,11 +49,11 @@ class EventExtractionTimebaseTests(unittest.TestCase):
 
     def test_multiple_phase_two_blocks_before_feedback_are_rejected(self):
         frame = pd.DataFrame({
-            "PhaseInSequence": [1, 2, 2, 3, 3, 2, 2, 3, 3, 0],
-            "StimulusBegin":   [0, 1, 0, 0, 0, 0, 1, 0, 0, 0],
-            "DisplayResult":   [0, 0, 0, 0, 1, 0, 0, 0, 1, 0],
-            "CurrentTarget":   [0, 9, 9, 9, 9, 9, 9, 9, 9, 0],
-            "SelectedTarget":  [0, 0, 0, 0, 9, 0, 0, 0, 9, 0],
+            "PhaseInSequence": [1, 2, 2, 3, 3, 2, 2, 1, 2, 2, 3, 3, 0],
+            "StimulusBegin":   [0, 1, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0],
+            "DisplayResult":   [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0],
+            "CurrentTarget":   [0, 9, 9, 9, 9, 9, 9, 0, 9, 9, 9, 9, 0],
+            "SelectedTarget":  [0, 0, 0, 0, 9, 0, 0, 0, 0, 0, 9, 9, 0],
         })
         with self.assertRaisesRegex(ExtractionError, "multiple preceding Phase-2 blocks"):
             extract_trials_from_frame(frame, ExtractionConfig(sample_period_s=0.1))
