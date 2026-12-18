@@ -72,3 +72,9 @@ Human-participant data collection requires qualified adult supervision and all a
 ## Citation
 
 See [CITATION.cff](CITATION.cff) and the [Zenodo record](https://zenodo.org/records/23140358).
+
+## Publication programme
+
+- **Paper I — historical measurement audit:** [working manuscript](manuscripts/PAPER_I_v0.3_PROVENANCE_IDENTIFIABILITY_AUDIT.tex) · [review report](src/docs/PAPER_I_REVIEW_2026-12-18.md). The manuscript is a derived-table provenance and identifiability audit; it is not source-reconstructed or submission-ready.
+- **Paper II — prospective feedback-schedule and associative-recall study:** [protocol outline](manuscripts/PAPER_II_PROTOCOL_OUTLINE_v0.1.md) · [literature map](src/docs/PAPER_II_LITERATURE_MAP.md). This remains protocol development, not a completed experiment. The schedule comparison does not isolate variance alone because the regimens also differ in support and range.
+
