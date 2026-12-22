@@ -1,5 +1,7 @@
 import unittest
 
+import pandas as pd
+
 from src.analysis.allocation_generators import (
     generate_block_crossover_allocation,
     generate_episode_block_allocation,
