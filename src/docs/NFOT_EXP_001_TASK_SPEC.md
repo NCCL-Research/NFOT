@@ -90,7 +90,7 @@ The following are open design decisions, not implementation details to improvise
 - cue exposure duration and response deadline;
 - feedback wording, symbols, duration, and legibility criteria;
 - recall prompt format, response deadline, and deterministic scoring rule;
-- number of episodes, block size, inter-episode interval, and session duration;
+- number of episodes (must be even under the selected exact within-participant delay-balance rule), block size, inter-episode interval, and session duration;
 - item-to-condition counterbalancing and serial-position balance;
 - participant-level fixed-size complete-randomization algorithm, within-participant delay-value balancing, and seed/sequence storage;
 - missing-outcome handling and technical exclusion rules;
@@ -110,7 +110,7 @@ The earlier 45-second episode cadence is provisional. Verify that the maximum de
 ## 7. Randomization and analysis requirements
 
 - Randomize participants by fixed-size complete randomization: for an even planned sample of at least four, use a seeded random permutation of participant IDs and assign exactly half to each regimen. The current allocation helper implements no stratification or permuted blocks; any such future change requires coordinated protocol, code, and test updates.
-- Keep the assigned schedule fixed for that participant. Randomize/balance the two delay values within the participant's assigned schedule, only after each response commitment.
+- Keep the assigned schedule fixed for that participant. Generate a balanced, seeded per-participant delay sequence with `generate_parallel_regimen_delay_sequence`; conceal each upcoming value and apply/reveal it to the task only after response commitment.
 - Preserve participant allocation, delay sequence, seeds, and all assignment metadata.
 - The primary randomization test must permute participant-level schedule assignments according to the actual participant allocation procedure. Episodes must never be permuted as if they were independent participants.
 - Report participant and episode denominators, missingness, achieved delay distributions, feedback duration, timing failures, and participant-level outcome distributions.
