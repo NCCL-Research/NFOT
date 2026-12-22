@@ -58,6 +58,28 @@ class AllocationGeneratorTests(unittest.TestCase):
                 allocations, episodes_per_participant=8, seed=3
             )
 
+    def test_parallel_regimen_sequence_rejects_malformed_allocations(self):
+        valid = generate_parallel_group_allocation(
+            [f"P{i:02d}" for i in range(4)], seed=2
+        )
+        with self.assertRaisesRegex(ValueError, "missing columns"):
+            generate_parallel_regimen_delay_sequence(
+                valid[["participant_id"]], episodes_per_participant=8, seed=3
+            )
+
+        duplicate_ids = pd.concat([valid, valid.iloc[[0]]], ignore_index=True)
+        with self.assertRaisesRegex(ValueError, "one row per participant"):
+            generate_parallel_regimen_delay_sequence(
+                duplicate_ids, episodes_per_participant=8, seed=3
+            )
+
+        invalid_condition = valid.copy()
+        invalid_condition.loc[0, "assigned_condition"] = "unknown"
+        with self.assertRaisesRegex(ValueError, "low_spread/high_spread"):
+            generate_parallel_regimen_delay_sequence(
+                invalid_condition, episodes_per_participant=8, seed=3
+            )
+
     def test_episode_block_condition_and_delay_balance(self):
         df = generate_episode_block_allocation(
             ["P01", "P02"], n_blocks=3, episodes_per_block=8, seed=9
