@@ -51,7 +51,8 @@ class AllocationGeneratorTests(unittest.TestCase):
         allocations = generate_parallel_group_allocation(
             [f"P{i:02d}" for i in range(4)], seed=2
         )
-        allocations.loc[allocations.index[0], "assigned_condition"] = "low_spread"
+        high_index = allocations.index[allocations["assigned_condition"] == "high_spread"][0]
+        allocations.loc[high_index, "assigned_condition"] = "low_spread"
         with self.assertRaisesRegex(ValueError, "1:1"):
             generate_parallel_regimen_delay_sequence(
                 allocations, episodes_per_participant=8, seed=3
