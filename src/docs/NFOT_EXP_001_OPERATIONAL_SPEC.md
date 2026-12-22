@@ -37,7 +37,7 @@ No effect size or direction is asserted from the historical dataset.
 
 ## 3. Randomized schedules
 
-Each participant is randomized once, before the session, to the low- or high-dispersion schedule and remains in that group throughout the session. Within the assigned schedule, each eligible episode's delay value is selected according to a pre-generated balanced sequence only after the participant has committed their response. The future delay must not be disclosed before commitment.
+Each participant is randomized once, before the session, to the low- or high-dispersion schedule and remains in that group throughout the session. Within the assigned schedule, each eligible episode's delay value comes from a pre-generated balanced sequence but is applied to the task only after the participant has committed their response. The future delay must not be disclosed before commitment.
 
 | Schedule | Assigned delay values | Planned mean | Planned population SD |
 |---|---:|---:|---:|
