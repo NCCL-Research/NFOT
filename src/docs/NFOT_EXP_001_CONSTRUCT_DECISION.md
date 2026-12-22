@@ -42,7 +42,7 @@ EXP-001 can test whether assignment to its specified post-response feedback-dela
 | Low dispersion | 1.9 s and 2.1 s, equally often | 2.0 s | 0.1 s |
 | High dispersion | 0.5 s and 3.5 s, equally often | 2.0 s | 1.5 s |
 
-Participants are randomized once and remain in one regimen for the full session. The allocation helper implements fixed-size complete randomization: for an even sample of at least four participants, a seeded permutation assigns exactly half to each regimen. It does not implement stratification or permuted blocks. Within each participant, the two delay values are balanced across episodes and the upcoming value is not disclosed to the participant before response commitment.
+Participants are randomized once and remain in one regimen for the full session. The allocation helper implements fixed-size complete randomization: for an even sample of at least four participants, a seeded permutation assigns exactly half to each regimen. It does not implement stratification or permuted blocks. Within each participant, the two delay values are balanced across episodes using `generate_parallel_regimen_delay_sequence`, which requires an even episode count and produces allocation metadata only. The task runtime must conceal each upcoming value and apply it only after response commitment; the helper does not implement that runtime behavior.
 
 The primary outcome is one-shot binary accuracy on cue–action associative recall. The primary clock is 20 seconds after feedback offset. Therefore, commitment-to-recall elapsed time varies with the assigned delay and feedback duration. The two schedules also differ in individual delay support and range, so the contrast is an effect of the complete regimens, not an isolated effect of mathematical variance.
 
@@ -79,6 +79,7 @@ The operational specification, task specification, prospective protocol, design 
 This decision does not resolve:
 
 - the exact software event/callback that constitutes response commitment;
+- implementation of task-runtime concealment and application of the pre-generated episode delay only after response commitment;
 - the feedback-onset measurement implementation and its physical timing validation, if physical timing is claimed;
 - the cue/stimulus and choice-display state during the delay and the relationship of their offsets to response commitment;
 - the cue/action stimulus bank, episode count, response windows, feedback display duration, recall format, scoring, and item counterbalancing;
