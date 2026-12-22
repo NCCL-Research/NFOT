@@ -61,7 +61,7 @@ This fixes the post-feedback retention interval. Commitment-to-recall time varie
 - Allocate participants using fixed-size complete randomization: for an even planned sample of at least four, apply a seeded random permutation of participant IDs and assign exactly half to each regimen. The current helper does not implement stratification or permuted blocks.
 - Preserve input participant-ID order, allocation seed, generated assignment, and protocol version.
 - Keep each participant in their assigned schedule for the full session.
-- Balance the two delay values within each participant.
+- Balance the two delay values within each participant; the selected sequence helper requires an even episode count and uses a seeded shuffle.
 - Instantiate the episode delay only after response commitment.
 - Counterbalance item sets and serial position across groups.
 - Keep feedback content, layout, and intended duration identical.
