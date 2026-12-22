@@ -106,7 +106,7 @@ The full review must also examine feedback-delay interval contents and working-m
 The following remain open and must be specified from evidence and reviewed before any confirmatory protocol is frozen:
 
 - stimulus bank, cue/action mapping, and item equivalence;
-- number of episodes and the basis for selecting it;
+- number of episodes and the basis for selecting it (the current exact within-participant delay-balance rule requires an even episode count);
 - episode cadence, response window, and feedback content;
 - counterbalancing and serial-position controls;
 - fixed-size complete participant randomization, concealment, and reproducibility (the current helper assigns exactly half to each group using a seeded permutation; it does not implement stratification or permuted blocks);
