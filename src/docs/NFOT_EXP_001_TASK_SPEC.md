@@ -1,7 +1,7 @@
 # NFOT-EXP-001: Task and Protocol Specification
 
 **Status:** design specification in progress; not preregistered; not ethics-approved; not authorized for participant data collection  
-**Protocol version:** 0.2-draft  
+**Protocol version:** 0.3-draft  
 **Purpose:** convert the existing prospective feedback-dispersion proposal into an implementable, testable protocol while making unresolved design decisions explicit.
 
 ## 1. Research question
@@ -9,6 +9,8 @@
 At a matched planned mean post-response feedback delay, does assignment to a low-dispersion versus high-dispersion feedback-delay schedule change subsequent cue–action association recall in the specified learning task?
 
 This is a question about the causal effect of **assigned feedback-delay schedules in this task**. It is not a test of a neural mechanism, a universal law of learning, or clinical benefit.
+
+**Construct boundary:** the manipulated interval is response commitment to feedback presentation onset. EXP-001 is a related prospective operational test motivated by NFOT; it does not directly operationalize or validate the historical Write-Back Gap, which is defined from its own historical task-event markers. Keep the two intervals separately named in all data, analyses, and manuscripts.
 
 ## 2. Experimental contrast
 
@@ -21,7 +23,7 @@ The current candidate schedules are:
 
 Feedback content and intended display duration are to be identical across conditions. The earlier 500 ms duration is a candidate setting, not yet a validated confirmatory setting.
 
-The assigned delay is measured from a precisely specified response-commitment event to a precisely specified feedback event. The implementation must retain distinct timestamps for:
+The assigned treatment interval begins at the immutable response-commitment event where the selected response is accepted and locked, and ends at feedback presentation onset. Let the assigned target be \(d_{ij}\), and the achieved interval be \(D_{ij}=t_{f,on,ij}-t_{c,ij}\). The implementation record must name the exact commitment event and feedback-onset event, and must distinguish a software presentation marker from a validated physical display-onset measurement. Retain distinct timestamps for:
 - cue/stimulus onset and offset;
 - response-choice display onset and offset;
 - response commitment;
@@ -30,7 +32,7 @@ The assigned delay is measured from a precisely specified response-commitment ev
 - measured physical display onset, if available;
 - measured physical display offset, if available.
 
-Do not assume the relevant stimulus offset is identical to response commitment. Worthy et al. (2013) found stimulus-offset-to-feedback timing to be important in a category-learning task. Before protocol freeze, specify which displayed item/array defines stimulus offset in this task, how that event is measured, and whether its interval to feedback is held constant or otherwise balanced across assigned schedules. This is an unresolved design requirement, not a post hoc adjustment.
+Do not assume the relevant stimulus offset is identical to response commitment. Stimulus offset remains a separately measured event and is not the origin of the EXP-001 manipulation. Before protocol freeze, specify which displayed item/array defines stimulus offset, how it is measured, and its temporal relationship to response commitment and feedback across the schedules. This is an unresolved design requirement, not a post hoc adjustment. Worthy et al. (2013) motivates measuring this relationship; it does not change the selected response-commitment origin.
 
 A software callback is not physical display onset. Any physical timing claim requires an appropriate measurement and synchronization procedure, with uncertainty reported.
 
@@ -40,7 +42,7 @@ Each learning episode is intended to follow this order:
 
 1. Present one cue and a fixed set of response alternatives.
 2. Record the participant's response and immutable response-commitment timestamp.
-3. Only after commitment, reveal/assign the episode's feedback schedule and delay.
+3. Only after commitment, let the task software instantiate the episode's delay from the concealed, balanced sequence within the participant's already assigned regimen; do not expose the upcoming delay to the participant before commitment.
 4. Present standardized feedback communicating the correct cue–action association, irrespective of whether the initial response was correct.
 5. Present one recall prompt for that cue–action association at the predeclared interval after feedback offset.
 6. Record the recall response and score it against a pre-generated answer key.
@@ -50,6 +52,8 @@ The current primary-clock proposal is **20.0 seconds after measured feedback off
 ## 4. Primary outcome and candidate estimand
 
 **Primary outcome:** binary correctness (0/1) on the one-shot cue–action association recall prompt.
+
+**Primary hypothesis:** non-directional. The null is the sharp randomization null of no effect of regimen assignment on any participant-episode recall outcome; the alternative is that the participant-average outcome differs between regimens (\(\Delta_{\mathrm{regimen}}\ne0\)). The analysis is two-sided; neither regimen is presumed superior.
 
 ### Primary design decision
 
@@ -88,7 +92,7 @@ The following are open design decisions, not implementation details to improvise
 - recall prompt format, response deadline, and deterministic scoring rule;
 - number of episodes, block size, inter-episode interval, and session duration;
 - item-to-condition counterbalancing and serial-position balance;
-- participant-level allocation algorithm, any prespecified stratification, within-participant delay-value balancing, and seed/sequence storage;
+- participant-level fixed-size complete-randomization algorithm, within-participant delay-value balancing, and seed/sequence storage;
 - missing-outcome handling and technical exclusion rules;
 - timing event definitions for cue/stimulus and choice-display onset/offset, response commitment, feedback, and recall; device, clock source, synchronization, and measurement uncertainty;
 - stopping rule and smallest effect of scientific interest.
@@ -105,7 +109,7 @@ The earlier 45-second episode cadence is provisional. Verify that the maximum de
 
 ## 7. Randomization and analysis requirements
 
-- Randomize participants to one schedule, using a reproducible allocation procedure with any stratification variables declared in advance.
+- Randomize participants by fixed-size complete randomization: for an even planned sample of at least four, use a seeded random permutation of participant IDs and assign exactly half to each regimen. The current allocation helper implements no stratification or permuted blocks; any such future change requires coordinated protocol, code, and test updates.
 - Keep the assigned schedule fixed for that participant. Randomize/balance the two delay values within the participant's assigned schedule, only after each response commitment.
 - Preserve participant allocation, delay sequence, seeds, and all assignment metadata.
 - The primary randomization test must permute participant-level schedule assignments according to the actual participant allocation procedure. Episodes must never be permuted as if they were independent participants.
@@ -115,7 +119,7 @@ The earlier 45-second episode cadence is provisional. Verify that the maximum de
 - Predefine the primary missing-outcome strategy and technical exclusions.
 - Report effect estimates and uncertainty, not only p-values.
 
-The current `src/analysis/prospective_analysis.py` implements the selected participant-randomized parallel-group analysis. It validates one assigned condition per participant and 1:1 participant allocation, then calculates participant-level recall proportions and performs participant-level randomization inference. It refuses incomplete recall outcomes; a missing-data strategy and sensitivity analyses remain to be specified. The code is an initial implementation, not a substitute for broader operating-characteristic validation.
+The current `src/analysis/prospective_analysis.py` implements the selected participant-randomized parallel-group analysis. It validates one assigned condition per participant and 1:1 participant allocation, then calculates participant-level recall proportions and performs two-sided participant-level randomization inference. The participant allocation helper uses a seeded permutation and assigns exactly half of the participant IDs to each group; the primary randomization test preserves that fixed group size. The episode-delay sequence is a separate within-participant balancing operation. Neither procedure makes historical WBG the manipulated interval. It refuses incomplete recall outcomes; a missing-data strategy and sensitivity analyses remain to be specified. The code is an initial implementation, not a substitute for broader operating-characteristic validation.
 
 ## 8. Sample size
 
