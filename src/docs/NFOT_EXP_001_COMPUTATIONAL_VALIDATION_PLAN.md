@@ -1,7 +1,7 @@
 # NFOT-EXP-001: Computational Validation Plan
 
 **Status:** implementation reconciliation and remaining validation plan; synthetic validation is partially implemented, but no results in this document establish empirical properties of human memory  
-**Branch:** `main`  
+**Branch note:** verify the active branch and commit SHA when reproducing this plan; the document describes the selected primary design rather than a branch-specific code snapshot.  
 **Purpose:** validate the proposed experimental design and analysis before choosing a confirmatory sample size or collecting participant data.
 
 ## 1. Why computational validation is needed
