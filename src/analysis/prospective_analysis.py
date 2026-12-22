@@ -2,8 +2,7 @@
 
 The participant is the randomization and analysis unit. Each participant must
 appear in exactly one assigned schedule. Episodes are nested repeated measures.
-This script refuses missing recall outcomes; missing-data handling and
-sensitivity analyses must be prespecified before confirmatory use.
+The input `feedback_delay_s` is the achieved response-commitment-to-feedback-onset interval on a dataset-declared timebase. This script cannot verify the raw event provenance or whether the onset is a physical measurement rather than a software marker. It refuses missing recall outcomes; missing-data handling and sensitivity analyses must be prespecified before confirmatory use.
 """
 from __future__ import annotations
 
@@ -160,6 +159,16 @@ def analyze(
         "analysis_unit": "participant",
         "n_participants": int(len(participants)),
         "n_episodes": int(len(df)),
+        "manipulated_interval": "response_commitment_to_feedback_presentation_onset",
+        "historical_wbg_operationalized": False,
+        "achieved_delay_definition": (
+            "feedback_delay_s is the achieved response-commitment-to-feedback-onset "
+            "interval on the dataset-declared timebase."
+        ),
+        "timing_provenance_warning": (
+            "This analysis does not verify raw event provenance or distinguish validated "
+            "physical feedback onset from a software presentation marker."
+        ),
         "primary_estimand": (
             "Equal-participant-weighted difference in mean participant recall proportion "
             "(high_spread minus low_spread), by randomized assignment."
@@ -174,9 +183,11 @@ def analyze(
         "missing_recall_outcomes": int(df["recall_correct"].isna().sum()),
         "interpretation_limit": (
             "This is the effect of assignment to the two complete timing schedules under "
-            "a fixed 20-second post-feedback recall interval. The schedules differ in "
-            "support/range as well as dispersion; this is not an isolated variance effect "
-            "or evidence of a neural mechanism."
+            "a fixed 20-second post-feedback recall interval. The manipulated interval is "
+            "response commitment to feedback presentation onset, not historical WBG. The "
+            "schedules differ in support/range as well as dispersion; this is not an isolated "
+            "variance effect or evidence of a neural mechanism. The feedback_delay_s input "
+            "must be documented on its declared software or physical timebase."
         ),
         "missing_data_warning": (
             "The primary estimator refuses missing recall outcomes. This script does not "
