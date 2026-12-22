@@ -13,6 +13,8 @@
 - `src/analysis/power_sensitivity.py` provides a separate trial-level scenario simulator for the parallel-group design. It generates balanced delay sequences within participants and aggregates trial outcomes to participant recall proportions. Its current outcome model does not separately model effects of the individual delay values, item difficulty, practice/fatigue, timing error, or missingness.
 - `tests/test_prospective_analysis.py` and `tests/test_exp001_design_comparison.py` cover core input validation, reproducibility, participant-level inference, selected null-calibration scenarios, bootstrap coverage, Monte Carlo uncertainty reporting, partial-missingness availability, and the assumed adherence attenuation. Passing tests do not establish validity across all plausible data-generating processes.
 
+**Selected manipulated interval:** response commitment to feedback presentation onset. The synthetic simulator applies a regimen-level assumed effect and does not model this interval as an event-level timing process; it does not manipulate or validate historical WBG. The participant-allocation helper uses fixed-size complete randomization (seeded permutation with exactly half assigned to each group), not stratification or permuted blocks.
+
 **Remaining work:** extend and validate the selected parallel-group simulator under broader, explicitly documented scenarios; add tests for timing and allocation properties; assess Monte Carlo uncertainty; and decide whether alternative allocation designs merit implementation as comparison benchmarks. Any alternative must have its own allocation engine, estimand, and matching analysis. Do not compare power across designs as if they target identical estimands.
 
 ## 2. Validation questions
