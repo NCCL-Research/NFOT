@@ -34,6 +34,7 @@ The current `src/analysis/prospective_analysis.py` implements the selected paral
 The protocol and task materials remain drafts. The cadence, stimulus bank, item counts, response windows, counterbalancing details, missing-data strategy, and timing-validation procedure must be frozen before any confirmatory protocol. `src/analysis/exp001_design_comparison.py` is the current synthetic operating-characteristic simulator for the selected parallel-group design; it includes participant and item heterogeneity, a simple practice trend, regimen-effect assumptions, adherence attenuation, missing-outcome availability, participant randomization inference, and participant bootstrap intervals. Its outputs remain assumption-based and do not establish empirical power or a sample-size recommendation. It does not yet simulate event-level physical timing, timing measurement error, explicit feedback-credit assignment, or the cognitive contents of the delay interval. `src/analysis/power_sensitivity.py` is a simpler, separate trial-level scenario simulator; it should not be confused with the more complete current study-level simulator.
 
 Read:
+- [Manipulated-interval / construct-boundary decision](src/docs/NFOT_EXP_001_CONSTRUCT_DECISION.md)
 - [Primary allocation decision](src/docs/NFOT_EXP_001_DESIGN_DECISION.md)
 - [Primary recall-clock decision](src/docs/NFOT_EXP_001_CLOCK_DECISION.md)
 - [Prospective protocol draft](src/docs/PROSPECTIVE_TIMING_EXPERIMENT.md)
