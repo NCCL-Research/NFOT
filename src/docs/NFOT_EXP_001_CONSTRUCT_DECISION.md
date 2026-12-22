@@ -63,7 +63,7 @@ Participants are the randomization and primary analysis units. Episodes are repe
 
 ## Required consistency across repository materials
 
-The operational specification, task specification, prospective protocol, design and clock decisions, data dictionary, analysis output, README, and Paper II outline must all:
+The operational specification, EXP-001 task specification, abstract-symbol task specification, prospective protocol, design and clock decisions, data dictionary, analysis output, README, Paper II outline and literature map, design-comparison plan, and publication programme must all:
 
 1. name response commitment to feedback presentation onset as the manipulated interval;
 2. distinguish assigned target delay from achieved delay;
