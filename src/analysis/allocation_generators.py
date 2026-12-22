@@ -42,6 +42,60 @@ def generate_parallel_group_allocation(
     })
 
 
+def generate_parallel_regimen_delay_sequence(
+    participant_allocations: pd.DataFrame,
+    episodes_per_participant: int,
+    seed: int = 20261213,
+) -> pd.DataFrame:
+    """Generate balanced episode-delay metadata within each fixed participant regimen.
+
+    This creates an allocation sequence, not a task runtime or timing controller.
+    The future delay must remain concealed from participants and must not be
+    applied until after response commitment. An even episode count is required
+    so both delay values occur equally often within every participant.
+    """
+    required = {"participant_id", "assigned_condition"}
+    missing = required - set(participant_allocations.columns)
+    if missing:
+        raise ValueError(f"participant_allocations is missing columns: {sorted(missing)}")
+    if isinstance(episodes_per_participant, bool) or not isinstance(episodes_per_participant, (int, np.integer)):
+        raise ValueError("episodes_per_participant must be an integer")
+    if episodes_per_participant < 2 or episodes_per_participant % 2:
+        raise ValueError("episodes_per_participant must be even and >= 2")
+
+    allocations = participant_allocations[["participant_id", "assigned_condition"]].copy()
+    if allocations.isna().any().any():
+        raise ValueError("participant allocation fields cannot be missing")
+    allocations["participant_id"] = allocations["participant_id"].astype(str)
+    allocations["assigned_condition"] = allocations["assigned_condition"].astype(str)
+    if allocations["participant_id"].duplicated().any():
+        raise ValueError("participant allocation must contain one row per participant")
+    if allocations.empty or not set(allocations["assigned_condition"]).issubset({"low_spread", "high_spread"}):
+        raise ValueError("participant allocation must contain low_spread/high_spread assignments")
+    counts = allocations["assigned_condition"].value_counts()
+    if set(counts.index) != {"low_spread", "high_spread"} or counts["low_spread"] != counts["high_spread"]:
+        raise ValueError("participant allocation must be 1:1 between both regimens")
+
+    rng = np.random.default_rng(seed)
+    rows: list[dict] = []
+    for participant in allocations.itertuples(index=False):
+        delays = np.tile(
+            LOW_DELAYS if participant.assigned_condition == "low_spread" else HIGH_DELAYS,
+            episodes_per_participant // 2,
+        )
+        rng.shuffle(delays)
+        for episode_no, delay in enumerate(delays.tolist(), start=1):
+            rows.append({
+                "participant_id": participant.participant_id,
+                "episode_id": f"{participant.participant_id}-E{episode_no:04d}",
+                "episode_in_session": episode_no,
+                "assigned_condition": participant.assigned_condition,
+                "assigned_delay_s": float(delay),
+                "sequence_seed": int(seed),
+            })
+    return pd.DataFrame(rows)
+
+
 def generate_episode_block_allocation(
     participant_ids: Sequence[str],
     n_blocks: int,
