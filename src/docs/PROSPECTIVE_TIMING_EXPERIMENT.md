@@ -13,7 +13,7 @@ Use a 1:1 participant-randomized parallel-group design. Each participant remains
 | Low dispersion | 1.9 s and 2.1 s, equally often | 2.0 s | 0.1 s |
 | High dispersion | 0.5 s and 3.5 s, equally often | 2.0 s | 1.5 s |
 
-Within each participant's assigned regimen, balance the two delay values across episodes. Assign the episode delay only after response commitment. Feedback duration is provisionally 500 ms in both groups. Keep feedback content and presentation identical.
+Within each participant's assigned regimen, balance the two delay values across episodes using the seeded metadata helper `generate_parallel_regimen_delay_sequence`. The helper requires an even number of episodes and does not implement task-runtime concealment or timing. The task must keep each upcoming value concealed from the participant and apply it only after response commitment. Feedback duration is provisionally 500 ms in both groups. Keep feedback content and presentation identical.
 
 The two schedules differ in support and range as well as dispersion. This is a comparison of complete schedule regimens, not an isolated causal manipulation of variance independent of the individual delay values.
 
