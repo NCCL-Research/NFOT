@@ -1,8 +1,8 @@
 # NFOT prospective experiment: randomized feedback-delay schedule regimens
 
 **Status:** protocol proposal for computational and design review; not a completed or approved human-subjects study.  
-**Version:** 1.3-draft  
-**Primary question:** At the same planned mean feedback delay, does assignment to one of two discrete post-response feedback-delay schedules change subsequent cue–action associative recall when recall is tested 20 seconds after measured feedback offset?
+**Version:** 1.4-draft  
+**Primary question:** At the same planned mean response-commitment-to-feedback-onset delay, does assignment to one of two discrete post-response feedback-delay schedules change subsequent cue–action associative recall when recall is tested 20 seconds after measured feedback offset?
 
 ## 1. Design
 
@@ -16,6 +16,10 @@ Use a 1:1 participant-randomized parallel-group design. Each participant remains
 Within each participant's assigned regimen, balance the two delay values across episodes. Assign the episode delay only after response commitment. Feedback duration is provisionally 500 ms in both groups. Keep feedback content and presentation identical.
 
 The two schedules differ in support and range as well as dispersion. This is a comparison of complete schedule regimens, not an isolated causal manipulation of variance independent of the individual delay values.
+
+**Construct boundary:** EXP-001 is a related prospective operational test motivated by NFOT. Its manipulated interval is response commitment to feedback presentation onset; it is not the historical Write-Back Gap (WBG), which retains its own event-marker definition and provenance limitations. Do not use EXP-001 outcomes to claim that historical WBG has been directly manipulated or validated.
+
+For participant \(i\), episode \(j\), define the immutable response-commitment time as \(t_{c,ij}\), feedback presentation onset as \(t_{f,on,ij}\), assigned target delay as \(d_{ij}\), and achieved delay as \(D_{ij}=t_{f,on,ij}-t_{c,ij}\). When physical onset is not independently measured, label the achieved interval as software-marker-anchored and identify the marker; do not report it as physical display timing.
 
 ## 2. Recall clock and primary estimand
 
@@ -32,6 +36,8 @@ Primary outcome: binary accuracy on one-shot cue–action associative recall.
 Primary estimand: equal-participant-weighted intention-to-treat difference in mean participant recall proportion, high-dispersion assignment minus low-dispersion assignment. Participants are the independent randomized units; episodes are repeated observations nested within participants.
 
 The estimand is the effect of assignment to the two complete schedule regimens under this fixed post-feedback horizon. It does not identify a neural mechanism or a pure variance effect.
+
+Primary hypothesis: two-sided and non-directional. Under the sharp randomization null, assignment has no effect on any participant-episode recall outcome; the alternative is \(\Delta_{\mathrm{regimen}}\ne0\). No direction is prespecified.
 
 ## 3. Trial sequence
 
@@ -60,7 +66,7 @@ A software callback or display command is not a measurement of physical display 
 
 ## 5. Assignment, counterbalancing, and controls
 
-- Randomize participants 1:1 using a reproducible procedure; preserve the seed and allocation sequence.
+- Randomize participants by fixed-size complete randomization: for an even planned sample of at least four, use a seeded permutation and assign exactly half to each regimen. The current allocation helper does not implement stratification or permuted blocks. Preserve the input ID order, seed, allocation output, and protocol version.
 - Keep assignment fixed for the participant's full session.
 - Balance the two delay values within each participant.
 - Counterbalance cue–action item sets, item difficulty, foil similarity, and serial position across groups.
@@ -76,7 +82,7 @@ Required columns for `src/analysis/prospective_analysis.py`:
 - `episode_id` (unique within participant)
 - `assigned_condition` (`low_spread` or `high_spread`, constant within participant)
 - `assigned_delay_s`
-- `feedback_delay_s` (achieved delay on the declared timebase)
+- `feedback_delay_s` (achieved response-commitment-to-feedback-onset interval on the declared timebase; identify whether the endpoint is a validated physical measurement or a software presentation marker)
 - `feedback_duration_s`
 - `recall_correct` (0/1; missing values must be retained and reported)
 
@@ -86,7 +92,7 @@ Primary analysis: calculate one recall proportion per participant, then compare 
 
 The current analysis implementation refuses incomplete recall outcomes. This is an explicit limitation, not a missing-data solution. A missing-outcome strategy and sensitivity analyses must be prespecified before confirmatory use. Do not silently code missing responses as incorrect or present complete-case results as unbiased without justified assumptions.
 
-Achieved delay is a manipulation check, not the randomized treatment. Do not replace assigned condition with achieved delay in the primary intention-to-treat analysis.
+Achieved delay is a manipulation check, not the randomized treatment. Do not replace assigned condition with achieved delay in the primary intention-to-treat analysis. The randomized treatment is assignment to the complete participant-level schedule regimen; episode-level values are assigned targets, while `feedback_delay_s` records achieved timing on its declared timebase.
 
 ## 7. Task specification still to freeze
 
@@ -113,7 +119,7 @@ Compare alternative designs only with design-appropriate estimands and tests. Do
 - Failed separation of achieved schedule means or dispersions means the intended manipulation was not delivered.
 - Differential missingness, timing error, floor/ceiling performance, or condition-specific task disruption may undermine interpretation.
 
-A positive result would support an effect of assignment to these schedules on this recall task only. It would not validate NFOT as a general theory, establish a neural mechanism, demonstrate P300-BCI performance enhancement, or establish clinical benefit.
+A positive result would support an effect of assignment to these schedules on this recall task only. It would be evidence about this related post-response operational test, not direct validation of historical WBG. It would not validate NFOT as a general theory, establish a neural mechanism, demonstrate P300-BCI performance enhancement, or establish clinical benefit.
 
 ## 10. Human-participant safeguards
 
