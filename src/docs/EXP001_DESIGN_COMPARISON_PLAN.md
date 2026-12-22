@@ -5,7 +5,7 @@
 
 ## 1. Comparison principle
 
-The primary design has since been selected as participant-randomized 1:1 parallel groups. This document now serves as a design-specific operating-characteristic and stress-test plan for that selected design. Episode-randomized and block-randomized alternatives remain historical design-comparison benchmarks only; they do not replace the selected primary design without a documented decision revision.
+The primary design has since been selected as participant-randomized 1:1 parallel groups. The manipulated interval is response commitment to feedback presentation onset; EXP-001 is a related prospective operational test motivated by NFOT, not a direct manipulation or validation of historical WBG. Assigned delay and achieved timing are distinct, and physical feedback-onset timing must not be inferred from a command or software marker. This document now serves as a design-specific operating-characteristic and stress-test plan for that selected design. Episode-randomized and block-randomized alternatives remain historical design-comparison benchmarks only; they do not replace the selected primary design without a documented decision revision.
 
 Do **not** compare their power numbers as though all three designs estimate an identical treatment effect. Their assignment units, exposure histories, and causal estimands differ. Each design needs:
 
