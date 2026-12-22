@@ -6,13 +6,13 @@
 
 ## 1. Proposed contribution
 
-Paper II will describe a prospective experiment asking whether assignment to two complete, mean-matched post-response feedback-delay schedule regimens changes subsequent one-shot cue–action associative recall when the feedback-offset-to-recall interval is held constant.
+Paper II will describe a prospective experiment asking whether assignment to two complete, mean-matched post-response feedback-delay schedule regimens changes subsequent one-shot cue–action associative recall when the feedback-offset-to-recall interval is held constant. The manipulated interval is response commitment to feedback presentation onset. This is a related operational test motivated by NFOT, not a direct manipulation or validation of historical WBG \(L=t_{fb}-t_0\).
 
 The paper must position this as a narrow task- and estimand-specific question. Prior work already examines feedback delay, timing variability, stimulus-offset timing, category learning, motor learning, and feedback-related memory. Worthy et al. (2013) is particularly relevant because its findings make stimulus-offset-to-feedback timing an explicit measurement concern. The proposed design is not the first study of feedback timing or timing variability.
 
 ## 2. Research question
 
-Does assignment to a low-dispersion versus high-dispersion post-response feedback-delay schedule regimen change subsequent one-shot cue–action associative recall when the recall prompt is scheduled 20 seconds after measured feedback offset?
+Does assignment to a low-dispersion versus high-dispersion response-commitment-to-feedback-onset schedule regimen change subsequent one-shot cue–action associative recall when the recall prompt is scheduled 20 seconds after measured feedback offset?
 
 ## 3. Design decisions already selected
 
@@ -27,6 +27,10 @@ Does assignment to a low-dispersion versus high-dispersion post-response feedbac
 | Recall clock | 20 s after measured feedback offset | Selected primary clock |
 | Primary outcome | Binary one-shot cue–action associative recall | Selected outcome |
 | Primary estimand | Equal-participant-weighted high-minus-low intention-to-treat difference in participant recall proportions | Selected estimand |
+
+## 3.1 Primary hypotheses
+
+The primary hypothesis is two-sided and non-directional. The sharp randomization null states that participant-level regimen assignment has no effect on any participant-episode recall outcome. The alternative is that the participant-average outcome differs between regimens (\(\Delta_{\mathrm{regimen}}\ne0\)). The sign of the estimate will describe which regimen has the higher observed recall proportion; neither direction is prespecified.
 
 ## 4. Estimand and interpretation
 
@@ -105,8 +109,8 @@ The following remain open and must be specified from evidence and reviewed befor
 - number of episodes and the basis for selecting it;
 - episode cadence, response window, and feedback content;
 - counterbalancing and serial-position controls;
-- allocation generation, concealment, and reproducibility;
-- exact cue/stimulus and response-choice display onset/offset definitions, plus their temporal relationship to response commitment;
+- fixed-size complete participant randomization, concealment, and reproducibility (the current helper assigns exactly half to each group using a seeded permutation; it does not implement stratification or permuted blocks);
+- exact cue/stimulus and response-choice display onset/offset definitions, plus their temporal relationship to response commitment and feedback; keep these distinct from the response-commitment treatment origin;
 - exact response-commitment and feedback-offset measurement;
 - physical display-timing validation, if claimed;
 - missing-outcome definitions and sensitivity analyses;
