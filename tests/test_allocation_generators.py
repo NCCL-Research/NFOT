@@ -4,6 +4,7 @@ from src.analysis.allocation_generators import (
     generate_block_crossover_allocation,
     generate_episode_block_allocation,
     generate_parallel_group_allocation,
+    generate_parallel_regimen_delay_sequence,
 )
 
 
@@ -16,6 +17,45 @@ class AllocationGeneratorTests(unittest.TestCase):
         counts = a["assigned_condition"].value_counts()
         self.assertEqual(counts["low_spread"], 6)
         self.assertEqual(counts["high_spread"], 6)
+
+    def test_parallel_regimen_delay_sequence_is_balanced_and_reproducible(self):
+        ids = [f"P{i:02d}" for i in range(12)]
+        allocations = generate_parallel_group_allocation(ids, seed=41)
+        a = generate_parallel_regimen_delay_sequence(
+            allocations, episodes_per_participant=10, seed=73
+        )
+        b = generate_parallel_regimen_delay_sequence(
+            allocations, episodes_per_participant=10, seed=73
+        )
+        self.assertTrue(a.equals(b))
+        self.assertEqual(len(a), 120)
+        for participant_id, participant in a.groupby("participant_id"):
+            self.assertEqual(participant["assigned_condition"].nunique(), 1)
+            condition = participant["assigned_condition"].iloc[0]
+            expected = (1.9, 2.1) if condition == "low_spread" else (0.5, 3.5)
+            counts = participant["assigned_delay_s"].value_counts()
+            self.assertEqual(counts[expected[0]], 5)
+            self.assertEqual(counts[expected[1]], 5)
+            self.assertEqual(participant["sequence_seed"].unique().tolist(), [73])
+
+    def test_parallel_regimen_sequence_rejects_odd_episode_count(self):
+        allocations = generate_parallel_group_allocation(
+            [f"P{i:02d}" for i in range(4)], seed=2
+        )
+        with self.assertRaisesRegex(ValueError, "even"):
+            generate_parallel_regimen_delay_sequence(
+                allocations, episodes_per_participant=9, seed=3
+            )
+
+    def test_parallel_regimen_sequence_rejects_unbalanced_group_allocation(self):
+        allocations = generate_parallel_group_allocation(
+            [f"P{i:02d}" for i in range(4)], seed=2
+        )
+        allocations.loc[allocations.index[0], "assigned_condition"] = "low_spread"
+        with self.assertRaisesRegex(ValueError, "1:1"):
+            generate_parallel_regimen_delay_sequence(
+                allocations, episodes_per_participant=8, seed=3
+            )
 
     def test_episode_block_condition_and_delay_balance(self):
         df = generate_episode_block_allocation(
