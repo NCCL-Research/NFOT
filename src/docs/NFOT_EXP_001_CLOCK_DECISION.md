@@ -12,6 +12,8 @@ For each eligible episode, schedule the primary one-shot associative recall prom
 
 This choice fixes the post-feedback retention interval. The elapsed time from response commitment to recall consequently varies with the assigned post-commit feedback delay.
 
+The assigned treatment interval remains response commitment to feedback presentation onset. This is distinct from the historical Write-Back Gap \(L=t_{fb}-t_0\); EXP-001 is a related prospective operational test motivated by NFOT, not a direct manipulation or validation of historical WBG. The clock decision concerns the separate feedback-offset-to-recall interval.
+
 The 20-second interval is not a complete task-state specification. Before protocol freeze, declare what the participant sees or does between feedback offset and recall-prompt onset, including whether the cue/action mapping remains visible, whether the screen is blank, whether a distractor/rehearsal activity occurs, and whether a later learning episode can begin before the recall test. The sequence must avoid overlapping recall prompts and must be fixed or appropriately controlled across groups. The prior 45-second episode cadence is provisional and must be tested against the maximum assigned delay, feedback duration, recall interval, response window, and reset interval.
 
 ## 2. Scientific rationale and estimand
@@ -37,7 +39,7 @@ A fixed 22.5-second interval from response commitment to recall is not the prima
 
 ## 5. Measurement requirements
 
-Keep distinct raw timestamps for response commitment, feedback command, software marker, measured physical feedback onset and offset (where physical timing is claimed), recall-prompt onset, and recall response.
+Keep distinct raw timestamps for response commitment, feedback command, software presentation marker, measured physical feedback onset and offset (where physical timing is claimed), recall-prompt onset, and recall response. Derive the achieved treatment interval from response commitment to feedback onset on one declared timebase; never substitute feedback command time for presentation onset without explicitly labelling it as a software proxy.
 
 Do not treat a software callback or display command as a measurement of physical display onset or offset. If the protocol makes claims about physical feedback timing, validate display timing with an appropriate display-synchronized measurement method and document the clock conversion to the analysis timebase.
 
