@@ -247,9 +247,57 @@ def evaluate_benchmark(config: BenchmarkConfig, scenario: str) -> dict:
     }
 
 
-def run_benchmark_suite(config: BenchmarkConfig | None = None) -> list[dict]:
+def run_benchmark_suite(config: BenchmarkConfig | None = None, replicates: int = 10) -> list[dict]:
+    """Run all synthetic worlds over independent deterministic seed replicates."""
     config = config or BenchmarkConfig()
-    return [evaluate_benchmark(config, scenario) for scenario in ("null", "mean", "variability", "sequence")]
+    if replicates < 1:
+        raise ValueError("replicates must be at least one")
+    results = []
+    for replicate in range(replicates):
+        replicate_config = BenchmarkConfig(
+            seed=config.seed + replicate,
+            participants=config.participants,
+            trials_per_participant=config.trials_per_participant,
+            history_window=config.history_window,
+            folds=config.folds,
+            target_mean_delay=config.target_mean_delay,
+            low_delay=config.low_delay,
+            high_delay=config.high_delay,
+            high_variability_low=config.high_variability_low,
+            high_variability_high=config.high_variability_high,
+            effect_size=config.effect_size,
+            l2=config.l2,
+            iterations=config.iterations,
+            learning_rate=config.learning_rate,
+        )
+        for scenario in ("null", "mean", "variability", "sequence"):
+            result = evaluate_benchmark(replicate_config, scenario)
+            result["replicate"] = replicate
+            results.append(result)
+    return results
+
+
+def summarize_replicates(results: Iterable[dict]) -> dict:
+    """Summarize Monte Carlo variation across independent synthetic seeds."""
+    grouped: dict[tuple[str, str], list[dict[str, float]]] = {}
+    for result in results:
+        for model, metrics in result["metrics"].items():
+            grouped.setdefault((result["scenario"], model), []).append(metrics)
+    summary = {}
+    for (scenario, model), records in sorted(grouped.items()):
+        summary.setdefault(scenario, {})[model] = {}
+        for metric in ("auc", "brier", "log_loss"):
+            values = np.asarray([record[metric] for record in records], dtype=float)
+            mean = float(np.mean(values))
+            sd = float(np.std(values, ddof=1)) if len(values) > 1 else 0.0
+            half_width = 1.96 * sd / math.sqrt(len(values)) if len(values) > 1 else 0.0
+            summary[scenario][model][metric] = {
+                "mean": mean,
+                "sd_across_seeds": sd,
+                "monte_carlo_95_interval": [mean - half_width, mean + half_width],
+                "n_seeds": int(len(values)),
+            }
+    return summary
 
 
 def write_results(results: Iterable[dict], output_path: str | Path) -> Path:
