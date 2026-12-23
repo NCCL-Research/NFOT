@@ -66,6 +66,31 @@ class EventConstructTests(unittest.TestCase):
         self.assertEqual(assigned.value, 0.5)
         self.assertFalse(hasattr(assigned, "clock_id"))
 
+    def test_rejects_broken_event_linkage(self):
+        from src.computational.constructs import MeasuredInterval, TrialTiming
+
+        timing = decompose_trial_timing(
+            self.event("stimulus_onset", 10.0),
+            self.event("decision_commit", 12.5),
+            self.event("feedback_onset", 13.25),
+        )
+        broken_pre = MeasuredInterval(
+            start_event="other_start",
+            end_event="decision_commit",
+            trial_id="trial-01",
+            duration=2.5,
+            unit="s",
+            clock_id="task-clock",
+            layer=TimingLayer.SOFTWARE_RECORDED,
+            source="test-fixture",
+        )
+        with self.assertRaisesRegex(ValueError, "share the trial-start event"):
+            TrialTiming(
+                write_back_gap=timing.write_back_gap,
+                pre_decision_interval=broken_pre,
+                post_decision_delay=timing.post_decision_delay,
+            )
+
     def test_rejects_nonfinite_event_time(self):
         with self.assertRaisesRegex(ValueError, "finite"):
             self.event("a", float("nan"))
