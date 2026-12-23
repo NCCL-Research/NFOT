@@ -6,6 +6,7 @@ from src.computational.benchmark import (
     BenchmarkConfig,
     evaluate_benchmark,
     simulate_dataset,
+    _past_delay_features,
 )
 
 
@@ -35,13 +36,12 @@ class SyntheticBenchmarkTests(unittest.TestCase):
             self.assertEqual(len(features[model]), len(labels))
             self.assertTrue(np.isfinite(features[model]).all())
 
-    def test_history_features_exclude_current_trial(self):
-        features, _, _ = simulate_dataset(self.config, "mean")
-        # For a given row, the final feature is computed from preceding delays.
-        # The test protects the feature schema; the generator implementation
-        # slices delays[:trial] before constructing the history window.
-        self.assertEqual(features["M1"].shape[1], 3)
-        self.assertEqual(features["M2"].shape[1], 5)
+    def test_history_features_exclude_current_and_future_delays(self):
+        delays_a = np.array([1.0, 2.0, 3.0, 4.0, 5.0, 6.0])
+        delays_b = np.array([1.0, 2.0, 3.0, 40.0, 50.0, 60.0])
+        features_a = _past_delay_features(delays_a, current_index=3, window=3)
+        features_b = _past_delay_features(delays_b, current_index=3, window=3)
+        self.assertEqual(features_a, features_b)
 
     def test_grouped_cv_returns_finite_metrics(self):
         result = evaluate_benchmark(self.config, "variability")
