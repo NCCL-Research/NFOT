@@ -2,6 +2,8 @@ import unittest
 
 from src.computational.constructs import (
     AssignedDelay,
+    DelayDistribution,
+    check_matched_mean_variability,
     EventTime,
     TimingLayer,
     decompose_trial_timing,
@@ -90,6 +92,31 @@ class EventConstructTests(unittest.TestCase):
                 pre_decision_interval=broken_pre,
                 post_decision_delay=timing.post_decision_delay,
             )
+
+    def test_matched_mean_variability_schedule_check(self):
+        low = DelayDistribution.from_values("low", [1.9, 2.1])
+        high = DelayDistribution.from_values("high", [0.5, 3.5])
+        result = check_matched_mean_variability(low, high)
+        self.assertTrue(result.means_match)
+        self.assertTrue(result.variance_order_holds)
+        self.assertTrue(result.contrast_is_valid)
+        self.assertAlmostEqual(result.low_mean, 2.0)
+        self.assertAlmostEqual(result.high_mean, 2.0)
+        self.assertAlmostEqual(result.low_variance, 0.01)
+        self.assertAlmostEqual(result.high_variance, 2.25)
+
+    def test_rejects_unmatched_means(self):
+        low = DelayDistribution.from_values("low", [1.0, 2.0])
+        high = DelayDistribution.from_values("high", [0.5, 3.5])
+        result = check_matched_mean_variability(low, high)
+        self.assertFalse(result.means_match)
+        self.assertFalse(result.contrast_is_valid)
+
+    def test_rejects_distribution_unit_mismatch(self):
+        low = DelayDistribution.from_values("low", [1.0, 2.0], unit="s")
+        high = DelayDistribution.from_values("high", [1000.0, 2000.0], unit="ms")
+        with self.assertRaisesRegex(ValueError, "different time units"):
+            check_matched_mean_variability(low, high)
 
     def test_rejects_nonfinite_event_time(self):
         with self.assertRaisesRegex(ValueError, "finite"):
