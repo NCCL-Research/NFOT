@@ -26,3 +26,17 @@ Its purpose is to formalize and test NFOT's actual v8 claims as executable, fals
 - H1 measurement, H2 observational association, H3 incremental prediction, H4 causal downstream effect, H5 generalization/mechanism, and conditional policy optimization are separate claim levels.
 - No arbitrary eligibility-trace or memory-update equation may be labelled NFOT; mechanistic models remain explicit alternatives until independently justified.
 - Simulations are synthetic and cannot establish a human performance effect or biological mechanism.
+
+## Synthetic H3 benchmark
+
+- benchmark.py builds controlled null, mean-signal, variability-signal and sequence-signal synthetic worlds.
+- M0/M1/M2 are evaluated on identical participant-grouped folds.
+- Timing-history features are strictly past-only; current-trial and future delays are excluded.
+- Standardization is fit on training folds only.
+- Metrics include ROC AUC, Brier score and log loss.
+- run_benchmark.py writes a reproducible JSON run record.
+
+Protocol: ../docs/C_NFOT_2_SYNTHETIC_BENCHMARK_PROTOCOL.md
+Results template: ../docs/C_NFOT_2_SYNTHETIC_BENCHMARK_REPORT.md
+
+This is synthetic method validation only. No human outcome data or biological mechanism is represented.
