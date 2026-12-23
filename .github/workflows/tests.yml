@@ -6,6 +6,7 @@ on:
       - main
       - "research/**"
       - "cleanup/**"
+      - "computational-nfot-foundation"
   pull_request:
   workflow_dispatch:
 
@@ -23,3 +24,11 @@ jobs:
           pip install -r requirements.txt
       - name: Run unit tests
         run: python -m unittest discover -s tests -v
+      - name: Run synthetic H3 benchmark
+        run: python -m src.computational.run_benchmark --seed 20261223 --output outputs/nfot_h3_synthetic_results.json
+      - name: Upload synthetic benchmark artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nfot-h3-synthetic-results
+          path: outputs/nfot_h3_synthetic_results.json
+          if-no-files-found: error
