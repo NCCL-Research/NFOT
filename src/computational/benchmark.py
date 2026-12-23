@@ -88,14 +88,38 @@ def simulate_dataset(config: BenchmarkConfig, scenario: str) -> tuple[np.ndarray
     for participant in range(config.participants):
         participant_intercept = rng.normal(0.0, 0.45)
         difficulty = rng.normal(0.0, 0.8, config.trials_per_participant)
-        # Each participant receives a balanced sequence of two-point schedules.
-        condition = np.tile([0, 1], math.ceil(config.trials_per_participant / 2))
-        rng.shuffle(condition)
-        delays = np.where(
-            condition == 0,
-            rng.choice([config.low_delay, config.high_delay], config.trials_per_participant),
-            rng.choice([config.high_variability_low, config.high_variability_high], config.trials_per_participant),
-        ).astype(float)
+        # Construct controlled timing histories. Mean and variability scenarios
+        # vary across participants so held-out-participant prediction is possible.
+        if scenario == "mean":
+            participant_shift = rng.choice([-0.45, 0.45])
+            delays = rng.choice(
+                [config.low_delay, config.high_delay],
+                config.trials_per_participant,
+            ).astype(float) + participant_shift
+        elif scenario == "sequence":
+            state = int(rng.integers(0, 2))
+            states = []
+            for _ in range(config.trials_per_participant):
+                if rng.random() > 0.85:
+                    state = 1 - state
+                states.append(state)
+            delays = np.where(
+                np.asarray(states) == 0,
+                config.high_variability_low,
+                config.high_variability_high,
+            ).astype(float)
+        else:
+            high_variability_group = (participant % 2 == 1)
+            if high_variability_group:
+                delays = rng.choice(
+                    [config.high_variability_low, config.high_variability_high],
+                    config.trials_per_participant,
+                ).astype(float)
+            else:
+                delays = rng.choice(
+                    [config.low_delay, config.high_delay],
+                    config.trials_per_participant,
+                ).astype(float)
 
         for trial in range(config.history_window, config.trials_per_participant):
             mean_d, sd_d, lag1_d = _history_features(delays[:trial], config.history_window)
