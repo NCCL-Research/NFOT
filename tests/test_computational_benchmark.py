@@ -6,6 +6,8 @@ from src.computational.benchmark import (
     BenchmarkConfig,
     evaluate_benchmark,
     simulate_dataset,
+    run_benchmark_suite,
+    summarize_replicates,
     _past_delay_features,
 )
 
@@ -51,6 +53,14 @@ class SyntheticBenchmarkTests(unittest.TestCase):
             self.assertTrue(np.isfinite(result["metrics"][model]["brier"]))
             self.assertTrue(np.isfinite(result["metrics"][model]["log_loss"]))
             self.assertTrue(np.isfinite(result["metrics"][model]["auc"]))
+
+    def test_replicates_use_distinct_seeds_and_summarize(self):
+        results = run_benchmark_suite(self.config, replicates=2)
+        self.assertEqual(len(results), 8)
+        self.assertEqual({item["seed"] for item in results}, {41, 42})
+        summary = summarize_replicates(results)
+        self.assertEqual(summary["null"]["M0"]["auc"]["n_seeds"], 2)
+        self.assertTrue(np.isfinite(summary["variability"]["M2"]["brier"]["mean"]))
 
     def test_unknown_scenario_rejected(self):
         with self.assertRaisesRegex(ValueError, "unknown"):
