@@ -4,7 +4,7 @@ This directory is the computational-theory workstream for Neural Feedback Optimi
 
 Its purpose is to formalize and test NFOT's actual v8 claims as executable, falsifiable constructs and models—not merely to simulate an experimental schedule or statistical power.
 
-**Current status:** C-NFOT-0 theory mapping is committed. C-NFOT-1 has an initial validated event/interval construct layer. Unit tests have been added; CI is configured to run on this branch, but the test result is not yet available.
+**Current status:** C-NFOT-0 theory mapping and C-NFOT-1 event/interval constructs are implemented. C-NFOT-2's ten-seed synthetic benchmark completed successfully with unit tests and an archived CI artifact (workflow 51397589243). The results are method-validation evidence only.
 
 ## Start here
 
@@ -35,6 +35,7 @@ Its purpose is to formalize and test NFOT's actual v8 claims as executable, fals
 - Standardization is fit on training folds only.
 - Metrics include ROC AUC, Brier score and log loss.
 - run_benchmark.py runs ten deterministic seed replicates and writes per-seed records plus across-seed Monte Carlo summaries.
+- Ten-seed results and interpretation: ../docs/C_NFOT_2_SYNTHETIC_BENCHMARK_REPORT.md.
 
 Protocol: ../docs/C_NFOT_2_SYNTHETIC_BENCHMARK_PROTOCOL.md
 Results template: ../docs/C_NFOT_2_SYNTHETIC_BENCHMARK_REPORT.md
