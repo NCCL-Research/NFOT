@@ -17,9 +17,9 @@ This register separates completed computational infrastructure from scientific e
 - [x] Past-only timing-history features and training-fold-only standardization.
 - [x] Reproducible seed/configuration and CI artifact workflow.
 - [ ] Confirm v8 source document identity, version history, authorship and canonical status.
-- [ ] Complete and inspect a successful latest-commit CI run and benchmark artifact.
+- [x] Complete a successful ten-seed CI run and inspect its archived benchmark artifact (workflow 51397589243; see C-NFOT-2 report).
 - [ ] Independent code review and full reproducibility rerun.
-- [ ] Complete parameter/sensitivity analysis over multiple seeds and sample sizes.
+- [x] Complete initial ten-seed reproducibility analysis; [ ] extend sensitivity analysis across sample sizes, effect sizes and model misspecification.
 - [ ] Model-recovery and calibration diagnostics across null and alternative data-generating processes.
 - [ ] A real, appropriately licensed and independently sourced dataset with suitable event and outcome provenance, if making empirical claims.
 - [ ] Adult sponsor review, school/fair approval, and all applicable ISEF forms and category-specific requirements before any regulated activity or data collection.
@@ -49,4 +49,4 @@ Do not describe this as demonstrating improved human learning, memory, BCI perfo
 - **Gate C — scientific validity:** research question, theoretical claims, assumptions and evidence class are internally consistent; negative findings remain visible.
 - **Gate D — fair compliance:** adult sponsor and fair officials confirm category, eligibility, paperwork, data/source permissions and any required approvals.
 
-A project is not ISEF-ready merely because Gate A passes. Gates B–D must be completed before presenting it as a finished research study.
+A project is not ISEF-ready merely because Gate A passes. The ten-seed synthetic benchmark completes an initial method-validation milestone, but broader sensitivity/model-recovery work and independent scientific review remain. Gates B–D must be completed before presenting it as a finished research study.
