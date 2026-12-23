@@ -53,8 +53,11 @@ class BenchmarkConfig:
             raise ValueError("target mean must be positive and L2 non-negative")
 
 
-def _history_features(values: np.ndarray, window: int) -> tuple[float, float, float]:
-    history = np.asarray(values[-window:], dtype=float)
+def _past_delay_features(delays: np.ndarray, current_index: int, window: int) -> tuple[float, float, float]:
+    """Summarize only delays strictly before the outcome's trial index."""
+    if current_index < window or current_index > len(delays):
+        raise ValueError("current_index must have at least window prior delays")
+    history = np.asarray(delays[current_index - window:current_index], dtype=float)
     if history.size != window:
         raise ValueError("insufficient history")
     sd = float(np.std(history, ddof=0))
@@ -122,7 +125,7 @@ def simulate_dataset(config: BenchmarkConfig, scenario: str) -> tuple[np.ndarray
                 ).astype(float)
 
         for trial in range(config.history_window, config.trials_per_participant):
-            mean_d, sd_d, lag1_d = _history_features(delays[:trial], config.history_window)
+            mean_d, sd_d, lag1_d = _past_delay_features(delays, trial, config.history_window)
             position = trial / max(1, config.trials_per_participant - 1)
             # Baseline task effects are present in every synthetic world.
             eta = -0.15 + participant_intercept - 0.65 * difficulty[trial] + 0.25 * position
