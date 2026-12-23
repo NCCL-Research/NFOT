@@ -15,6 +15,7 @@ Its purpose is to formalize and test NFOT's actual v8 claims as executable, fals
 
 - events.py defines EventTime and explicit software-recorded, achieved-presentation and physical-display measurement layers.
 - intervals.py defines measured intervals, a distinct AssignedDelay type, the v8 L/C/D decomposition, and checks L = C + D.
+- distributions.py summarizes finite non-negative delay schedules and checks the v8 equal-mean / unequal-population-variance contrast. This is schedule arithmetic only, not an outcome model.
 - Interval derivation rejects cross-trial pairing, mismatched units, mismatched clocks, mismatched measurement layers and negative durations.
 - Assigned delays are not represented as measured intervals and cannot be silently substituted for achieved timing.
 
