@@ -32,7 +32,8 @@ Each synthetic participant has a random intercept and trial-specific task diffic
 - Standardization parameters are estimated on each training fold only.
 - Logistic regression with fixed L2 regularization and deterministic gradient descent.
 - Metrics: ROC AUC, Brier score and log loss.
-- Fixed random seed and explicit configuration are written to the output.
+- Ten independent deterministic seeds are run per scenario by default.
+- Per-seed metrics and across-seed Monte Carlo summaries are written to the output. The intervals summarize simulation variability across seeds; they are not participant-level confidence intervals.
 - No model or feature is selected based on the same held-out test fold.
 
 ## Expected method checks (not empirical claims)
@@ -52,7 +53,7 @@ python -m unittest discover -s tests -v
 python -m src.computational.run_benchmark --seed 20261223 --output outputs/nfot_h3_synthetic_results.json
 ```
 
-The generated JSON contains scenario definitions, seed, sample sizes, model feature lists, split unit, and predictive metrics. Do not overwrite prior runs; archive each run under a unique, configuration-labelled path before publishing.
+The generated JSON contains all per-seed scenario records and across-seed means, standard deviations and Monte Carlo intervals for each metric. Do not overwrite prior runs; archive each run under a unique, configuration-labelled path before publishing.
 
 ## Interpretation boundary
 
