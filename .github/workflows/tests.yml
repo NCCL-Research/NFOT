@@ -6,6 +6,7 @@ on:
       - main
       - "research/**"
       - "cleanup/**"
+      - "computational-nfot-foundation"
   pull_request:
   workflow_dispatch:
 
