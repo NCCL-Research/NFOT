@@ -4,7 +4,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from .benchmark import BenchmarkConfig, run_benchmark_suite, write_results
+from .benchmark import BenchmarkConfig, run_benchmark_suite, summarize_replicates, write_results
 
 
 def main() -> None:
@@ -19,8 +19,9 @@ def main() -> None:
         participants=args.participants,
         trials_per_participant=args.trials,
     )
-    results = run_benchmark_suite(config)
-    path = write_results(results, args.output)
+    results = run_benchmark_suite(config, replicates=10)
+    payload = [{"run_records": results, "monte_carlo_summary": summarize_replicates(results)}]
+    path = write_results(payload, args.output)
     print(f"Wrote {len(results)} synthetic benchmark scenarios to {path}")
 
 
