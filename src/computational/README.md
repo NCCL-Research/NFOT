@@ -34,7 +34,7 @@ Its purpose is to formalize and test NFOT's actual v8 claims as executable, fals
 - Timing-history features are strictly past-only; current-trial and future delays are excluded.
 - Standardization is fit on training folds only.
 - Metrics include ROC AUC, Brier score and log loss.
-- run_benchmark.py writes a reproducible JSON run record.
+- run_benchmark.py runs ten deterministic seed replicates and writes per-seed records plus across-seed Monte Carlo summaries.
 
 Protocol: ../docs/C_NFOT_2_SYNTHETIC_BENCHMARK_PROTOCOL.md
 Results template: ../docs/C_NFOT_2_SYNTHETIC_BENCHMARK_REPORT.md
