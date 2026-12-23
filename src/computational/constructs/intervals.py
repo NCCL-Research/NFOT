@@ -59,6 +59,12 @@ class TrialTiming:
         layers = {x.layer for x in intervals}
         if len(trial_ids) != 1 or len(units) != 1 or len(clocks) != 1 or len(layers) != 1:
             raise ValueError("L, C and D must share trial, unit, clock and measurement layer")
+        if self.write_back_gap.start_event != self.pre_decision_interval.start_event:
+            raise ValueError("WBG and pre-decision interval must share the trial-start event")
+        if self.pre_decision_interval.end_event != self.post_decision_delay.start_event:
+            raise ValueError("pre-decision and post-decision intervals must meet at decision commit")
+        if self.write_back_gap.end_event != self.post_decision_delay.end_event:
+            raise ValueError("WBG and post-decision interval must share the feedback-onset event")
         if not math.isclose(
             self.write_back_gap.duration,
             self.pre_decision_interval.duration + self.post_decision_delay.duration,
