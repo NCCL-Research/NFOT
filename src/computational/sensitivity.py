@@ -6,9 +6,7 @@ effect magnitudes, and history windows. It is not an empirical NFOT test.
 from __future__ import annotations
 
 import argparse
-from dataclasses import asdict
 import json
-import math
 from pathlib import Path
 from typing import Iterable
 
