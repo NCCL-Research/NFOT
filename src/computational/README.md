@@ -4,7 +4,7 @@ This directory is the computational-theory workstream for Neural Feedback Optimi
 
 Its purpose is to formalize and test NFOT's actual v8 claims as executable, falsifiable constructs and models—not merely to simulate an experimental schedule or statistical power.
 
-**Current status:** C-NFOT-0 theory mapping and C-NFOT-1 event/interval constructs are implemented. C-NFOT-2's ten-seed synthetic benchmark completed successfully with unit tests and an archived CI artifact (workflow 51397589243). The results are method-validation evidence only.
+**Current status:** C-NFOT-0 theory mapping and C-NFOT-1 event/interval constructs are implemented. C-NFOT-2's ten-seed synthetic benchmark completed successfully. C-NFOT-3 adds a prespecified sensitivity grid over sample size, planted effect magnitude and history-window length; its first CI run is pending.
 
 ## Start here
 
@@ -37,7 +37,12 @@ Its purpose is to formalize and test NFOT's actual v8 claims as executable, fals
 - run_benchmark.py runs ten deterministic seed replicates and writes per-seed records plus across-seed Monte Carlo summaries.
 - Ten-seed results and interpretation: ../docs/C_NFOT_2_SYNTHETIC_BENCHMARK_REPORT.md.
 
-Protocol: ../docs/C_NFOT_2_SYNTHETIC_BENCHMARK_PROTOCOL.md
-Results template: ../docs/C_NFOT_2_SYNTHETIC_BENCHMARK_REPORT.md
+## Sensitivity analysis
 
-This is synthetic method validation only. No human outcome data or biological mechanism is represented.
+- sensitivity.py varies participant count (30/60), planted effect magnitude (0.4/0.8), and past-delay history window (6/12).
+- The default grid contains eight configurations, three seeds per configuration, and four DGP scenarios.
+- Paired M1−M0 and M2−M0 metric deltas are computed within identical synthetic runs.
+- The sweep is a robustness diagnostic, not empirical confirmation or proof of model identification.
+- Protocol: ../docs/C_NFOT_3_SENSITIVITY_PROTOCOL.md.
+
+This work remains synthetic method validation. No human outcome data or biological mechanism is represented.
