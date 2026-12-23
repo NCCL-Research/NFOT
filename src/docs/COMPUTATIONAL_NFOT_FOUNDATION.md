@@ -1,12 +1,12 @@
 # Computational NFOT: Theory Formalization Plan
 
-**Status:** research-development specification. No cognitive mechanism or NFOT update equation is adopted yet.
+**Status:** research-development specification aligned to the NFOT v8 theoretical specification. The v8 claim structure is now mapped in `C_NFOT_0_V8_CLAIM_LEDGER.md`. No unique mechanistic state-transition equation is specified by v8.
 
 ## Purpose
 
 This workstream formalizes and tests Neural Feedback Optimization Theory itself. It is not an EXP-001 power-analysis extension and not merely a generic feedback-delay simulator.
 
-The central concern is whether the temporal relationship between a learning event and subsequent feedback matters for later memory beyond a description based only on mean feedback delay. The computational programme must determine what NFOT actually predicts, under which assumptions, and where those predictions differ from simpler accounts.
+The v8 central concern is whether event-defined feedback timing—especially the distribution of post-decision delays—contains task-specific information about subsequent performance beyond mean delay and conventional task variables in a specified closed-loop BCI setting. The framework separates measurement (H1), observational association (H2), incremental prediction (H3), causal downstream effects (H4), generalization/mechanism (H5), and conditional optimization. Do not silently narrow all outcomes to memory.
 
 No biological mechanism is assumed here. Encoding, retention, updating, consolidation, reward processing, and attentional allocation are candidate explanatory levels, not interchangeable labels or established NFOT mechanisms.
 
@@ -27,12 +27,12 @@ No module may silently substitute one interval for another. Preserve raw timesta
 
 ## 2. Questions before equations
 
-1. What is the minimal mathematical statement of NFOT already supported by its existing theoretical writing?
+1. What is the minimal mathematical statement of NFOT already supported by its v8 theoretical specification?
 2. Which variables are state variables, inputs, parameters, observable outputs, and latent quantities?
 3. What does NFOT predict that a mean-delay-only account does not?
 4. Under what conditions should two schedules with the same mean produce different predictions, if at all?
 5. Does NFOT make predictions about individual event timing, schedule distributions, event history, or some combination?
-6. What downstream memory quantity is predicted, at what time horizon, and under what retrieval conditions?
+6. What downstream task-performance outcome is predicted, at what time horizon, and under what task conditions?
 7. Which predictions are invariant to task scale, parameterization, or timing units?
 8. Which predictions can be tested computationally, and which require human data?
 
