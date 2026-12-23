@@ -21,7 +21,8 @@ This register separates completed computational infrastructure from scientific e
 - [ ] Independent code review and full reproducibility rerun.
 - [x] Complete initial ten-seed reproducibility analysis; [ ] extend sensitivity analysis across sample sizes, effect sizes and model misspecification.
 - [ ] Model-recovery and calibration diagnostics across null and alternative data-generating processes.
-- [ ] A real, appropriately licensed and independently sourced dataset with suitable event and outcome provenance, if making empirical claims.
+- [x] Identify an openly licensed primary source for Study M (bigP3BCI v1.0.0; CC-BY-4.0; 21 participants in the published study summary).
+- [ ] Reconstruct Study M from the primary EDF+ files and reconcile the source sample with the historical derived table; event semantics and provenance remain unverified.
 - [ ] Adult sponsor review, school/fair approval, and all applicable ISEF forms and category-specific requirements before any regulated activity or data collection.
 - [ ] Final paper, abstract, display, source/data archive, and limitations reviewed for consistency.
 
