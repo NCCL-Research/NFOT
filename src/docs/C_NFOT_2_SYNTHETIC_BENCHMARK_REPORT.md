@@ -20,7 +20,7 @@
 | Outcomes | Synthetic binary outcomes |
 | Human data | None |
 
-Each seed contributes 6,480 observations (54,000 total generated trial-outcome rows across 10 seeds and four separate scenarios). Monte Carlo intervals below describe variation across ten synthetic seeds. They are not participant-level confidence intervals and do not quantify uncertainty in a human effect.
+Each seed contributes 6,480 observations per scenario. Across 10 seeds and four separate scenarios, the benchmark evaluates 259,200 synthetic trial-outcome rows (64,800 per scenario). Monte Carlo intervals below describe variation across ten synthetic seeds. They are not participant-level confidence intervals and do not quantify uncertainty in a human effect.
 
 ## Results across ten seeds
 
