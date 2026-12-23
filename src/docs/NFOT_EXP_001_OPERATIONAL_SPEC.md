@@ -1,7 +1,7 @@
 # NFOT-EXP-001: Prospective Feedback-Dispersion Experiment
 
 **Document:** Operational specification  
-**Version:** 0.1 (design draft)  
+**Version:** 0.2 (design draft)  
 **Status:** Proposed; not preregistered, not ethics-approved, and not ready for participant data collection  
 **Protocol family:** Prospective randomized intervention  
 **Primary clock:** 20 seconds after measured feedback offset  
@@ -9,40 +9,48 @@
 
 ## 1. Research question
 
-When the planned mean post-response feedback delay is held at 2.0 seconds, does assigning a participant to a high-dispersion rather than low-dispersion feedback-delay schedule change the probability that they correctly recall the cue–action association 20 seconds after feedback ends?
+When the planned mean response-commitment-to-feedback-onset delay is held at 2.0 seconds, does assigning a participant to a high-dispersion rather than low-dispersion feedback-delay schedule change the probability that they correctly recall the cue–action association 20 seconds after feedback ends?
 
 The intervention is the **assigned distribution of post-response feedback delays**, not a biological timing variable. The experiment tests the effect of these two concrete schedules in this task. It does not, by itself, test every possible form of temporal variability or establish a neural mechanism.
 
+### 1.1 Construct boundary
+
+NFOT-EXP-001 is a related prospective operational test motivated by NFOT. Its manipulated interval is **response commitment to feedback presentation onset**, not the historical Write-Back Gap (WBG). For participant \(i\), episode \(j\), let \(t_{c,ij}\) be the immutable response-commitment timestamp and \(t_{f,on,ij}\) the feedback-presentation-onset timestamp. The achieved interval is \(D_{ij}=t_{f,on,ij}-t_{c,ij}\). The assigned delay \(d_{ij}\) is the schedule target; \(D_{ij}\) is the achieved interval on the explicitly declared timing basis.
+
+The historical WBG remains \(L=t_{fb}-t_0\), with its own event definitions and unresolved provenance questions. Do not rename \(D_{ij}\) as WBG, equate the two intervals, or use EXP-001 results to validate the historical event extraction. EXP-001 tests whether assignment to these post-response schedule regimens changes a downstream recall outcome; it does not establish a neural mechanism.
+
 ## 2. Confirmatory hypothesis
 
-Let \(Y_{ij}=1\) when participant \(i\) correctly recalls the cue–action association on episode \(j\), and 0 otherwise. Let \(Z_i\) denote the randomized schedule assignment for that episode.
+Let \(Y_{ij}=1\) when participant \(i\) correctly recalls the cue–action association on episode \(j\), and 0 otherwise. Let \(Z_i\) denote the participant-level randomized regimen assignment, which remains fixed for the session, and let \(d_{ij}\) denote the episode-level assigned delay value.
 
-- **H1 (directional):** The participant-average probability of correct recall is higher under the low-dispersion schedule than under the high-dispersion schedule.
-- **H0 (sharp randomization null):** Participant-level assignment to low versus high dispersion has no effect on any episode's recall outcome under the specified allocation.
+- **H0 (sharp randomization null):** Assignment to the high- versus low-dispersion regimen has no effect on any participant-episode recall outcome under the specified allocation.
+- **H1 (two-sided):** The participant-average recall outcome differs between assignment to the high- and low-dispersion regimens; \(\Delta_{\mathrm{regimen}}\ne 0\). No direction is prespecified.
 - **Estimand:** The difference in mean participant-level recall proportions between randomized groups:
   
   \[
   \Delta_{\mathrm{regimen}} = E_i[\bar Y_i(H)] - E_i[\bar Y_i(L)].
   \]
   
-  A negative value favours the low-dispersion schedule. This is the intention-to-treat effect of assignment to the complete schedule regimen over the session, under the fixed post-feedback recall clock.
+  This is the intention-to-treat effect of assignment to the complete schedule regimen over the session, under the fixed post-feedback recall clock. A negative estimate favours the low-dispersion regimen; a positive estimate favours the high-dispersion regimen. These signs describe the result and are not directional hypotheses.
 
-The directional hypothesis is a prediction, not an observed result. No effect size is asserted from the historical dataset.
+No effect size or direction is asserted from the historical dataset.
 
 ## 3. Randomized schedules
 
-Each participant is randomized once, before the session, to the low- or high-dispersion schedule and remains in that group throughout the session. Within the assigned schedule, each eligible episode's delay value is selected according to a pre-generated balanced sequence only after the participant has committed their response. The future delay must not be disclosed before commitment.
+Each participant is randomized once, before the session, to the low- or high-dispersion schedule and remains in that group throughout the session. Within the assigned schedule, each eligible episode's delay value comes from a pre-generated balanced sequence but is applied to the task only after the participant has committed their response. The future delay must not be disclosed before commitment.
 
 | Schedule | Assigned delay values | Planned mean | Planned population SD |
 |---|---:|---:|---:|
 | Low dispersion | 1.9 s, 2.1 s, equally often | 2.0 s | 0.1 s |
 | High dispersion | 0.5 s, 3.5 s, equally often | 2.0 s | 1.5 s |
 
-The assigned delay is measured from the predeclared response-commitment event to the named feedback event. Separately record cue/stimulus onset and offset and response-choice display onset and offset. Do not assume that a relevant stimulus offset coincides with response commitment. Worthy et al. (2013) found stimulus-offset-to-feedback timing to be important in a category-learning task, so this task must identify which display offset is scientifically relevant and specify its relationship to response commitment before protocol freeze. The exact software event and any physical display measurement must be named in the implementation record; a software callback must not be described as physical display onset.
+Define the response-commitment event as the immutable task event at which the participant's selected response is accepted and locked; name its exact software event/callback in the implementation record. The treatment interval is from that event to **feedback presentation onset**. For participant \(i\), episode \(j\), distinguish the assigned target \(d_{ij}\) from the achieved interval \(D_{ij}=t_{f,on,ij}-t_{c,ij}\). Use a validated physical display-onset measurement for \(t_{f,on}\) if physical timing is claimed. If the implementation only records a software presentation marker, calculate and label a software-marker-anchored achieved interval instead; do not describe it as physical display onset. Preserve the command timestamp, software marker, and physical measurement as separate events.
+
+Separately record cue/stimulus onset and offset and response-choice display onset and offset. These are distinct task events, not alternative definitions of the manipulated interval. Do not assume that a relevant stimulus offset coincides with response commitment. Identify the relevant display element and document its temporal relationship to commitment and feedback before protocol freeze. Worthy et al. (2013) makes stimulus-offset-to-feedback timing an important design and interpretation consideration; it does not redefine this experiment's chosen treatment origin.
 
 Feedback content and intended display duration are held constant across schedules. The existing proposal specifies a 500 ms feedback duration. The task must verify that the content is legible and equivalently presented before this duration is frozen for confirmatory use.
 
-Participant allocation is 1:1 between groups using a reproducible procedure. Any stratification variables and allocation block sizes must be declared in advance. Within each participant, the two delay values in the assigned schedule are balanced across episodes. Store the participant allocation and within-participant delay sequence, including seeds and protocol version. Do not randomize participants by episode or switch their schedule between blocks.
+Participant allocation uses **fixed-size complete randomization**: for an even planned sample of at least four participants, generate a seeded random permutation of participant IDs and assign exactly half to each regimen. The current allocation helper does not implement stratification or permuted blocks; do not describe the procedure as stratified or block-randomized. Preserve the input ID order, seed, generated allocation, and protocol version in controlled study records. Any later change to stratification or allocation constraints requires matching changes to the generator, analysis, tests, and protocol before confirmatory use. Within each participant, balance the two delay values in the assigned schedule across episodes. The metadata helper `generate_parallel_regimen_delay_sequence` generates a seeded, shuffled sequence from the participant-level allocation and requires an even number of episodes (at least two) for exact balance. It is an allocation-metadata generator, not a task runtime or timing controller. The task must conceal the upcoming value from the participant and apply/reveal it only after response commitment. Do not randomize participants by episode or switch their schedule between blocks.
 
 ## 4. Primary outcome and clock
 
@@ -51,6 +59,8 @@ Participant allocation is 1:1 between groups using a reproducible procedure. Any
 **Primary clock:** the recall prompt is presented 20.0 seconds after the measured offset of that episode's feedback. This preserves the existing protocol decision. It holds the post-feedback interval constant; therefore, commitment-to-recall time necessarily differs according to the assigned feedback delay.
 
 The measured feedback offset must be operationally defined before data collection. If the study only records a software marker, the report must call it a software-marker-anchored interval. If the claim requires physical display offset, use a validated synchronized measurement of actual display presentation and record its uncertainty. Do not silently treat the two as equivalent.
+
+Because the recall prompt is fixed 20 seconds after feedback offset, commitment-to-recall time is not fixed. It comprises the achieved commitment-to-feedback-onset interval, feedback display duration, and the 20-second post-feedback interval. If feedback duration is fixed at the provisional 500 ms, the planned commitment-to-recall intervals are 22.4–22.6 seconds for the low-dispersion regimen and 21–24 seconds for the high-dispersion regimen. These are consequences of the selected clock, not independently randomized factors.
 
 The 22.5-second commitment-anchored clock is **not** part of this primary protocol and must not be mixed into the primary analysis. It would answer a different question because the time from feedback to recall would then vary.
 
@@ -107,7 +117,7 @@ Derived delay variables must state their start and end events explicitly. Preser
 1. Analyse participants according to randomized group assignment (intention-to-treat), regardless of achieved delay.
 2. Compute one prespecified recall proportion per participant across eligible episodes.
 3. Estimate the difference between mean participant-level recall proportions in the high- and low-dispersion groups.
-4. Use participant-level randomization inference that reproduces the actual participant allocation procedure. Do not permute episodes or treat them as independent participants.
+4. Use a two-sided participant-level randomization test that reproduces the fixed-size complete-randomization procedure and preserves the equal group sizes. Do not permute episodes or treat them as independent participants.
 5. Report the absolute risk difference, participant-level uncertainty interval, group denominators, missingness, and the distribution of participant-level recall proportions.
 6. Report achieved delay distributions, mean separation, SD separation, feedback duration, and timing failures as manipulation/implementation checks. Achieved delay is not a substitute for randomized assignment in the primary causal analysis.
 
@@ -163,4 +173,5 @@ The following are explicit blockers, not details to improvise during confirmator
 
 ## 12. Version history
 
-- **0.1:** Formalizes the primary question, directional hypothesis, equal-participant-weighted ITT estimand, fixed 20-second post-feedback recall clock, schedule contrast, proposed episode sequence, provenance requirements, and pre-registration blockers. It deliberately does not claim that the task is fully operationalized or ready for participant data collection.
+- **0.1:** Formalized the initial primary question, directional hypothesis, equal-participant-weighted ITT estimand, fixed 20-second post-feedback recall clock, schedule contrast, proposed episode sequence, provenance requirements, and pre-registration blockers.
+- **0.2:** Clarifies that EXP-001 manipulates response-commitment-to-feedback-onset timing as a related prospective operational test, not the historical WBG; adopts the two-sided hypothesis; specifies fixed-size complete participant randomization; and distinguishes assigned delay, achieved delay, software markers, and physical display timing. The protocol remains a draft and is not authorized for participant data collection.

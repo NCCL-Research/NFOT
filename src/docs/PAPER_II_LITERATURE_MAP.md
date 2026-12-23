@@ -27,6 +27,8 @@ A cautious candidate gap is:
 
 This is a narrow task- and estimand-specific question. It is not a claim that timing variability has never been studied, that variance is isolated from all other schedule properties, or that a neural mechanism is established.
 
+The manipulated interval in EXP-001 is response commitment to feedback presentation onset. This is a related prospective operational test motivated by NFOT, not a direct manipulation or validation of the historical Write-Back Gap (WBG), which retains its own event-marker definition and provenance limits. Keep cue/stimulus offset and response-choice display offset distinct from response commitment; measure their relation to feedback rather than silently treating them as the treatment origin.
+
 The proposed low-dispersion schedule (1.9/2.1 s) and high-dispersion schedule (0.5/3.5 s) differ in support and range as well as dispersion. The causal estimand is the effect of assignment to the complete regimens, not a pure effect of variance.
 
 ## Protocol and interpretation guardrails

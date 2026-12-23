@@ -6,7 +6,7 @@ NFOT's next research step is a prospective experiment with a downstream associat
 
 ## Current scientific question
 
-> Does assignment to one of two mean-matched feedback-delay schedule regimens change subsequent cue–action associative recall when recall is tested 20 seconds after measured feedback offset?
+> Does assignment to one of two mean-matched response-commitment-to-feedback-onset schedule regimens change subsequent cue–action associative recall when recall is tested 20 seconds after measured feedback offset?
 
 The selected candidate design is a **1:1 participant-randomized parallel-group comparison**:
 
@@ -14,6 +14,8 @@ The selected candidate design is a **1:1 participant-randomized parallel-group c
 - **High dispersion:** 0.5 s or 3.5 s, equally often (planned mean 2.0 s; population SD 1.5 s).
 
 Each participant remains in one schedule for the full session. Within that schedule, the two delay values are balanced across episodes and assigned only after response commitment. Feedback duration is provisionally 500 ms in both groups. The recall prompt is scheduled 20 seconds after measured feedback offset.
+
+**Construct boundary:** EXP-001 is a related prospective operational test motivated by NFOT. It manipulates response-commitment-to-feedback-presentation-onset timing; it does not directly manipulate or validate the historical Write-Back Gap (WBG), which retains its own historical event-marker definition. The primary hypothesis is two-sided and non-directional.
 
 **Interpretation:** this estimates the effect of assignment to the two complete schedule regimens under a fixed post-feedback retention interval. The schedules differ in support and range as well as dispersion, so this is not an isolated causal effect of variance.
 
@@ -23,13 +25,16 @@ Each participant remains in one schedule for the full session. Within that sched
 - Recall clock: 20 seconds after measured feedback offset (selected primary clock).
 - Primary outcome: binary one-shot cue–action associative recall.
 - Primary estimand: equal-participant-weighted high-minus-low intention-to-treat difference in participant recall proportions.
+- Manipulated interval: response commitment to feedback presentation onset; distinct from historical WBG.
+- Primary hypothesis: two-sided, with no prespecified direction.
 - Participants, not episodes, are the independent randomized units.
 
-The current `src/analysis/prospective_analysis.py` implements the selected parallel-group intention-to-treat analysis: each participant must remain in one assigned condition, group allocation must be 1:1, participant recall proportions receive equal weight, and randomization inference permutes participant assignments. It refuses incomplete recall outcomes; missing-data handling and sensitivity analyses remain unresolved. The implementation and tests are computationally checked, but the analysis still requires broader operating-characteristic validation before confirmatory use.
+The current `src/analysis/prospective_analysis.py` implements the selected parallel-group intention-to-treat analysis: The helper `generate_parallel_regimen_delay_sequence` creates a reproducible balanced delay sequence within each participant's fixed regimen; it requires an even number of episodes. It produces allocation metadata only and does not implement or validate task timing or concealment. each participant must remain in one assigned condition, group allocation must be 1:1, participant recall proportions receive equal weight, and two-sided randomization inference permutes participant assignments while preserving the fixed group sizes. The allocation helper implements fixed-size complete randomization (seeded permutation, exactly half per group), not stratification or permuted blocks. It refuses incomplete recall outcomes; missing-data handling and sensitivity analyses remain unresolved. The implementation and tests are computationally checked, but the analysis still requires broader operating-characteristic validation before confirmatory use.
 
 The protocol and task materials remain drafts. The cadence, stimulus bank, item counts, response windows, counterbalancing details, missing-data strategy, and timing-validation procedure must be frozen before any confirmatory protocol. `src/analysis/exp001_design_comparison.py` is the current synthetic operating-characteristic simulator for the selected parallel-group design; it includes participant and item heterogeneity, a simple practice trend, regimen-effect assumptions, adherence attenuation, missing-outcome availability, participant randomization inference, and participant bootstrap intervals. Its outputs remain assumption-based and do not establish empirical power or a sample-size recommendation. It does not yet simulate event-level physical timing, timing measurement error, explicit feedback-credit assignment, or the cognitive contents of the delay interval. `src/analysis/power_sensitivity.py` is a simpler, separate trial-level scenario simulator; it should not be confused with the more complete current study-level simulator.
 
 Read:
+- [Manipulated-interval / construct-boundary decision](src/docs/NFOT_EXP_001_CONSTRUCT_DECISION.md)
 - [Primary allocation decision](src/docs/NFOT_EXP_001_DESIGN_DECISION.md)
 - [Primary recall-clock decision](src/docs/NFOT_EXP_001_CLOCK_DECISION.md)
 - [Prospective protocol draft](src/docs/PROSPECTIVE_TIMING_EXPERIMENT.md)

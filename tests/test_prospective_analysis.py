@@ -39,6 +39,9 @@ class ProspectiveAnalysisTests(unittest.TestCase):
         result = analyze(synthetic_trials(), n_permutations=250, seed=17, n_bootstrap=300)
         self.assertAlmostEqual(result["estimate"], 0.375)
         self.assertEqual(result["design"], "participant_randomized_1_to_1_parallel_groups")
+        self.assertEqual(result["manipulated_interval"], "response_commitment_to_feedback_presentation_onset")
+        self.assertFalse(result["historical_wbg_operationalized"])
+        self.assertIn("response-commitment-to-feedback-onset", result["achieved_delay_definition"])
 
     def test_analysis_is_reproducible(self):
         df = synthetic_trials()

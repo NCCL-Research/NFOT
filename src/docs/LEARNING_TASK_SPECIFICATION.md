@@ -2,11 +2,13 @@
 
 **Status:** design draft for review; not an approved human-subjects protocol  
 **Related protocol:** `PROSPECTIVE_TIMING_EXPERIMENT.md`  
-**Research question:** Does assignment to one of two mean-matched feedback-delay schedule regimens affect subsequent associative recall?
+**Research question:** Does assignment to one of two mean-matched response-commitment-to-feedback-onset schedule regimens affect subsequent cue–action associative recall?
 
 ## 1. Task concept
 
 Use a nonverbal arbitrary visual-association task. Participants learn mappings between unfamiliar abstract cue symbols and abstract action symbols. Avoid words, familiar objects, culturally specific imagery, and semantic labels.
+
+**Construct boundary:** the manipulated interval is response commitment to feedback presentation onset. EXP-001 is a related prospective operational test motivated by NFOT, not a direct manipulation or validation of historical Write-Back Gap (WBG), which retains its own event-marker definition and provenance limitations. For participant \(i\), episode \(j\), define response commitment as \(t_{c,ij}\), feedback presentation onset as \(t_{f,on,ij}\), the assigned target delay as \(d_{ij}\), and achieved delay as \(D_{ij}=t_{f,on,ij}-t_{c,ij}\). Keep assigned and achieved delays separate and identify the timebase and event source for every derived value.
 
 The task measures memory for a newly presented association. It is not a measure of intelligence, general learning ability, or clinical/neurodivergent status.
 
@@ -15,11 +17,13 @@ The task measures memory for a newly presented association. It is not a measure 
 1. Present one abstract cue symbol with a fixed response prompt.
 2. Present a small, fixed set of abstract action-symbol options.
 3. Record the selected option, response-commitment timestamp, and initial-choice correctness.
-4. After response commitment, assign a delay value within the participant's preassigned schedule regimen.
+4. After response commitment, let the task instantiate the next value from the participant's pre-generated, balanced delay sequence. The upcoming value must remain concealed from the participant until the commitment event has occurred.
 5. Present the correct cue–action association after that delay, for a provisionally fixed 500 ms in both groups.
 6. Present the cue again for one-shot recall **20 seconds after measured feedback offset**. Include the correct action and three foils; record one response without correctness feedback.
 
-The recall clock is feedback-offset anchored. Commitment-to-recall elapsed time therefore varies with the assigned delay.
+The recall clock is feedback-offset anchored. Commitment-to-recall elapsed time therefore varies with the assigned delay and feedback duration. Under the provisional 500 ms feedback duration, the planned commitment-to-recall intervals are 22.4–22.6 seconds for the low-dispersion regimen and 21–24 seconds for the high-dispersion regimen. This is a consequence of the selected clock, not an independently randomized factor.
+
+The primary hypothesis is two-sided and non-directional: the participant-average recall outcome differs between regimen assignments (\(\Delta_{\mathrm{regimen}}\ne0\)); neither regimen is prespecified as superior.
 
 ## 3. Assignment
 
@@ -28,7 +32,7 @@ The parent protocol specifies participant-randomized 1:1 parallel groups. Each p
 - Low dispersion: 1.9 s and 2.1 s equally often.
 - High dispersion: 0.5 s and 3.5 s equally often.
 
-Both schedules have a planned mean of 2.0 s. Within each participant, balance the two assigned delay values. Reveal/instantiate the episode delay only after response commitment. Do not randomize a participant between the two regimens.
+Both schedules have a planned mean of 2.0 s. Within each participant, balance the two assigned delay values using the seeded metadata helper `generate_parallel_regimen_delay_sequence`; it requires an even episode count (at least two), produces allocation metadata only, and does not implement task-runtime concealment or timing. The task must conceal each upcoming value and apply it only after response commitment. Do not randomize a participant between the two regimens. Participant allocation is fixed-size complete randomization: for an even planned sample of at least four, a seeded permutation assigns exactly half of participants to each regimen; the current helper does not implement stratification or permuted blocks.
 
 The schedules differ in support and range as well as dispersion. Do not describe the design as isolating variance alone.
 
@@ -47,7 +51,7 @@ The final number of associations, symbol dimensions, and foil-generation rules r
 
 Counterbalance cue–target item sets, foil similarity, and serial position across the randomized groups so that item properties are not systematically associated with regimen.
 
-Record participant pseudonymous ID, session and episode IDs, cue/target/foil IDs, stimulus-manifest version, assigned regimen and delay, initial choice and correctness, cue/stimulus onset and offset timestamps, response-choice display onset and offset timestamps, response-commitment timestamp, feedback command and software-marker timestamps, measured physical onset/offset if claimed, recall-prompt timestamp, recall response, correctness, interruptions, software errors, and protocol deviations.
+Record participant pseudonymous ID, session and episode IDs, cue/target/foil IDs, stimulus-manifest version, assigned regimen and target delay, achieved response-commitment-to-feedback-onset interval, initial choice and correctness, cue/stimulus onset and offset timestamps, response-choice display onset and offset timestamps, response-commitment timestamp, feedback command and software-marker timestamps, independently measured physical onset/offset if claimed, recall-prompt timestamp, recall response, correctness, interruptions, software errors, and protocol deviations. Keep response commitment, feedback command, software presentation marker, and physical display measurement as distinct raw events. A software callback/marker is not a physical display measurement; report a software-marker-anchored interval as such unless synchronized physical timing has been independently validated.
 
 Do not treat stimulus offset and response commitment as interchangeable. Worthy et al. (2013) found stimulus-offset-to-feedback timing to be important in a category-learning task. The exact display element whose offset is relevant to this associative task, and its relation to response commitment, must be defined and controlled or balanced before the protocol is frozen.
 

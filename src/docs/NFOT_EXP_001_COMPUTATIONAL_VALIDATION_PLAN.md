@@ -1,7 +1,7 @@
 # NFOT-EXP-001: Computational Validation Plan
 
 **Status:** implementation reconciliation and remaining validation plan; synthetic validation is partially implemented, but no results in this document establish empirical properties of human memory  
-**Branch:** `main`  
+**Branch note:** verify the active branch and commit SHA when reproducing this plan; the document describes the selected primary design rather than a branch-specific code snapshot.  
 **Purpose:** validate the proposed experimental design and analysis before choosing a confirmatory sample size or collecting participant data.
 
 ## 1. Why computational validation is needed
@@ -12,6 +12,8 @@
 - `src/analysis/exp001_design_comparison.py` provides a synthetic study-level simulator using participant-level assignment and inference. Its current data-generating process includes participant and item heterogeneity, an episode/practice trend, adherence, and missing-outcome scenarios. It reports analysis availability separately from rejection/power conditional on estimable studies, plus Monte Carlo standard errors for availability, rejection, interval coverage, mean estimates, bias, and interval width. Studies with missing recall outcomes are marked non-estimable to match the current primary analysis; conditional rejection rates must therefore never be presented without the availability rate.
 - `src/analysis/power_sensitivity.py` provides a separate trial-level scenario simulator for the parallel-group design. It generates balanced delay sequences within participants and aggregates trial outcomes to participant recall proportions. Its current outcome model does not separately model effects of the individual delay values, item difficulty, practice/fatigue, timing error, or missingness.
 - `tests/test_prospective_analysis.py` and `tests/test_exp001_design_comparison.py` cover core input validation, reproducibility, participant-level inference, selected null-calibration scenarios, bootstrap coverage, Monte Carlo uncertainty reporting, partial-missingness availability, and the assumed adherence attenuation. Passing tests do not establish validity across all plausible data-generating processes.
+
+**Selected manipulated interval:** response commitment to feedback presentation onset. The synthetic simulator applies a regimen-level assumed effect and does not model this interval as an event-level timing process; it does not manipulate or validate historical WBG. The participant-allocation helper uses fixed-size complete randomization (seeded permutation with exactly half assigned to each group), not stratification or permuted blocks. The new `generate_parallel_regimen_delay_sequence` helper generates a seeded, shuffled balanced delay sequence within each participant's assigned regimen and rejects odd episode counts. This closes an allocation-metadata gap; it does not implement task runtime concealment or event timing.
 
 **Remaining work:** extend and validate the selected parallel-group simulator under broader, explicitly documented scenarios; add tests for timing and allocation properties; assess Monte Carlo uncertainty; and decide whether alternative allocation designs merit implementation as comparison benchmarks. Any alternative must have its own allocation engine, estimand, and matching analysis. Do not compare power across designs as if they target identical estimands.
 

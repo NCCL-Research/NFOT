@@ -5,6 +5,8 @@
 **Unit tests:** `tests/test_exp001_design_comparison.py`  
 **Selected design:** participant-randomized 1:1 parallel groups, with balanced episode-level delay values within the assigned regimen.
 
+**Construct boundary:** the experimental treatment is assignment to response-commitment-to-feedback-presentation-onset schedule regimens. It is a related prospective operational test motivated by NFOT, not a direct manipulation or validation of historical WBG \(L=t_{fb}-t_0\).
+
 ## 1. What the current script implements
 
 The current script simulates the **selected participant-randomized parallel-group design**, not the earlier three-design comparison described in prior versions of this note.
@@ -54,8 +56,8 @@ The simulator's nominal risk-difference input is translated to a logit shift at 
 ## 3. What the simulator does not establish
 
 1. **No empirical outcome model is validated.** The logistic data-generating process is illustrative. It is not a validated model of associative memory, feedback learning, or NFOT.
-2. **The post-feedback recall clock is not an event-level timing simulation.** The protocol's primary clock is 20 seconds after measured feedback offset, but the code does not simulate display onset/offset, clock drift, scheduling jitter, or raw event timestamps. The fixed horizon is part of the intended outcome definition, not a verified timing system.
-3. **Assigned versus achieved timing is not fully simulated.** The code generates the assigned episode delay values, but it does not model episode-level non-adherence, measured delay error, dropped display frames, or physical display-onset/offset uncertainty. The `adherence` parameter is deterministic effect attenuation, not a measured compliance process.
+2. **The treatment and recall clocks are not event-level timing simulations.** The operational treatment interval runs from response commitment to feedback presentation onset; the primary recall clock is 20 seconds after feedback offset. The code does not simulate display onset/offset, clock drift, scheduling jitter, or raw event timestamps. Neither interval is physically verified by this simulator.
+3. **Assigned versus achieved response-commitment-to-feedback-onset timing is not fully simulated.** The code generates the assigned episode delay values, but it does not model episode-level non-adherence, measured delay error, dropped display frames, or physical display-onset/offset uncertainty. The `adherence` parameter is deterministic effect attenuation, not a measured compliance process. It cannot validate the event mapping or historical WBG.
 4. **The delay values do not have separate outcome effects.** The current generator applies a regimen-level effect. It does not estimate or simulate distinct effects for 0.5, 3.5, 1.9, and 2.1 seconds.
 5. **Feedback semantics and interval content are not represented.** The code does not simulate whether feedback denotes the selected action, correct action, or cue–action mapping; nor does it model cue/choice visibility, blank-screen intervals, anticipatory processing, or distractors. The protocol must specify and control these features independently.
 6. **Item structure is simplified.** A shared item-difficulty pool is independently permuted for each participant. The generator does not yet implement a fixed crossed item bank, explicit cue/action counterbalancing, foil similarity, or item-specific learning histories.
