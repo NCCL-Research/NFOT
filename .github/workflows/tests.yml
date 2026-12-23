@@ -7,6 +7,7 @@ on:
       - "research/**"
       - "cleanup/**"
       - "computational-nfot-foundation"
+      - "computational-nfot-sensitivity"
   pull_request:
   workflow_dispatch:
 
@@ -26,9 +27,13 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Run synthetic H3 benchmark
         run: python -m src.computational.run_benchmark --seed 20261223 --output outputs/nfot_h3_synthetic_results.json
-      - name: Upload synthetic benchmark artifact
+      - name: Run synthetic sensitivity grid
+        run: python -m src.computational.sensitivity --seed 20261240 --replicates 3 --iterations 400 --output outputs/nfot_h3_sensitivity_results.json
+      - name: Upload synthetic benchmark artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: nfot-h3-synthetic-results
-          path: outputs/nfot_h3_synthetic_results.json
+          name: nfot-synthetic-computational-results
+          path: |
+            outputs/nfot_h3_synthetic_results.json
+            outputs/nfot_h3_sensitivity_results.json
           if-no-files-found: error
