@@ -1,16 +1,17 @@
 # C-NFOT-2: Synthetic benchmark report
 
-**Status:** initial single-seed pilot completed; ten-seed run pending after repeated-seed extension.
+**Status:** ten-seed synthetic benchmark completed successfully.
 **Evidence class:** synthetic computational method validation only.
-**Evidence class:** synthetic computational method validation only.
+**Workflow run:** [51397589243](https://github.com/NCCL-Research/NFOT/actions/runs/51397589243)
+**Artifact:** `nfot-h3-synthetic-results` (10 seeds × 4 scenarios; archived by GitHub Actions).
 
 ## Run record
 
 | Field | Value |
 |---|---|
-| Code branch | `computational-nfot-foundation` |
-| Seed schedule | 20261223–20261232 (10 seeds) |
-| Participants | 60 synthetic participants |
+| Code commit | `6da2794989cdad38e01594b6a349b5020181a7d2` |
+| Seeds | 20261223–20261232 (10) |
+| Synthetic participants per seed | 60 |
 | Trials per participant | 120 |
 | Past-delay window | 12 trials |
 | Cross-validation | 5-fold participant-grouped |
@@ -19,56 +20,50 @@
 | Outcomes | Synthetic binary outcomes |
 | Human data | None |
 
-## Initial single-seed pilot
+Each seed contributes 6,480 observations (54,000 total generated trial-outcome rows across 10 seeds and four separate scenarios). Monte Carlo intervals below describe variation across ten synthetic seeds. They are not participant-level confidence intervals and do not quantify uncertainty in a human effect.
 
-The first CI pilot (seed 20261223; 60 synthetic participants; 5 participant-grouped folds) completed successfully. It is retained as a debugging pilot, not the final multi-seed analysis. Results from one seed are too unstable to support conclusions about general recovery.
+## Results across ten seeds
 
-| Scenario | Model | ROC AUC | Brier score | Log loss |
-|---|---|---:|---:|---:|
-| Null | M0 | 0.6325 | 0.2366 | 0.6657 |
-| Null | M1 | 0.6322 | 0.2366 | 0.6656 |
-| Null | M2 | 0.6268 | 0.2375 | 0.6676 |
-| Mean signal | M0 | 0.6239 | 0.2380 | 0.6685 |
-| Mean signal | M1 | 0.6616 | 0.2303 | 0.6524 |
-| Mean signal | M2 | 0.6621 | 0.2301 | 0.6518 |
-| Variability signal | M0 | 0.6226 | 0.2280 | 0.6474 |
-| Variability signal | M1 | 0.6230 | 0.2279 | 0.6472 |
-| Variability signal | M2 | 0.6783 | 0.2167 | 0.6229 |
-| Sequence signal | M0 | 0.6430 | 0.2306 | 0.6532 |
-| Sequence signal | M1 | 0.6429 | 0.2306 | 0.6532 |
-| Sequence signal | M2 | 0.6519 | 0.2286 | 0.6487 |
+Values are across-seed means. AUC intervals are 95% Monte Carlo intervals across seeds. Lower Brier and log loss are better.
 
-These are point estimates from one synthetic seed only. They are not final inferential results. The ten-seed rerun is required before interpreting recovery patterns.
-
-| Scenario | Model | ROC AUC | Brier score | Log loss |
-|---|---|---:|---:|---:|
-| Null | M0 | pending | pending | pending |
-| Null | M1 | pending | pending | pending |
-| Null | M2 | pending | pending | pending |
-| Mean signal | M0 | pending | pending | pending |
-| Mean signal | M1 | pending | pending | pending |
-| Mean signal | M2 | pending | pending | pending |
-| Variability signal | M0 | pending | pending | pending |
-| Variability signal | M1 | pending | pending | pending |
-| Variability signal | M2 | pending | pending | pending |
-| Sequence signal | M0 | pending | pending | pending |
-| Sequence signal | M1 | pending | pending | pending |
-| Sequence signal | M2 | pending | pending | pending |
-
-## Repeated-seed results
-
-Pending CI artifact from the ten-seed implementation. Report the across-seed mean, standard deviation and Monte Carlo interval for each metric; retain the per-seed records for audit.
+| Scenario | Model | Mean AUC | AUC Monte Carlo 95% interval | Brier | Log loss |
+|---|---|---:|---:|---:|---:|
+| Null | M0 | 0.6311 | 0.6283–0.6340 | 0.2368 | 0.6661 |
+| Null | M1 | 0.6312 | 0.6283–0.6340 | 0.2367 | 0.6660 |
+| Null | M2 | 0.6292 | 0.6253–0.6331 | 0.2370 | 0.6666 |
+| Mean signal | M0 | 0.6227 | 0.6188–0.6266 | 0.2382 | 0.6690 |
+| Mean signal | M1 | 0.6585 | 0.6554–0.6617 | 0.2309 | 0.6538 |
+| Mean signal | M2 | 0.6583 | 0.6551–0.6616 | 0.2310 | 0.6539 |
+| Variability signal | M0 | 0.6189 | 0.6131–0.6248 | 0.2267 | 0.6449 |
+| Variability signal | M1 | 0.6189 | 0.6133–0.6246 | 0.2267 | 0.6448 |
+| Variability signal | M2 | 0.6825 | 0.6757–0.6894 | 0.2143 | 0.6176 |
+| Sequence signal | M0 | 0.6311 | 0.6251–0.6370 | 0.2329 | 0.6579 |
+| Sequence signal | M1 | 0.6307 | 0.6248–0.6367 | 0.2329 | 0.6580 |
+| Sequence signal | M2 | 0.6477 | 0.6430–0.6523 | 0.2296 | 0.6508 |
 
 ## Interpretation
 
-This report describes only whether the implementation recovered known synthetic data-generating signals under the specified evaluation. It will not be presented as human-subject evidence or as validation of NFOT's causal or biological claims.
+1. **Null behaviour:** M1 is essentially indistinguishable from M0 in this synthetic null. M2 is slightly worse on average, consistent with the cost of adding features that carry no outcome signal. This is a useful guard against assuming that more timing features must improve prediction.
+2. **Mean signal:** M1 improves substantially over M0. M2 does not improve over M1. The benchmark therefore distinguishes a mean-delay signal from an incremental distributional signal.
+3. **Variability signal:** M2 improves over M0 and M1 when the synthetic outcome-generating process explicitly depends on past-delay variability.
+4. **Sequence signal:** M2 improves over M0 and M1 when the synthetic outcome-generating process explicitly depends on temporal autocorrelation.
+5. The expected recovery pattern is present in these specified artificial worlds. This validates a narrow property of the software/evaluation pipeline, not the correctness of NFOT's human-level claims.
+
+## Limitations
+
+- Ten seeds are a modest computational replication count; the intervals quantify seed-to-seed variation only.
+- The data-generating processes were authored to contain the signals that the models are expected to recover. This is not an independent test of whether those signals exist in real tasks.
+- The feature set and logistic learner are a reference benchmark, not a unique model derived by v8.
+- The simulation does not model all sources of real BCI timing error, missingness, participant heterogeneity, nonstationarity, task-specific confounding or measurement failure.
+- No human data, neural data, causal intervention or biological mechanism is represented.
+- M2 is a predictive feature-bundle comparison; the present results do not identify which individual M2 feature carries the gain.
 
 ## Required before an empirical NFOT claim
 
-- A clearly specified and independently sourced human dataset with appropriate permissions.
+- A clearly specified and independently sourced dataset with appropriate permissions.
 - A complete event dictionary and defensible event provenance.
 - Verified timing-layer and clock-synchronization information.
 - A prespecified outcome horizon and feature window.
-- A leakage analysis covering participants, sessions, trials, stimuli and any repeated records.
+- A leakage analysis covering participants, sessions, trials, stimuli and repeated records.
 - An analysis plan frozen before inspecting held-out outcomes.
 - Qualified adult supervision and applicable ethics, consent/assent, privacy and safeguarding approvals for any new participant research.
