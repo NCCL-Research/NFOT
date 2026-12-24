@@ -62,6 +62,36 @@ class SyntheticBenchmarkTests(unittest.TestCase):
         self.assertEqual(summary["null"]["M0"]["auc"]["n_seeds"], 2)
         self.assertTrue(np.isfinite(summary["variability"]["M2"]["brier"]["mean"]))
 
+    def test_delay_schedules_preserve_the_matched_mean_design(self):
+        # Both variability regimes must be centered on the same target mean.
+        valid = BenchmarkConfig(
+            target_mean_delay=3.0,
+            low_delay=2.9,
+            high_delay=3.1,
+            high_variability_low=1.0,
+            high_variability_high=5.0,
+        )
+        valid.validate()
+
+        with self.assertRaisesRegex(ValueError, "low-variability.*centered"):
+            BenchmarkConfig(high_delay=2.2).validate()
+
+        with self.assertRaisesRegex(ValueError, "high-variability.*centered"):
+            BenchmarkConfig(high_variability_high=3.7).validate()
+
+    def test_delay_schedules_require_finite_positive_ordered_values(self):
+        with self.assertRaisesRegex(ValueError, "finite"):
+            BenchmarkConfig(high_delay=float("inf")).validate()
+        with self.assertRaisesRegex(ValueError, "positive"):
+            BenchmarkConfig(low_delay=0.0).validate()
+        with self.assertRaisesRegex(ValueError, "low_delay must be less"):
+            BenchmarkConfig(low_delay=2.1, high_delay=1.9).validate()
+        with self.assertRaisesRegex(ValueError, "high_variability_low must be"):
+            BenchmarkConfig(
+                high_variability_low=3.5,
+                high_variability_high=0.5,
+            ).validate()
+
     def test_unknown_scenario_rejected(self):
         with self.assertRaisesRegex(ValueError, "unknown"):
             simulate_dataset(self.config, "invented")
