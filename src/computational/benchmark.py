@@ -49,8 +49,46 @@ class BenchmarkConfig:
             raise ValueError("trials_per_participant must exceed history_window")
         if self.history_window < 3:
             raise ValueError("history_window must be at least 3")
-        if self.target_mean_delay <= 0 or self.l2 < 0:
-            raise ValueError("target mean must be positive and L2 non-negative")
+
+        delay_values = (
+            self.target_mean_delay,
+            self.low_delay,
+            self.high_delay,
+            self.high_variability_low,
+            self.high_variability_high,
+        )
+        if not all(math.isfinite(value) for value in delay_values):
+            raise ValueError("all delay parameters must be finite")
+        if any(value <= 0 for value in delay_values):
+            raise ValueError("all delay parameters must be positive")
+        if self.low_delay >= self.high_delay:
+            raise ValueError("low_delay must be less than high_delay")
+        if self.high_variability_low >= self.high_variability_high:
+            raise ValueError(
+                "high_variability_low must be less than high_variability_high"
+            )
+
+        # The variability contrast is intended to change dispersion, not mean.
+        # Keep both low- and high-variability schedules centered on the same
+        # prespecified target; otherwise a custom config silently confounds them.
+        for label, low, high in (
+            ("low-variability", self.low_delay, self.high_delay),
+            (
+                "high-variability",
+                self.high_variability_low,
+                self.high_variability_high,
+            ),
+        ):
+            schedule_mean = (low + high) / 2.0
+            if not math.isclose(
+                schedule_mean, self.target_mean_delay, rel_tol=0.0, abs_tol=1e-9
+            ):
+                raise ValueError(
+                    f"{label} delays must be centered on target_mean_delay"
+                )
+
+        if not math.isfinite(self.l2) or self.l2 < 0:
+            raise ValueError("L2 must be finite and non-negative")
 
 
 def _past_delay_features(delays: np.ndarray, current_index: int, window: int) -> tuple[float, float, float]:
