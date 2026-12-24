@@ -43,6 +43,28 @@ class SensitivityGridTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "at least three"):
             run_sensitivity_grid(history_windows=(2,), replicates=1)
 
+    def test_non_finite_effect_sizes_are_rejected(self):
+        for effect in (float("nan"), float("inf"), float("-inf")):
+            with self.subTest(effect=effect):
+                with self.assertRaisesRegex(ValueError, "finite"):
+                    run_sensitivity_grid(effect_sizes=(effect,), replicates=1)
+
+    def test_non_positive_or_non_finite_optimizer_settings_are_rejected(self):
+        from src.computational.benchmark import BenchmarkConfig
+
+        for learning_rate in (0.0, -0.1, float("nan"), float("inf")):
+            with self.subTest(learning_rate=learning_rate):
+                config = BenchmarkConfig(learning_rate=learning_rate)
+                with self.assertRaisesRegex(ValueError, "learning_rate"):
+                    config.validate()
+        for effect_size in (float("nan"), float("inf")):
+            with self.subTest(effect_size=effect_size):
+                config = BenchmarkConfig(effect_size=effect_size)
+                with self.assertRaisesRegex(ValueError, "effect_size"):
+                    config.validate()
+        with self.assertRaisesRegex(ValueError, "iterations"):
+            BenchmarkConfig(iterations=0).validate()
+
 
 if __name__ == "__main__":
     unittest.main()
