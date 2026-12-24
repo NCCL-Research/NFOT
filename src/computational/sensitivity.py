@@ -25,12 +25,18 @@ def run_sensitivity_grid(
     iterations: int = 400,
 ) -> list[dict]:
     """Run a prespecified factorial sensitivity grid over synthetic worlds."""
-    if replicates < 1:
-        raise ValueError("replicates must be at least one")
+    if not isinstance(base_seed, int):
+        raise ValueError("base_seed must be an integer")
+    if not isinstance(replicates, int) or replicates < 1:
+        raise ValueError("replicates must be a positive integer")
+    if not isinstance(iterations, int) or iterations < 1:
+        raise ValueError("iterations must be a positive integer")
     if not participant_counts or not effect_sizes or not history_windows:
         raise ValueError("sensitivity dimensions must be non-empty")
     if any(n < 5 for n in participant_counts):
         raise ValueError("participant counts must be at least five")
+    if any(not np.isfinite(effect) for effect in effect_sizes):
+        raise ValueError("effect sizes must be finite")
     if any(effect < 0 for effect in effect_sizes):
         raise ValueError("effect sizes must be non-negative")
     if any(window < 3 for window in history_windows):

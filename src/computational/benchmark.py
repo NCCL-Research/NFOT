@@ -87,8 +87,14 @@ class BenchmarkConfig:
                     f"{label} delays must be centered on target_mean_delay"
                 )
 
+        if not math.isfinite(self.effect_size):
+            raise ValueError("effect_size must be finite")
         if not math.isfinite(self.l2) or self.l2 < 0:
             raise ValueError("L2 must be finite and non-negative")
+        if not math.isfinite(self.learning_rate) or self.learning_rate <= 0:
+            raise ValueError("learning_rate must be finite and positive")
+        if self.iterations < 1:
+            raise ValueError("iterations must be positive")
 
 
 def _past_delay_features(delays: np.ndarray, current_index: int, window: int) -> tuple[float, float, float]:
