@@ -353,6 +353,79 @@ def run_grid(
     return results
 
 
+def run_slope_recovery_grid(
+    *,
+    participant_counts: tuple[int, ...] = (30, 60),
+    items_per_delay_values: tuple[int, ...] = (4, 8),
+    slope_sds: tuple[float, ...] = (0.0, 0.2, 0.5, 0.8),
+    repetitions: int = 50,
+    seed: int = 20261230,
+) -> list[dict]:
+    """Summarize diagnostic slope recovery across a small design grid.
+
+    This is a sensitivity map for the current per-person OLS diagnostic,
+    not power analysis, a sample-size recommendation, or validation of a
+    confirmatory variance-component test.
+    """
+    if repetitions < 2:
+        raise ValueError("At least two repetitions are required.")
+    if not participant_counts or not items_per_delay_values or not slope_sds:
+        raise ValueError("All recovery-grid dimensions must be non-empty.")
+    if any(count < 8 for count in participant_counts):
+        raise ValueError("All participant counts must be at least 8.")
+    if any(items < 2 for items in items_per_delay_values):
+        raise ValueError("All item counts must be at least 2.")
+    if any(not np.isfinite(sd) or sd < 0 for sd in slope_sds):
+        raise ValueError("Slope SDs must be finite and non-negative.")
+
+    summaries = []
+    cell_index = 0
+    for n_people in participant_counts:
+        for items in items_per_delay_values:
+            for slope_sd in slope_sds:
+                scenario = Scenario(
+                    name=f"slope_sd_{slope_sd:g}",
+                    slope_sd=float(slope_sd),
+                    item_sd=0.35,
+                )
+                runs = [
+                    simulate_once(
+                        n_participants=n_people,
+                        items_per_delay_per_half=items,
+                        scenario=scenario,
+                        seed=seed + cell_index * 1_000_000 + rep,
+                    )
+                    for rep in range(repetitions)
+                ]
+                metrics = (
+                    "true_vs_estimated_slope_correlation",
+                    "independent_half_slope_correlation",
+                    "observed_slope_variance",
+                    "deattenuated_slope_variance",
+                    "participants_with_both_halves_estimable",
+                )
+                summary = {
+                    "n_participants": int(n_people),
+                    "items_per_delay_per_half": int(items),
+                    "true_slope_sd": float(slope_sd),
+                    "true_slope_variance": float(slope_sd ** 2),
+                    "repetitions": int(repetitions),
+                }
+                for metric in metrics:
+                    values = np.asarray([run[metric] for run in runs], dtype=float)
+                    values = values[np.isfinite(values)]
+                    summary[metric + "_mean"] = (
+                        float(values.mean()) if values.size else None
+                    )
+                    summary[metric + "_sd"] = (
+                        float(values.std(ddof=1)) if values.size > 1 else None
+                    )
+                    summary[metric + "_valid_repetitions"] = int(values.size)
+                summaries.append(summary)
+                cell_index += 1
+    return summaries
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--n-participants", type=int, default=60)
@@ -361,6 +434,7 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=20261228)
     parser.add_argument("--null-calibration-repetitions", type=int, default=200)
     parser.add_argument("--null-evaluation-repetitions", type=int, default=200)
+    parser.add_argument("--recovery-grid-repetitions", type=int, default=50)
     parser.add_argument("--output", type=str, default="")
     args = parser.parse_args()
     results = run_grid(
@@ -368,6 +442,10 @@ def main() -> None:
         items_per_delay_per_half=args.items_per_delay_per_half,
         repetitions=args.repetitions,
         seed=args.seed,
+    )
+    recovery_grid = run_slope_recovery_grid(
+        repetitions=args.recovery_grid_repetitions,
+        seed=args.seed + 40_000_000,
     )
     calibration = calibrate_null_threshold(
         n_participants=args.n_participants,
@@ -385,9 +463,11 @@ def main() -> None:
                 "seed": args.seed,
                 "null_calibration_repetitions": args.null_calibration_repetitions,
                 "null_evaluation_repetitions": args.null_evaluation_repetitions,
+                "recovery_grid_repetitions": args.recovery_grid_repetitions,
                 "scenarios": [asdict(s) for s in SCENARIOS],
             },
             "results": results,
+            "slope_recovery_grid": recovery_grid,
             "null_calibration": calibration,
             "status": "synthetic design diagnostic; not empirical evidence or a sample-size recommendation",
         },

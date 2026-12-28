@@ -8,6 +8,7 @@ from src.analysis.ind001_individual_differences_simulation import (
     Scenario,
     calibrate_null_threshold,
     run_grid,
+    run_slope_recovery_grid,
     simulate_once,
 )
 
@@ -126,6 +127,31 @@ class TestIND001Simulation(unittest.TestCase):
                 items_per_delay_per_half=3,
                 alpha=0.0,
             )
+
+    def test_slope_recovery_grid_covers_requested_design_cells(self):
+        results = run_slope_recovery_grid(
+            participant_counts=(12,),
+            items_per_delay_values=(2, 3),
+            slope_sds=(0.0, 0.5),
+            repetitions=2,
+            seed=101,
+        )
+        self.assertEqual(len(results), 4)
+        self.assertEqual(
+            {(r["n_participants"], r["items_per_delay_per_half"], r["true_slope_sd"])
+             for r in results},
+            {(12, 2, 0.0), (12, 2, 0.5), (12, 3, 0.0), (12, 3, 0.5)},
+        )
+        self.assertTrue(all(r["true_vs_estimated_slope_correlation_valid_repetitions"] <= 2
+                            for r in results))
+
+    def test_slope_recovery_grid_rejects_invalid_dimensions(self):
+        with self.assertRaises(ValueError):
+            run_slope_recovery_grid(repetitions=1)
+        with self.assertRaises(ValueError):
+            run_slope_recovery_grid(participant_counts=(4,), repetitions=2)
+        with self.assertRaises(ValueError):
+            run_slope_recovery_grid(slope_sds=(-0.1,), repetitions=2)
 
     def test_grid_reports_all_scenarios(self):
         results = run_grid(

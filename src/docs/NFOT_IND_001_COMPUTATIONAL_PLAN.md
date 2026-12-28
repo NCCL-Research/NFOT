@@ -102,3 +102,8 @@ Do not write a human protocol or claim stable individual differences until:
 - timing measurement and task semantics are operationally defensible.
 
 This phase is synthetic computational development only. Any future human-participant work requires qualified adult supervision and all applicable ethics, consent/assent, safeguarding, and data-protection approvals before recruitment or data collection.
+
+
+## 10. Slope-recovery sensitivity grid
+
+The CLI also reports a diagnostic slope-recovery grid crossing participant counts (30, 60), items per delay per independent half (4, 8), and true slope SDs (0.0, 0.2, 0.5, 0.8). Each cell summarizes true-versus-estimated slope correlation, split-half correlation, observed and deattenuated slope variance, and the number of participants with estimable slopes in both halves. The grid is a sensitivity map for the current per-person OLS diagnostic. It is not power analysis, a sample-size recommendation, or validation of a confirmatory variance-component procedure. The default 50 repetitions per cell are a development setting; Monte Carlo uncertainty should be reduced with more repetitions before drawing design conclusions.
