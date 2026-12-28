@@ -94,6 +94,24 @@ class TestIND001Simulation(unittest.TestCase):
         self.assertLessEqual(first["alternative_rejection_rate"], 1.0)
         self.assertEqual(first["null_evaluation_repetitions"], 20)
 
+    def test_null_calibration_reports_monte_carlo_uncertainty(self):
+        result = calibrate_null_threshold(
+            n_participants=12,
+            items_per_delay_per_half=3,
+            calibration_repetitions=20,
+            evaluation_repetitions=20,
+            seed=65432,
+        )
+        for key, estimate_key in (
+            ("null_false_positive_rate_wilson_95_ci", "null_false_positive_rate"),
+            ("alternative_rejection_rate_wilson_95_ci", "alternative_rejection_rate"),
+        ):
+            lower, upper = result[key]
+            self.assertLessEqual(0.0, lower)
+            self.assertLessEqual(lower, result[estimate_key])
+            self.assertLessEqual(result[estimate_key], upper)
+            self.assertLessEqual(upper, 1.0)
+
     def test_null_calibration_rejects_invalid_settings(self):
         with self.assertRaises(ValueError):
             calibrate_null_threshold(

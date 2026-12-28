@@ -195,6 +195,25 @@ def simulate_once(
 
 
 
+def _wilson_interval(successes: int, total: int, z: float = 1.959963984540054) -> tuple[float, float]:
+    """Return a two-sided 95% Wilson score interval for a binomial rate."""
+    if total < 1 or successes < 0 or successes > total:
+        raise ValueError("Require 0 <= successes <= total and total >= 1.")
+    proportion = successes / total
+    z_squared = z * z
+    denominator = 1.0 + z_squared / total
+    center = (proportion + z_squared / (2.0 * total)) / denominator
+    margin = (
+        z
+        * np.sqrt(
+            proportion * (1.0 - proportion) / total
+            + z_squared / (4.0 * total * total)
+        )
+        / denominator
+    )
+    return (float(max(0.0, center - margin)), float(min(1.0, center + margin)))
+
+
 def calibrate_null_threshold(
     *,
     n_participants: int,
@@ -261,6 +280,10 @@ def calibrate_null_threshold(
     threshold = float(np.quantile(calibration_stats, 1.0 - alpha, method="higher"))
     null_rejections = int(np.sum(null_evaluation_stats > threshold))
     alternative_rejections = int(np.sum(alternative_stats > threshold))
+    null_rate_interval = _wilson_interval(null_rejections, int(null_evaluation_stats.size))
+    alternative_rate_interval = _wilson_interval(
+        alternative_rejections, int(alternative_stats.size)
+    )
     return {
         "statistic": "across-person variance of pooled per-person diagnostic slopes",
         "alpha_target": alpha,
@@ -269,8 +292,10 @@ def calibrate_null_threshold(
         "null_evaluation_repetitions": int(null_evaluation_stats.size),
         "alternative_evaluation_repetitions": int(alternative_stats.size),
         "null_false_positive_rate": null_rejections / null_evaluation_stats.size,
+        "null_false_positive_rate_wilson_95_ci": list(null_rate_interval),
         "null_false_positives": null_rejections,
         "alternative_rejection_rate": alternative_rejections / alternative_stats.size,
+        "alternative_rejection_rate_wilson_95_ci": list(alternative_rate_interval),
         "alternative_rejections": alternative_rejections,
         "null_scenario": asdict(null_scenario),
         "alternative_scenario": asdict(alternative_scenario),

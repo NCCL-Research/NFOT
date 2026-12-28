@@ -62,7 +62,7 @@ The deattenuated variance is a diagnostic, not a validated inferential estimator
 
 ## 6. Null calibration
 
-The CLI runs a separate empirical null-threshold calibration. It estimates the upper-tail threshold from one null simulation stream, evaluates that threshold on independent null seeds, and reports an exploratory rejection rate under a heterogeneous-slope alternative. The calibration null includes participant baseline variation and item difficulty. This checks whether the simple diagnostic behaves plausibly under the current generator; it does not validate a formal test, establish nominal Type I error control, or select a sample size.
+The CLI runs a separate empirical null-threshold calibration. It estimates the upper-tail threshold from one null simulation stream, evaluates that threshold on independent null seeds, and reports an exploratory rejection rate under a heterogeneous-slope alternative. The calibration null includes participant baseline variation and item difficulty. This checks whether the simple diagnostic behaves plausibly under the current generator; it does not validate a formal test, establish nominal Type I error control, or select a sample size. The independently evaluated null false-positive rate and alternative rejection rate are also reported with two-sided 95% Wilson score intervals, making Monte Carlo uncertainty visible; these intervals quantify binomial simulation uncertainty, not uncertainty about whether the data-generating assumptions are realistic.
 
 Calibration and evaluation repetitions can be changed with `--null-calibration-repetitions` and `--null-evaluation-repetitions`.
 
