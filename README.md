@@ -2,9 +2,9 @@
 
 **Research focus:** feedback-timing distributions in closed-loop learning, tested with prospective interventions.
 
-NFOT's next research step is a prospective experiment with a downstream associative-memory outcome. The historical bigP3BCI analysis is retained as a bounded baseline, not treated as causal evidence.
+NFOT's current prospective experiment, EXP-001, tests the effect of assignment to two mean-matched response-commitment-to-feedback-onset schedule regimens on subsequent associative recall. The next research direction is IND-001, a separate computational programme investigating individual differences in the delay–recall relationship. EXP-001 remains unchanged.
 
-## Current scientific question
+## Current EXP-001 question
 
 > Does assignment to one of two mean-matched response-commitment-to-feedback-onset schedule regimens change subsequent cue–action associative recall when recall is tested 20 seconds after measured feedback offset?
 
@@ -19,7 +19,22 @@ Each participant remains in one schedule for the full session. Within that sched
 
 **Interpretation:** this estimates the effect of assignment to the two complete schedule regimens under a fixed post-feedback retention interval. The schedules differ in support and range as well as dispersion, so this is not an isolated causal effect of variance.
 
-## Selected decisions and remaining work
+## Next direction: NFOT-IND-001
+
+IND-001 is a separate research question:
+
+> Do individuals differ reliably in the relationship between assigned response-commitment-to-feedback-onset delay and subsequent one-shot cue–action associative recall?
+
+The candidate design is within-participant and item-randomized, using multiple delay levels across distinct items. Its primary target is between-person variance in timing-sensitivity slopes, separated from baseline recall ability and item difficulty. Independent item-set halves are included to evaluate whether individual slope estimates are reproducible.
+
+The first implementation is a **synthetic design-recovery simulator**, not a human task or a claim that individual differences exist. It tests null and heterogeneous-slope scenarios, nonlinear response patterns, order effects, timing measurement error, missing outcomes, and split-half reliability. Its per-person linear-probability slope is only a transparent diagnostic; a calibrated hierarchical model is required before confirmatory inference or sample-size decisions.
+
+Read:
+- [IND-001 research question and estimands](src/docs/NFOT_IND_001_RESEARCH_QUESTION.md)
+- [IND-001 computational design-recovery plan](src/docs/NFOT_IND_001_COMPUTATIONAL_PLAN.md)
+- [IND-001 simulator](src/analysis/ind001_individual_differences_simulation.py)
+
+## EXP-001 selected decisions and remaining work
 
 - Allocation: participant-randomized 1:1 parallel groups (selected primary design).
 - Recall clock: 20 seconds after measured feedback offset (selected primary clock).
@@ -29,17 +44,9 @@ Each participant remains in one schedule for the full session. Within that sched
 - Primary hypothesis: two-sided, with no prespecified direction.
 - Participants, not episodes, are the independent randomized units.
 
-The current `src/analysis/prospective_analysis.py` implements the selected parallel-group intention-to-treat analysis: The helper `generate_parallel_regimen_delay_sequence` creates a reproducible balanced delay sequence within each participant's fixed regimen; it requires an even number of episodes. It produces allocation metadata only and does not implement or validate task timing or concealment. each participant must remain in one assigned condition, group allocation must be 1:1, participant recall proportions receive equal weight, and two-sided randomization inference permutes participant assignments while preserving the fixed group sizes. The allocation helper implements fixed-size complete randomization (seeded permutation, exactly half per group), not stratification or permuted blocks. It refuses incomplete recall outcomes; missing-data handling and sensitivity analyses remain unresolved. The implementation and tests are computationally checked, but the analysis still requires broader operating-characteristic validation before confirmatory use.
+The current `src/analysis/prospective_analysis.py` implements the selected parallel-group intention-to-treat analysis. The helper `generate_parallel_regimen_delay_sequence` creates a reproducible balanced delay sequence within each participant's fixed regimen; it requires an even number of episodes. It produces allocation metadata only and does not implement or validate task timing or concealment. Each participant must remain in one assigned condition, group allocation must be 1:1, participant recall proportions receive equal weight, and two-sided randomization inference permutes participant assignments while preserving the fixed group sizes. The allocation helper implements fixed-size complete randomization (seeded permutation, exactly half per group), not stratification or permuted blocks. It refuses incomplete recall outcomes; missing-data handling and sensitivity analyses remain unresolved. The implementation and tests are computationally checked, but the analysis still requires broader operating-characteristic validation before confirmatory use.
 
 The protocol and task materials remain drafts. The cadence, stimulus bank, item counts, response windows, counterbalancing details, missing-data strategy, and timing-validation procedure must be frozen before any confirmatory protocol. `src/analysis/exp001_design_comparison.py` is the current synthetic operating-characteristic simulator for the selected parallel-group design; it includes participant and item heterogeneity, a simple practice trend, regimen-effect assumptions, adherence attenuation, missing-outcome availability, participant randomization inference, and participant bootstrap intervals. Its outputs remain assumption-based and do not establish empirical power or a sample-size recommendation. It does not yet simulate event-level physical timing, timing measurement error, explicit feedback-credit assignment, or the cognitive contents of the delay interval. `src/analysis/power_sensitivity.py` is a simpler, separate trial-level scenario simulator; it should not be confused with the more complete current study-level simulator.
-
-Read:
-- [Manipulated-interval / construct-boundary decision](src/docs/NFOT_EXP_001_CONSTRUCT_DECISION.md)
-- [Primary allocation decision](src/docs/NFOT_EXP_001_DESIGN_DECISION.md)
-- [Primary recall-clock decision](src/docs/NFOT_EXP_001_CLOCK_DECISION.md)
-- [Prospective protocol draft](src/docs/PROSPECTIVE_TIMING_EXPERIMENT.md)
-- [Abstract-symbol task specification](src/docs/LEARNING_TASK_SPECIFICATION.md)
-- [NFOT-EXP-001 task and protocol specification](src/docs/NFOT_EXP_001_TASK_SPEC.md)
 
 ## Literature boundary
 
@@ -64,7 +71,7 @@ with zero residual at stored precision. WBG and flash count are perfectly couple
 
 - The 444-row file is a derived trial table, not raw EEG.
 - Historical event markers are not automatically physical display-onset measurements.
-- The prospective experiment has not been conducted.
+- EXP-001 has not been conducted; IND-001 is computational design development only.
 - No causal effect, biological mechanism, or clinical benefit is established.
 - Simulations are synthetic operating-characteristic exercises, not observations about human memory.
 
@@ -82,10 +89,13 @@ See [CITATION.cff](CITATION.cff) and the [Zenodo record](https://zenodo.org/reco
 
 - **Paper I — historical measurement audit:** [working manuscript](manuscripts/PAPER_I_v0.3_PROVENANCE_IDENTIFIABILITY_AUDIT.tex) · [review report](src/docs/PAPER_I_REVIEW_2026-12-18.md). The manuscript is a derived-table provenance and identifiability audit; it is not source-reconstructed or submission-ready.
 - **Paper II — prospective feedback-schedule and associative-recall study:** [protocol outline](manuscripts/PAPER_II_PROTOCOL_OUTLINE_v0.1.md) · [literature map](src/docs/PAPER_II_LITERATURE_MAP.md). This remains protocol development, not a completed experiment. The schedule comparison does not isolate variance alone because the regimens also differ in support and range.
-## Paper I reproducibility
 
-- [Reproducibility record](src/docs/PAPER_I_REPRODUCIBILITY.md) documents the committed derived-table input, analysis commands, recomputed summaries, and known provenance limits.
-- [Paper I compiled PDF](https://github.com/NCCL-Research/NFOT/actions/runs/50312694984/artifacts/17233329346) is available as a GitHub Actions artifact (14-day retention); the build and PDF checksum are recorded in the reproducibility document.
-- [Paper I reviewer report](src/docs/PAPER_I_REVIEW_2026-12-18.md) records major revisions and submission blockers.
-- Run the repository checks from the project root with `python -m unittest discover -s tests -v`. The CI workflow uses this same command on pushes to `main`; verify the latest Actions run before treating it as passed.
-- Source-level event extraction now requires `--sample-period-s` after the event-export row period has been verified from the exact converter/export metadata. Do not assume the row period is 1/256 s solely because the source EEG nominal sampling frequency is 256 Hz.
+## Reproducibility
+
+Run the repository checks from the project root:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+The CI workflow runs this command on pushes to `main`; verify the latest Actions run before treating it as passed.

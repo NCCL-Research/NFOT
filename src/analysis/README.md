@@ -2,6 +2,25 @@
 
 The repository separates exploratory analysis of the historical derived table from the prospective randomized timing study. The latter is the forward research direction; historical scripts are retained for reference and should not be rerun as routine filler.
 
+## NFOT-IND-001 individual-differences simulation
+
+- `ind001_individual_differences_simulation.py` — initial synthetic design-recovery simulator for a candidate within-participant, item-randomized four-delay design. It generates two independent item-set halves and reports true/estimated slope variance, true-versus-estimated slope correlation, split-half correlation, and estimability. Its per-person linear-probability slope is a diagnostic estimator, not a final hierarchical confirmatory analysis.
+- The simulator includes null and baseline-only heterogeneity, heterogeneous slopes, nonlinear response curvature, practice/fatigue, timing measurement error, and missing outcomes. Its variance deattenuation is rough and not calibrated for Type I error. Do not use its defaults as a sample-size recommendation or its output as human evidence.
+
+Run focused tests:
+
+```bash
+python -m unittest discover -s tests -p 'test_ind001_individual_differences_simulation.py' -v
+```
+
+Run a reproducible synthetic design diagnostic:
+
+```bash
+python src/analysis/ind001_individual_differences_simulation.py --n-participants 60 --items-per-delay-per-half 8 --repetitions 200 --seed 20261228
+```
+
+See [IND-001 research question](../docs/NFOT_IND_001_RESEARCH_QUESTION.md) and [computational design-recovery plan](../docs/NFOT_IND_001_COMPUTATIONAL_PLAN.md). EXP-001 remains a separate participant-randomized parallel-group experiment and is not modified by IND-001.
+
 ## Prospective experiment analysis
 
 - `prospective_analysis.py` — intention-to-treat analysis for the participant-randomized 1:1 parallel-group feedback-delay experiment. It validates one assigned condition per participant, equal participant counts, and within-participant balance of assigned delay values. It estimates the equal-participant-weighted recall difference, calculates a participant bootstrap interval, and performs a participant-level randomization test preserving group sizes. It refuses incomplete recall outcomes; a missing-data strategy is not yet implemented.
@@ -23,7 +42,7 @@ The primary analysis currently refuses a dataset if any recall outcome is missin
 
 ## NFOT-EXP-001 simulation
 
-The simulator uses synthetic data only. Its default missingness rate is zero so the inference procedures can be evaluated when the current complete-outcome analysis is applicable. Missingness scenarios quantify how often the current analysis becomes unavailable; they do **not** estimate power under an unapproved missing-data remedy.
+The simulator uses synthetic data only. Its default missingness rate is zero so the inference procedures can be evaluated when the current complete-outcome analysis is applicable. Missingness scenarios quantify how often the current analysis becomes unavailable; they do not estimate power under an unapproved missing-data remedy.
 
 Run the focused tests:
 
@@ -63,7 +82,6 @@ Retained historical scripts:
 - `cross_paradigm.py` — grouped comparisons; inspect assumptions before use.
 - `audit_v5.py` — generic table-integrity checks; column names do not validate event meaning.
 - `nfot_dataset_audit.py` — structural screening, not scientific validation.
-
 - `extract.py` and `pool.py` — legacy source-export workflow. Do not use for source reconstruction until row-index-to-time conversion is based on verified sample-rate/timebase metadata and the pooling interface is repaired.
 - `analyze.py` — generic pipeline for a different input schema; it does not directly accept the committed historical table without an explicit schema conversion.
 

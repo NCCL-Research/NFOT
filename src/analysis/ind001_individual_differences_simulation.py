@@ -1,0 +1,243 @@
+"""Synthetic design-recovery simulator for NFOT-IND-001.
+
+Evaluates whether person-specific feedback-delay/recall slopes can be
+recovered from repeated synthetic associative-learning observations. This is
+a design diagnostic, not a model of human memory or a sample-size calculator.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+from dataclasses import asdict, dataclass
+from typing import Iterable
+
+import numpy as np
+
+DEFAULT_DELAYS_S = (0.5, 1.0, 2.0, 3.5)
+
+
+@dataclass(frozen=True)
+class Scenario:
+    name: str
+    slope_sd: float
+    nonlinear_curvature: float = 0.0
+    practice_effect: float = 0.0
+    fatigue_effect: float = 0.0
+    item_sd: float = 0.0
+    timing_error_sd: float = 0.0
+    missing_rate: float = 0.0
+
+
+SCENARIOS = (
+    Scenario("null_no_heterogeneity", slope_sd=0.0),
+    Scenario("baseline_only_heterogeneity", slope_sd=0.0, item_sd=0.7),
+    Scenario("heterogeneous_linear_slopes", slope_sd=0.7, item_sd=0.35),
+    Scenario("heterogeneous_nonlinear_slopes", slope_sd=0.7, nonlinear_curvature=0.35, item_sd=0.35),
+    Scenario("heterogeneity_with_order_effects", slope_sd=0.7, practice_effect=0.12, fatigue_effect=-0.12, item_sd=0.35),
+    Scenario("heterogeneity_with_timing_error", slope_sd=0.7, timing_error_sd=0.12, item_sd=0.35),
+    Scenario("heterogeneity_with_missingness", slope_sd=0.7, missing_rate=0.10, item_sd=0.35),
+)
+
+
+def _sigmoid(x: np.ndarray) -> np.ndarray:
+    return 1.0 / (1.0 + np.exp(-np.clip(x, -30.0, 30.0)))
+
+
+def _ols_slope(x: np.ndarray, y: np.ndarray) -> tuple[float, float]:
+    """Return a linear-probability slope and its conventional standard error."""
+    design = np.column_stack((np.ones(len(x)), x))
+    beta, _, rank, _ = np.linalg.lstsq(design, y, rcond=None)
+    if rank < 2 or len(y) <= 2:
+        return float("nan"), float("nan")
+    residual = y - design @ beta
+    variance = float(residual @ residual) / (len(y) - 2)
+    covariance = variance * np.linalg.pinv(design.T @ design)
+    return float(beta[1]), float(np.sqrt(max(covariance[1, 1], 0.0)))
+
+
+def _corr(a: Iterable[float], b: Iterable[float]) -> float:
+    x, y = np.asarray(list(a), dtype=float), np.asarray(list(b), dtype=float)
+    valid = np.isfinite(x) & np.isfinite(y)
+    if valid.sum() < 3 or np.std(x[valid]) == 0 or np.std(y[valid]) == 0:
+        return float("nan")
+    return float(np.corrcoef(x[valid], y[valid])[0, 1])
+
+
+def simulate_once(
+    *,
+    n_participants: int = 60,
+    items_per_delay_per_half: int = 8,
+    scenario: Scenario = SCENARIOS[2],
+    seed: int = 20261228,
+    delays_s: tuple[float, ...] = DEFAULT_DELAYS_S,
+) -> dict:
+    """Generate two independent item-set halves and estimate person slopes.
+
+    Every participant receives every delay equally often within each half.
+    Person baselines and item difficulty vary independently of delay.
+    The timing-error scenario separates actual delay from its noisy recorded
+    measurement: outcomes depend on assigned/actual delay; estimation uses
+    the recorded value.
+    """
+    if n_participants < 8:
+        raise ValueError("n_participants must be at least 8 for this diagnostic.")
+    if items_per_delay_per_half < 2:
+        raise ValueError("At least two items per delay per half are required.")
+    if len(delays_s) < 3 or any(d <= 0 for d in delays_s):
+        raise ValueError("Use at least three strictly positive delay levels.")
+    if len(set(delays_s)) != len(delays_s):
+        raise ValueError("Delay levels must be unique.")
+    if not 0 <= scenario.missing_rate < 1:
+        raise ValueError("missing_rate must be in [0, 1).")
+    if scenario.timing_error_sd < 0:
+        raise ValueError("timing_error_sd must be non-negative.")
+
+    rng = np.random.default_rng(seed)
+    log_delays = np.log(np.asarray(delays_s, dtype=float))
+    x_center = log_delays - log_delays.mean()
+    true_intercepts = rng.normal(0.0, 0.8, n_participants)
+    true_slopes = rng.normal(0.0, scenario.slope_sd, n_participants)
+    estimates = np.full((n_participants, 2), np.nan)
+    standard_errors = np.full((n_participants, 2), np.nan)
+    observed_counts = np.zeros((n_participants, 2), dtype=int)
+
+    for person in range(n_participants):
+        for half in range(2):
+            measured_x, outcomes = [], []
+            schedule = np.repeat(np.arange(len(delays_s)), items_per_delay_per_half)
+            rng.shuffle(schedule)
+            total = len(schedule)
+            for position, delay_index in enumerate(schedule):
+                actual_delay = float(delays_s[delay_index])
+                recorded_delay = max(
+                    0.05, actual_delay + rng.normal(0.0, scenario.timing_error_sd)
+                )
+                x_actual = np.log(actual_delay) - log_delays.mean()
+                x_recorded = np.log(recorded_delay) - log_delays.mean()
+                item_effect = rng.normal(0.0, scenario.item_sd)
+                normalized_position = position / max(total - 1, 1)
+                order_effect = (
+                    scenario.practice_effect * (1.0 - normalized_position)
+                    + scenario.fatigue_effect * normalized_position
+                )
+                linear_predictor = (
+                    -0.2
+                    + true_intercepts[person]
+                    + true_slopes[person] * x_actual
+                    + scenario.nonlinear_curvature
+                    * (x_actual ** 2 - np.mean(x_center ** 2))
+                    + item_effect
+                    + order_effect
+                )
+                outcome = int(rng.random() < _sigmoid(np.asarray(linear_predictor)))
+                if rng.random() < scenario.missing_rate:
+                    continue
+                measured_x.append(x_recorded)
+                outcomes.append(outcome)
+
+            observed_counts[person, half] = len(outcomes)
+            if len(outcomes) >= 5 and len(set(np.round(measured_x, 5))) >= 3:
+                estimates[person, half], standard_errors[person, half] = _ols_slope(
+                    np.asarray(measured_x), np.asarray(outcomes, dtype=float)
+                )
+
+    pooled = np.nanmean(estimates, axis=1)
+    mean_sampling_variance = float(np.nanmean(standard_errors ** 2))
+    observed_variance = float(np.nanvar(pooled, ddof=1))
+    deattenuated_variance = max(0.0, observed_variance - mean_sampling_variance)
+    return {
+        "scenario": scenario.name,
+        "n_participants": n_participants,
+        "items_per_delay_per_half": items_per_delay_per_half,
+        "delay_levels_s": list(delays_s),
+        "true_slope_variance": float(np.var(true_slopes, ddof=1)),
+        "observed_slope_variance": observed_variance,
+        "mean_estimated_sampling_variance": mean_sampling_variance,
+        "deattenuated_slope_variance": deattenuated_variance,
+        "true_vs_estimated_slope_correlation": _corr(true_slopes, pooled),
+        "independent_half_slope_correlation": _corr(estimates[:, 0], estimates[:, 1]),
+        "mean_observed_items_per_half": float(observed_counts.mean()),
+        "participants_with_both_halves_estimable": int(np.isfinite(estimates).all(axis=1).sum()),
+        "interpretation": (
+            "Synthetic design diagnostic only; not human evidence or a "
+            "sample-size recommendation."
+        ),
+    }
+
+
+def run_grid(
+    *,
+    n_participants: int,
+    items_per_delay_per_half: int,
+    repetitions: int,
+    seed: int,
+    scenarios: tuple[Scenario, ...] = SCENARIOS,
+) -> list[dict]:
+    if repetitions < 1:
+        raise ValueError("repetitions must be positive.")
+    results = []
+    for scenario_index, scenario in enumerate(scenarios):
+        runs = [
+            simulate_once(
+                n_participants=n_participants,
+                items_per_delay_per_half=items_per_delay_per_half,
+                scenario=scenario,
+                seed=seed + scenario_index * 1_000_000 + rep,
+            )
+            for rep in range(repetitions)
+        ]
+        keys = (
+            "true_slope_variance", "observed_slope_variance",
+            "mean_estimated_sampling_variance", "deattenuated_slope_variance",
+            "true_vs_estimated_slope_correlation",
+            "independent_half_slope_correlation",
+            "mean_observed_items_per_half",
+            "participants_with_both_halves_estimable",
+        )
+        summary = {"scenario": scenario.name, "repetitions": repetitions}
+        for key in keys:
+            values = np.asarray([run[key] for run in runs], dtype=float)
+            summary[key + "_mean"] = float(np.nanmean(values))
+            summary[key + "_sd"] = (
+                float(np.nanstd(values, ddof=1)) if repetitions > 1 else 0.0
+            )
+        results.append(summary)
+    return results
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--n-participants", type=int, default=60)
+    parser.add_argument("--items-per-delay-per-half", type=int, default=8)
+    parser.add_argument("--repetitions", type=int, default=200)
+    parser.add_argument("--seed", type=int, default=20261228)
+    parser.add_argument("--output", type=str, default="")
+    args = parser.parse_args()
+    results = run_grid(
+        n_participants=args.n_participants,
+        items_per_delay_per_half=args.items_per_delay_per_half,
+        repetitions=args.repetitions,
+        seed=args.seed,
+    )
+    rendered = json.dumps(
+        {
+            "configuration": {
+                "n_participants": args.n_participants,
+                "items_per_delay_per_half": args.items_per_delay_per_half,
+                "repetitions": args.repetitions,
+                "seed": args.seed,
+                "scenarios": [asdict(s) for s in SCENARIOS],
+            },
+            "results": results,
+            "status": "synthetic design diagnostic; not empirical evidence or a sample-size recommendation",
+        },
+        indent=2,
+    )
+    if args.output:
+        with open(args.output, "w", encoding="utf-8") as handle:
+            handle.write(rendered + "\n")
+    print(rendered)
+
+
+if __name__ == "__main__":
+    main()

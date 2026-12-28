@@ -1,0 +1,72 @@
+import unittest
+
+import numpy as np
+
+from src.analysis.ind001_individual_differences_simulation import (
+    DEFAULT_DELAYS_S,
+    SCENARIOS,
+    Scenario,
+    run_grid,
+    simulate_once,
+)
+
+
+class TestIND001Simulation(unittest.TestCase):
+    def test_default_delay_grid_has_four_positive_levels(self):
+        self.assertEqual(len(DEFAULT_DELAYS_S), 4)
+        self.assertTrue(all(delay > 0 for delay in DEFAULT_DELAYS_S))
+
+    def test_simulation_is_reproducible(self):
+        kwargs = {
+            "n_participants": 12,
+            "items_per_delay_per_half": 3,
+            "scenario": SCENARIOS[2],
+            "seed": 12345,
+        }
+        first = simulate_once(**kwargs)
+        second = simulate_once(**kwargs)
+        self.assertEqual(first, second)
+
+    def test_null_scenario_has_no_true_slope_variance(self):
+        result = simulate_once(
+            n_participants=20,
+            items_per_delay_per_half=4,
+            scenario=SCENARIOS[0],
+            seed=7,
+        )
+        self.assertAlmostEqual(result["true_slope_variance"], 0.0)
+        self.assertGreaterEqual(result["deattenuated_slope_variance"], 0.0)
+
+    def test_two_independent_halves_are_reported(self):
+        result = simulate_once(
+            n_participants=16,
+            items_per_delay_per_half=4,
+            scenario=SCENARIOS[2],
+            seed=8,
+        )
+        self.assertIn("independent_half_slope_correlation", result)
+        self.assertLessEqual(result["participants_with_both_halves_estimable"], 16)
+
+    def test_invalid_design_is_rejected(self):
+        with self.assertRaises(ValueError):
+            simulate_once(n_participants=4)
+        with self.assertRaises(ValueError):
+            simulate_once(items_per_delay_per_half=1)
+        with self.assertRaises(ValueError):
+            simulate_once(delays_s=(0.5, 0.5, 2.0))
+
+    def test_grid_reports_all_scenarios(self):
+        results = run_grid(
+            n_participants=12,
+            items_per_delay_per_half=3,
+            repetitions=2,
+            seed=99,
+            scenarios=(Scenario("tiny", slope_sd=0.0),),
+        )
+        self.assertEqual(len(results), 1)
+        self.assertEqual(results[0]["scenario"], "tiny")
+        self.assertEqual(results[0]["repetitions"], 2)
+
+
+if __name__ == "__main__":
+    unittest.main()
