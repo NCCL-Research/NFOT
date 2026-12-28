@@ -342,6 +342,13 @@ def main() -> None:
         repetitions=args.repetitions,
         seed=args.seed,
     )
+    calibration = calibrate_null_threshold(
+        n_participants=args.n_participants,
+        items_per_delay_per_half=args.items_per_delay_per_half,
+        calibration_repetitions=args.null_calibration_repetitions,
+        evaluation_repetitions=args.null_evaluation_repetitions,
+        seed=args.seed + 30_000_000,
+    )
     rendered = json.dumps(
         {
             "configuration": {
@@ -349,6 +356,8 @@ def main() -> None:
                 "items_per_delay_per_half": args.items_per_delay_per_half,
                 "repetitions": args.repetitions,
                 "seed": args.seed,
+                "null_calibration_repetitions": args.null_calibration_repetitions,
+                "null_evaluation_repetitions": args.null_evaluation_repetitions,
                 "scenarios": [asdict(s) for s in SCENARIOS],
             },
             "results": results,\n            "null_calibration": calibration,
