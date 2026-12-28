@@ -194,6 +194,95 @@ def simulate_once(
     }
 
 
+
+def calibrate_null_threshold(
+    *,
+    n_participants: int,
+    items_per_delay_per_half: int,
+    calibration_repetitions: int = 200,
+    evaluation_repetitions: int = 200,
+    seed: int = 20261229,
+    alpha: float = 0.05,
+    null_scenario: Scenario = Scenario(
+        "calibration_null_baseline_and_item_heterogeneity",
+        slope_sd=0.0,
+        item_sd=0.35,
+    ),
+    alternative_scenario: Scenario = Scenario(
+        "calibration_alternative_heterogeneous_slopes",
+        slope_sd=0.7,
+        item_sd=0.35,
+    ),
+) -> dict:
+    """Calibrate and independently evaluate a variance-statistic threshold.
+
+    The statistic is the across-person variance of the pooled diagnostic
+    slopes. Calibration and evaluation use disjoint random-seed streams.
+    This is an empirical Monte Carlo threshold for this exact synthetic
+    generator and design, not a validated inferential test or a substitute
+    for a hierarchical variance-component model.
+    """
+    if calibration_repetitions < 20 or evaluation_repetitions < 20:
+        raise ValueError("Use at least 20 repetitions for each calibration phase.")
+    if not 0.0 < alpha < 0.5:
+        raise ValueError("alpha must be between 0 and 0.5.")
+    if null_scenario.slope_sd != 0:
+        raise ValueError("The calibration scenario must have zero slope SD.")
+    if alternative_scenario.slope_sd <= 0:
+        raise ValueError("The alternative scenario must have positive slope SD.")
+
+    def collect_statistics(scenario: Scenario, offset: int, repetitions: int):
+        statistics = []
+        for repetition in range(repetitions):
+            result = simulate_once(
+                n_participants=n_participants,
+                items_per_delay_per_half=items_per_delay_per_half,
+                scenario=scenario,
+                seed=seed + offset + repetition,
+            )
+            statistic = result["observed_slope_variance"]
+            if np.isfinite(statistic):
+                statistics.append(float(statistic))
+        if len(statistics) < max(10, int(0.9 * repetitions)):
+            raise RuntimeError(
+                "Too many replicates lacked an estimable slope-variance statistic."
+            )
+        return np.asarray(statistics, dtype=float)
+
+    calibration_stats = collect_statistics(
+        null_scenario, 0, calibration_repetitions
+    )
+    null_evaluation_stats = collect_statistics(
+        null_scenario, 10_000_000, evaluation_repetitions
+    )
+    alternative_stats = collect_statistics(
+        alternative_scenario, 20_000_000, evaluation_repetitions
+    )
+    threshold = float(np.quantile(calibration_stats, 1.0 - alpha, method="higher"))
+    null_rejections = int(np.sum(null_evaluation_stats > threshold))
+    alternative_rejections = int(np.sum(alternative_stats > threshold))
+    return {
+        "statistic": "across-person variance of pooled per-person diagnostic slopes",
+        "alpha_target": alpha,
+        "threshold": threshold,
+        "calibration_repetitions": int(calibration_stats.size),
+        "null_evaluation_repetitions": int(null_evaluation_stats.size),
+        "alternative_evaluation_repetitions": int(alternative_stats.size),
+        "null_false_positive_rate": null_rejections / null_evaluation_stats.size,
+        "null_false_positives": null_rejections,
+        "alternative_rejection_rate": alternative_rejections / alternative_stats.size,
+        "alternative_rejections": alternative_rejections,
+        "null_scenario": asdict(null_scenario),
+        "alternative_scenario": asdict(alternative_scenario),
+        "seed": seed,
+        "interpretation": (
+            "Exploratory empirical calibration for this simulator and design "
+            "only; independent null evaluation is not proof of nominal Type I "
+            "error control, and the statistic is not a final inferential test."
+        ),
+    }
+
+
 def run_grid(
     *,
     n_participants: int,
@@ -245,7 +334,7 @@ def main() -> None:
     parser.add_argument("--items-per-delay-per-half", type=int, default=8)
     parser.add_argument("--repetitions", type=int, default=200)
     parser.add_argument("--seed", type=int, default=20261228)
-    parser.add_argument("--output", type=str, default="")
+    parser.add_argument("--null-calibration-repetitions", type=int, default=200)\n    parser.add_argument("--null-evaluation-repetitions", type=int, default=200)\n    parser.add_argument("--output", type=str, default="")
     args = parser.parse_args()
     results = run_grid(
         n_participants=args.n_participants,
@@ -262,7 +351,7 @@ def main() -> None:
                 "seed": args.seed,
                 "scenarios": [asdict(s) for s in SCENARIOS],
             },
-            "results": results,
+            "results": results,\n            "null_calibration": calibration,
             "status": "synthetic design diagnostic; not empirical evidence or a sample-size recommendation",
         },
         indent=2,

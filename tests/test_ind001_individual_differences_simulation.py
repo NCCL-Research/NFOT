@@ -74,7 +74,40 @@ class TestIND001Simulation(unittest.TestCase):
         self.assertTrue(np.isnan(result["observed_slope_variance"]))
         self.assertTrue(np.isnan(result["deattenuated_slope_variance"]))
 
-    def test_grid_reports_all_scenarios(self):
+
+    def test_null_calibration_is_reproducible_and_uses_independent_streams(self):
+        kwargs = {
+            "n_participants": 12,
+            "items_per_delay_per_half": 3,
+            "calibration_repetitions": 20,
+            "evaluation_repetitions": 20,
+            "seed": 54321,
+        }
+        first = calibrate_null_threshold(**kwargs)
+        second = calibrate_null_threshold(**kwargs)
+        self.assertEqual(first, second)
+        self.assertGreaterEqual(first["threshold"], 0.0)
+        self.assertGreaterEqual(first["null_false_positive_rate"], 0.0)
+        self.assertLessEqual(first["null_false_positive_rate"], 1.0)
+        self.assertGreaterEqual(first["alternative_rejection_rate"], 0.0)
+        self.assertLessEqual(first["alternative_rejection_rate"], 1.0)
+        self.assertEqual(first["null_evaluation_repetitions"], 20)
+
+    def test_null_calibration_rejects_invalid_settings(self):
+        with self.assertRaises(ValueError):
+            calibrate_null_threshold(
+                n_participants=12,
+                items_per_delay_per_half=3,
+                calibration_repetitions=10,
+                evaluation_repetitions=20,
+            )
+        with self.assertRaises(ValueError):
+            calibrate_null_threshold(
+                n_participants=12,
+                items_per_delay_per_half=3,
+                alpha=0.0,
+            )
+\n    def test_grid_reports_all_scenarios(self):
         results = run_grid(
             n_participants=12,
             items_per_delay_per_half=3,

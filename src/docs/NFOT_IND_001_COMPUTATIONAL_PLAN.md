@@ -52,7 +52,7 @@ The deattenuated variance is a diagnostic, not a validated inferential estimator
 ## 5. Required validation sequence
 
 1. Unit-test reproducibility, input validation, null parameter generation, and split-half outputs.
-2. Run repeated null simulations and quantify how often the diagnostic suggests nonzero variance; replace the rough diagnostic with a calibrated variance-component procedure before formal Type I error claims.
+2. Calibrate an exploratory variance-statistic threshold on one set of null simulations and evaluate its false-positive rate on independent null seeds; treat this only as simulator-specific Monte Carlo calibration, not proof of Type I error control. Then replace the diagnostic with a calibrated variance-component procedure before formal inferential claims.
 3. Evaluate slope recovery over a grid of true slope SDs, baseline recall levels, participants, and items per delay.
 4. Compare per-person linear-probability slopes with a hierarchical logistic model and a prespecified nonlinear alternative.
 5. Examine split-half reliability and person-level uncertainty; do not interpret noisy point estimates as stable traits.
@@ -60,7 +60,7 @@ The deattenuated variance is a diagnostic, not a validated inferential estimator
 7. Evaluate model misspecification, including nonlinear person-specific responses and unequal delay effects.
 8. Only after the model and design pass recovery checks should a separate design decision document propose candidate study parameters.
 
-## 6. Reproducible command
+## 6. Null calibration\n\nThe CLI now runs a separate empirical null-threshold calibration. It estimates the upper-tail threshold from one null simulation stream, evaluates that threshold on independent null seeds, and reports an exploratory rejection rate under a heterogeneous-slope alternative. The calibration null includes participant baseline variation and item difficulty. This checks whether the simple diagnostic behaves plausibly under the current generator; it does not validate a formal test, establish nominal Type I error control, or select a sample size.\n\nCalibration and evaluation repetitions can be changed with `--null-calibration-repetitions` and `--null-evaluation-repetitions`.\n\n## 7. Reproducible command
 
 From the repository root:
 
@@ -81,11 +81,11 @@ Run focused tests:
 python -m unittest discover -s tests -p 'test_ind001_individual_differences_simulation.py' -v
 ```
 
-## 7. Continuous-integration smoke run
+## 8. Continuous-integration smoke run
 
 The repository workflow runs the seven-scenario simulator for 100 Monte Carlo repetitions and uploads the JSON output with the other synthetic artifacts. This checks that the simulator executes reproducibly in the repository environment; it does not establish acceptable recovery, calibrated Type I error, adequate reliability, or a suitable sample size.
 
-## 8. Decision gate
+## 9. Decision gate
 
 Do not write a human protocol or claim stable individual differences until:
 - null behavior is calibrated;
