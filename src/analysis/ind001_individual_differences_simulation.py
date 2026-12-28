@@ -83,10 +83,22 @@ def simulate_once(
         raise ValueError("n_participants must be at least 8 for this diagnostic.")
     if items_per_delay_per_half < 2:
         raise ValueError("At least two items per delay per half are required.")
-    if len(delays_s) < 3 or any(d <= 0 for d in delays_s):
-        raise ValueError("Use at least three strictly positive delay levels.")
-    if len(set(delays_s)) != len(delays_s):
+    delay_array = np.asarray(delays_s, dtype=float)
+    if delay_array.ndim != 1 or len(delay_array) < 3:
+        raise ValueError("Use at least three delay levels.")
+    if not np.isfinite(delay_array).all() or np.any(delay_array <= 0):
+        raise ValueError("Delay levels must be finite and strictly positive.")
+    if len(set(delay_array.tolist())) != len(delay_array):
         raise ValueError("Delay levels must be unique.")
+    scenario_values = (
+        scenario.slope_sd, scenario.nonlinear_curvature, scenario.practice_effect,
+        scenario.fatigue_effect, scenario.item_sd, scenario.timing_error_sd,
+        scenario.missing_rate,
+    )
+    if not scenario.name.strip() or not np.isfinite(scenario_values).all():
+        raise ValueError("Scenario name and parameters must be finite and non-empty.")
+    if scenario.slope_sd < 0 or scenario.item_sd < 0:
+        raise ValueError("Standard deviations must be non-negative.")
     if not 0 <= scenario.missing_rate < 1:
         raise ValueError("missing_rate must be in [0, 1).")
     if scenario.timing_error_sd < 0:
@@ -141,10 +153,27 @@ def simulate_once(
                     np.asarray(measured_x), np.asarray(outcomes, dtype=float)
                 )
 
-    pooled = np.nanmean(estimates, axis=1)
-    mean_sampling_variance = float(np.nanmean(standard_errors ** 2))
-    observed_variance = float(np.nanvar(pooled, ddof=1))
-    deattenuated_variance = max(0.0, observed_variance - mean_sampling_variance)
+    pooled = np.full(n_participants, np.nan)
+    for person in range(n_participants):
+        finite_halves = estimates[person, np.isfinite(estimates[person])]
+        if finite_halves.size:
+            pooled[person] = float(finite_halves.mean())
+
+    finite_sampling_variances = standard_errors[np.isfinite(standard_errors)] ** 2
+    mean_sampling_variance = (
+        float(finite_sampling_variances.mean())
+        if finite_sampling_variances.size else float("nan")
+    )
+    finite_pooled = pooled[np.isfinite(pooled)]
+    observed_variance = (
+        float(np.var(finite_pooled, ddof=1))
+        if finite_pooled.size >= 2 else float("nan")
+    )
+    deattenuated_variance = (
+        max(0.0, observed_variance - mean_sampling_variance)
+        if np.isfinite(observed_variance) and np.isfinite(mean_sampling_variance)
+        else float("nan")
+    )
     return {
         "scenario": scenario.name,
         "n_participants": n_participants,
@@ -197,9 +226,14 @@ def run_grid(
         summary = {"scenario": scenario.name, "repetitions": repetitions}
         for key in keys:
             values = np.asarray([run[key] for run in runs], dtype=float)
-            summary[key + "_mean"] = float(np.nanmean(values))
+            finite_values = values[np.isfinite(values)]
+            summary[key + "_mean"] = (
+                float(finite_values.mean()) if finite_values.size else None
+            )
             summary[key + "_sd"] = (
-                float(np.nanstd(values, ddof=1)) if repetitions > 1 else 0.0
+                float(finite_values.std(ddof=1))
+                if repetitions > 1 and finite_values.size > 1
+                else (0.0 if repetitions == 1 and finite_values.size == 1 else None)
             )
         results.append(summary)
     return results

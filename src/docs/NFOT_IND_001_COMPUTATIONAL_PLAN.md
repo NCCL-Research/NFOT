@@ -81,7 +81,11 @@ Run focused tests:
 python -m unittest discover -s tests -p 'test_ind001_individual_differences_simulation.py' -v
 ```
 
-## 7. Decision gate
+## 7. Continuous-integration smoke run
+
+The repository workflow runs the seven-scenario simulator for 100 Monte Carlo repetitions and uploads the JSON output with the other synthetic artifacts. This checks that the simulator executes reproducibly in the repository environment; it does not establish acceptable recovery, calibrated Type I error, adequate reliability, or a suitable sample size.
+
+## 8. Decision gate
 
 Do not write a human protocol or claim stable individual differences until:
 - null behavior is calibrated;

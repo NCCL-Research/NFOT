@@ -55,6 +55,25 @@ class TestIND001Simulation(unittest.TestCase):
         with self.assertRaises(ValueError):
             simulate_once(delays_s=(0.5, 0.5, 2.0))
 
+    def test_non_finite_delay_and_scenario_parameters_are_rejected(self):
+        with self.assertRaises(ValueError):
+            simulate_once(delays_s=(0.5, 1.0, float("nan")))
+        with self.assertRaises(ValueError):
+            simulate_once(scenario=Scenario("bad", slope_sd=float("inf")))
+        with self.assertRaises(ValueError):
+            simulate_once(scenario=Scenario("bad", slope_sd=-0.1))
+
+    def test_extreme_missingness_returns_unavailable_diagnostics_cleanly(self):
+        result = simulate_once(
+            n_participants=12,
+            items_per_delay_per_half=2,
+            scenario=Scenario("near_all_missing", slope_sd=0.0, missing_rate=0.999),
+            seed=12,
+        )
+        self.assertEqual(result["participants_with_both_halves_estimable"], 0)
+        self.assertTrue(np.isnan(result["observed_slope_variance"]))
+        self.assertTrue(np.isnan(result["deattenuated_slope_variance"]))
+
     def test_grid_reports_all_scenarios(self):
         results = run_grid(
             n_participants=12,

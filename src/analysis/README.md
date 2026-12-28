@@ -5,7 +5,7 @@ The repository separates exploratory analysis of the historical derived table fr
 ## NFOT-IND-001 individual-differences simulation
 
 - `ind001_individual_differences_simulation.py` — initial synthetic design-recovery simulator for a candidate within-participant, item-randomized four-delay design. It generates two independent item-set halves and reports true/estimated slope variance, true-versus-estimated slope correlation, split-half correlation, and estimability. Its per-person linear-probability slope is a diagnostic estimator, not a final hierarchical confirmatory analysis.
-- The simulator includes null and baseline-only heterogeneity, heterogeneous slopes, nonlinear response curvature, practice/fatigue, timing measurement error, and missing outcomes. Its variance deattenuation is rough and not calibrated for Type I error. Do not use its defaults as a sample-size recommendation or its output as human evidence.
+- The simulator includes null and baseline-only heterogeneity, heterogeneous slopes, nonlinear response curvature, practice/fatigue, timing measurement error, and missing outcomes. CI runs a 100-repetition seven-scenario execution check and stores its synthetic JSON artifact. Its variance deattenuation is rough and not calibrated for Type I error. Do not use its defaults as a sample-size recommendation or its output as human evidence.
 
 Run focused tests:
 
