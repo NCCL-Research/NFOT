@@ -30,13 +30,7 @@ jobs:
       - name: Run synthetic sensitivity grid
         run: python -m src.computational.sensitivity --seed 20261240 --replicates 3 --iterations 400 --output outputs/nfot_h3_sensitivity_results.json
       - name: Run IND-001 synthetic design-recovery grid
-        run: |
-          python src/analysis/ind001_individual_differences_simulation.py \
-            --n-participants 60 \
-            --items-per-delay-per-half 8 \
-            --repetitions 100 \
-            --seed 20261228 \
-            --output outputs/nfot_ind001_design_recovery.json
+        run: python src/analysis/ind001_individual_differences_simulation.py --n-participants 60 --items-per-delay-per-half 8 --repetitions 100 --seed 20261228 --output outputs/nfot_ind001_design_recovery.json
       - name: Upload synthetic benchmark artifacts
         uses: actions/upload-artifact@v4
         with:
