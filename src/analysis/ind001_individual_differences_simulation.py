@@ -334,7 +334,9 @@ def main() -> None:
     parser.add_argument("--items-per-delay-per-half", type=int, default=8)
     parser.add_argument("--repetitions", type=int, default=200)
     parser.add_argument("--seed", type=int, default=20261228)
-    parser.add_argument("--null-calibration-repetitions", type=int, default=200)\n    parser.add_argument("--null-evaluation-repetitions", type=int, default=200)\n    parser.add_argument("--output", type=str, default="")
+    parser.add_argument("--null-calibration-repetitions", type=int, default=200)
+    parser.add_argument("--null-evaluation-repetitions", type=int, default=200)
+    parser.add_argument("--output", type=str, default="")
     args = parser.parse_args()
     results = run_grid(
         n_participants=args.n_participants,
@@ -360,7 +362,8 @@ def main() -> None:
                 "null_evaluation_repetitions": args.null_evaluation_repetitions,
                 "scenarios": [asdict(s) for s in SCENARIOS],
             },
-            "results": results,\n            "null_calibration": calibration,
+            "results": results,
+            "null_calibration": calibration,
             "status": "synthetic design diagnostic; not empirical evidence or a sample-size recommendation",
         },
         indent=2,

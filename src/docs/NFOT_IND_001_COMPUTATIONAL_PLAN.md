@@ -60,7 +60,13 @@ The deattenuated variance is a diagnostic, not a validated inferential estimator
 7. Evaluate model misspecification, including nonlinear person-specific responses and unequal delay effects.
 8. Only after the model and design pass recovery checks should a separate design decision document propose candidate study parameters.
 
-## 6. Null calibration\n\nThe CLI now runs a separate empirical null-threshold calibration. It estimates the upper-tail threshold from one null simulation stream, evaluates that threshold on independent null seeds, and reports an exploratory rejection rate under a heterogeneous-slope alternative. The calibration null includes participant baseline variation and item difficulty. This checks whether the simple diagnostic behaves plausibly under the current generator; it does not validate a formal test, establish nominal Type I error control, or select a sample size.\n\nCalibration and evaluation repetitions can be changed with `--null-calibration-repetitions` and `--null-evaluation-repetitions`.\n\n## 7. Reproducible command
+## 6. Null calibration
+
+The CLI runs a separate empirical null-threshold calibration. It estimates the upper-tail threshold from one null simulation stream, evaluates that threshold on independent null seeds, and reports an exploratory rejection rate under a heterogeneous-slope alternative. The calibration null includes participant baseline variation and item difficulty. This checks whether the simple diagnostic behaves plausibly under the current generator; it does not validate a formal test, establish nominal Type I error control, or select a sample size.
+
+Calibration and evaluation repetitions can be changed with `--null-calibration-repetitions` and `--null-evaluation-repetitions`.
+
+## 7. Reproducible command
 
 From the repository root:
 
