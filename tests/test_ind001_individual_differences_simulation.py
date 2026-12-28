@@ -108,7 +108,8 @@ class TestIND001Simulation(unittest.TestCase):
                 items_per_delay_per_half=3,
                 alpha=0.0,
             )
-\n    def test_grid_reports_all_scenarios(self):
+
+    def test_grid_reports_all_scenarios(self):
         results = run_grid(
             n_participants=12,
             items_per_delay_per_half=3,
