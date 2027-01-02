@@ -112,6 +112,7 @@ def run_ablation_suite(
 
 def summarize_ablation(records: Iterable[dict]) -> dict:
     """Summarize metrics and paired differences against the mean-only model."""
+    records = list(records)
     grouped: dict[tuple[str, str], list[dict]] = {}
     for record in records:
         for model, metrics in record["metrics"].items():
@@ -155,7 +156,7 @@ def summarize_ablation(records: Iterable[dict]) -> dict:
 
     return {
         "evidence_class": "synthetic feature ablation only",
-        "n_runs": len(list(records)) if not isinstance(records, list) else len(records),
+        "n_runs": len(records),
         "summary": summary,
     }
 
@@ -168,3 +169,21 @@ def write_ablation(records: list[dict], output_path: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     payload = {"run_records": records, "summary": summarize_ablation(records)}
     path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def main() -> None:
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--seed", type=int, default=20270102)
+    parser.add_argument("--replicates", type=int, default=10)
+    parser.add_argument("--output", default="outputs/nfot_h3_feature_ablation.json")
+    args = parser.parse_args()
+    config = BenchmarkConfig(seed=args.seed)
+    records = run_ablation_suite(config, replicates=args.replicates)
+    write_ablation(records, args.output)
+    print(f"Wrote {len(records)} synthetic ablation runs to {args.output}")
+
+
+if __name__ == "__main__":
+    main()
