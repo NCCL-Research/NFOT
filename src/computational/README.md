@@ -46,3 +46,7 @@ Its purpose is to formalize and test NFOT's actual v8 claims as executable, fals
 - Protocol: ../docs/C_NFOT_3_SENSITIVITY_PROTOCOL.md.
 
 This work remains synthetic method validation. No human outcome data or biological mechanism is represented.
+
+## Manuscript
+
+- `../../manuscripts/COMPUTATIONAL_NFOT_BENCHMARK_v0.1.md` is the first computational benchmark manuscript draft. It reports the completed ten-seed synthetic benchmark and marks the sensitivity analysis as pending final results extraction. It does not claim empirical or biological validation.
